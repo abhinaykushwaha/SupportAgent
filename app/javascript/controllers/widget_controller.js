@@ -135,7 +135,9 @@ export default class extends Controller {
     this.lastMessageId = msg.id
 
     const div = document.createElement("div")
-    div.className = msg.sender_type === "contact" ? "msg msg-contact" : "msg msg-other"
+    div.className = msg.sender_type === "contact"
+      ? "ml-auto max-w-[84%] rounded-xl bg-[#0f172a] px-3.5 py-2 text-sm text-white shadow-xs break-words"
+      : "mr-auto max-w-[84%] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs break-words"
     this.renderSafeTextWithHttpsLinks(div, msg.body || "")
     this.messagesTarget.appendChild(div)
     this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight

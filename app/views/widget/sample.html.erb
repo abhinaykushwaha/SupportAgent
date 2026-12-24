@@ -1,16 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Sample Host Page</title>
+    <title>Sample Host Page — SupportDesk Widget</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   </head>
-  <body style="font-family:system-ui,sans-serif;padding:2rem;max-width:680px;margin:0 auto;">
-    <h1>Sample Social App Page</h1>
-    <p>This page demonstrates embedding the support widget via <code>/widget.js</code>.</p>
-    <% if @app %>
-      <script src="/widget.js" data-app="<%= @app.slug %>" data-host=""></script>
-    <% else %>
-      <p>No active app found. Run <code>rails db:seed</code> to create <code>example-social</code>.</p>
-    <% end %>
+  <body class="surface-paper bg-dot-grid min-h-screen px-4 py-16 text-[#111318] antialiased">
+    <main class="mx-auto max-w-2xl rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
+      <span class="font-mono text-xs uppercase tracking-wider text-[#525866]">Widget Sandbox</span>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight">Sample Social App Page</h1>
+      <p class="mt-2 text-sm leading-relaxed text-[#525866]">
+        This page demonstrates embedding the support widget via <code class="rounded bg-[#f3f1ec] px-1.5 py-0.5 font-mono text-xs">/widget.js</code> with zero third-party cookies.
+      </p>
+      <% if @app %>
+        <script src="/widget.js" data-app="<%= @app.slug %>" data-host=""></script>
+      <% else %>
+        <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          No active app found. Run <code class="font-mono text-xs">rails db:seed</code> to create <code class="font-mono text-xs">example-social</code>.
+        </p>
+      <% end %>
+    </main>
   </body>
 </html>

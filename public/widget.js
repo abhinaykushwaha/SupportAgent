@@ -27,7 +27,8 @@
     fontSize: "14px",
     fontWeight: "600",
     cursor: "pointer",
-    boxShadow: "0 4px 14px rgba(0,0,0,0.2)"
+    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2), 0 10px 24px -4px rgba(15,23,42,0.35)",
+    transition: "transform 180ms cubic-bezier(0.16, 1, 0.3, 1)"
   });
 
   var iframe = document.createElement("iframe");
