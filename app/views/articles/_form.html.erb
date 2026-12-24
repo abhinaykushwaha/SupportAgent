@@ -1,39 +1,41 @@
-<%= form_with model: @article, local: true do |f| %>
+<%= form_with model: @article, local: true, class: "space-y-4" do |f| %>
   <% if @article.errors.any? %>
-    <div style="color:#b91c1c;margin-bottom:1rem;"><%= @article.errors.full_messages.to_sentence %></div>
-  <% end %>
-
-  <% if @article.new_record? %>
-    <div style="margin-bottom:0.75rem;">
-      <%= f.label :app_id, "App" %><br>
-      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, @article.app_id), {}, style: "padding:0.4rem;" %>
+    <div role="alert" class="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">
+      <%= @article.errors.full_messages.to_sentence %>
     </div>
   <% end %>
 
-  <div style="margin-bottom:0.75rem;">
-    <%= f.label :title %><br>
-    <%= f.text_field :title, required: true, style: "width:100%;padding:0.4rem;" %>
+  <% if @article.new_record? %>
+    <div>
+      <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, @article.app_id), {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :title, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+    <%= f.text_field :title, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
   </div>
 
-  <div style="margin-bottom:0.75rem;">
-    <%= f.label :slug %><br>
-    <%= f.text_field :slug, required: true, style: "width:100%;padding:0.4rem;" %>
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div>
+      <%= f.label :slug, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :slug, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
+    </div>
+    <div>
+      <%= f.label :locale, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.select :locale, %w[en hi gu hi-Latn], {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+    </div>
+    <div>
+      <%= f.label :status, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.select :status, Article::STATUSES, {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+    </div>
   </div>
 
-  <div style="margin-bottom:0.75rem;">
-    <%= f.label :locale %><br>
-    <%= f.select :locale, %w[en hi gu hi-Latn], {}, style: "padding:0.4rem;" %>
+  <div>
+    <%= f.label :body, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+    <%= f.text_area :body, rows: 12, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm leading-relaxed text-white" %>
   </div>
 
-  <div style="margin-bottom:0.75rem;">
-    <%= f.label :status %><br>
-    <%= f.select :status, Article::STATUSES, {}, style: "padding:0.4rem;" %>
-  </div>
-
-  <div style="margin-bottom:0.75rem;">
-    <%= f.label :body %><br>
-    <%= f.text_area :body, rows: 12, required: true, style: "width:100%;padding:0.5rem;" %>
-  </div>
-
-  <%= f.submit style: "padding:0.5rem 1.2rem;" %>
+  <%= f.submit class: "cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
 <% end %>

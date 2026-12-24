@@ -1,39 +1,49 @@
-<main style="max-width:1040px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
-    <h1>Help Center Articles</h1>
-    <div style="display:flex;gap:1rem;">
-      <%= link_to "New Article", new_article_path %>
-      <%= link_to "← Back to Inbox", conversations_path %>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Help Articles — SupportDesk" %>
+
+<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  <header class="mb-5 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-white">Help Center Articles</h1>
+      <p class="text-xs text-zinc-400">Published articles are chunked and embedded for AI and public search.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= link_to "New Article", new_article_path, class: "rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
     </div>
   </header>
 
-  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <%= render "shared/flash", surface: "obsidian" %>
 
-  <table style="width:100%;border-collapse:collapse;text-align:left;">
-    <thead>
-      <tr style="border-bottom:2px solid #e2e8f0;">
-        <th style="padding:0.5rem;">Title</th>
-        <th style="padding:0.5rem;">App</th>
-        <th style="padding:0.5rem;">Locale</th>
-        <th style="padding:0.5rem;">Status</th>
-        <th style="padding:0.5rem;">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @articles.each do |article| %>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:0.5rem;"><%= article.title %></td>
-          <td style="padding:0.5rem;"><%= article.app.name %></td>
-          <td style="padding:0.5rem;"><%= article.locale %></td>
-          <td style="padding:0.5rem;"><strong><%= article.status.upcase %></strong></td>
-          <td style="padding:0.5rem;">
-            <%= link_to "Edit", edit_article_path(article) %>
-            <% if article.status == "published" %>
-              | <%= link_to "Public View", help_article_path(app_slug: article.app.slug, slug: article.slug, locale: article.locale) %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <div class="hairline-card overflow-hidden rounded-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-white/10 bg-[#171b23]/60 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            <th class="px-4 py-3">Title</th>
+            <th class="px-4 py-3">App</th>
+            <th class="px-4 py-3">Locale</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <% @articles.each do |article| %>
+            <tr class="transition hover:bg-white/[0.03]">
+              <td class="px-4 py-3 font-medium text-white"><%= article.title %></td>
+              <td class="px-4 py-3 text-zinc-300"><%= article.app.name %></td>
+              <td class="px-4 py-3 font-mono text-xs text-zinc-400"><%= article.locale %></td>
+              <td class="px-4 py-3"><%= render "shared/status_badge", value: article.status %></td>
+              <td class="px-4 py-3 font-mono text-xs">
+                <%= link_to "Edit", edit_article_path(article), class: "text-blue-400 hover:underline" %>
+                <% if article.status == "published" %>
+                  <span class="mx-1.5 text-zinc-600">|</span>
+                  <%= link_to "Public View", help_article_path(app_slug: article.app.slug, slug: article.slug, locale: article.locale), class: "text-zinc-300 hover:text-white hover:underline" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </main>

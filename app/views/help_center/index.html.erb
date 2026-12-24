@@ -1,22 +1,45 @@
-<main style="max-width:840px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <h1><%= @app.name %> Help Center</h1>
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "#{@app.name} Help Center" %>
 
-  <%= form_with url: help_center_path(app_slug: @app.slug), method: :get, local: true, style: "display:flex;gap:0.5rem;margin-bottom:1.5rem;" do |f| %>
-    <%= f.search_field :q, value: params[:q], placeholder: "Search help articles...", style: "flex:1;padding:0.5rem;" %>
-    <%= f.select :locale, %w[en hi gu hi-Latn], { include_blank: "All languages", selected: params[:locale] }, style: "padding:0.5rem;" %>
-    <%= f.submit "Search", style: "padding:0.5rem 1rem;" %>
-  <% end %>
+<main class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+  <section data-controller="tilt"
+           data-action="mousemove->tilt#move mouseleave->tilt#reset"
+           class="tilt-3d mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10">
+    <div class="mb-3 flex items-center justify-between">
+      <span class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#525866]">
+        <%= render "shared/icon", name: "book", class: "h-3.5 w-3.5" %>
+        <%= @app.name %> Knowledge Base
+      </span>
+      <%= link_to "Contact Support", public_help_path(app_slug: @app.slug), class: "text-xs font-medium text-blue-600 hover:underline" %>
+    </div>
+
+    <h1 class="text-3xl font-semibold tracking-tight text-[#111318]"><%= @app.name %> Help Center</h1>
+    <p class="mt-2 text-sm text-[#525866]">Search verified guides for account security, privacy, and posting.</p>
+
+    <%= form_with url: help_center_path(app_slug: @app.slug), method: :get, local: true, class: "mt-6 flex flex-col gap-2.5 sm:flex-row" do |f| %>
+      <div class="relative flex-1">
+        <%= f.search_field :q, value: params[:q], placeholder: "Search help articles...", class: "w-full rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#525866] focus:border-[#111318] focus:bg-white focus:outline-none" %>
+      </div>
+      <%= f.select :locale, %w[en hi gu hi-Latn], { include_blank: "All languages", selected: params[:locale] }, class: "rounded-lg border border-[#e5e2dc] bg-white px-3 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      <%= f.submit "Search", class: "cursor-pointer rounded-lg bg-[#111318] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+    <% end %>
+  </section>
 
   <% if @articles.any? %>
-    <ul style="list-style:none;padding:0;">
+    <div class="divide-y divide-[#e5e2dc] rounded-2xl border border-[#e5e2dc] bg-white shadow-xs">
       <% @articles.each do |article| %>
-        <li style="padding:0.75rem 0;border-bottom:1px solid #e2e8f0;">
-          <%= link_to article.title, help_article_path(app_slug: @app.slug, slug: article.slug, locale: article.locale), style: "font-size:1.1rem;font-weight:600;" %>
-          <div style="font-size:0.85rem;color:#64748b;"><%= article.locale %></div>
-        </li>
+        <article class="p-5 transition hover:bg-[#faf9f6]">
+          <div class="flex items-center justify-between gap-3">
+            <%= link_to article.title, help_article_path(app_slug: @app.slug, slug: article.slug, locale: article.locale), class: "text-base font-semibold tracking-tight text-[#111318] hover:text-blue-600" %>
+            <span class="rounded border border-[#e5e2dc] bg-[#f3f1ec] px-2 py-0.5 font-mono text-[11px] text-[#525866]"><%= article.locale %></span>
+          </div>
+        </article>
       <% end %>
-    </ul>
+    </div>
   <% else %>
-    <p>No published help articles found.</p>
+    <div class="rounded-2xl border border-[#e5e2dc] bg-white p-10 text-center text-sm text-[#525866]">
+      No published help articles found.
+    </div>
   <% end %>
 </main>
