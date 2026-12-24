@@ -1,0 +1,19 @@
+<main style="max-width:460px;margin:4rem auto;font-family:system-ui,sans-serif;">
+  <h1>Two-Factor Authentication</h1>
+  <% if flash[:alert] %><p style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+  <% if flash[:notice] %><p style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+
+  <% if @provisioning_uri.present? %>
+    <p>Add this secret to your authenticator app (Google Authenticator, 1Password, Authy):</p>
+    <p><code><%= @agent.otp_secret %></code></p>
+    <p style="word-break:break-all;font-size:0.85rem;color:#475569;">URI: <code><%= @provisioning_uri %></code></p>
+  <% end %>
+
+  <%= form_with url: two_factor_path, method: :post do |f| %>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :code, "6-digit code" %><br>
+      <%= f.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", inputmode: "numeric", style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <%= f.submit "Verify", style: "padding:0.6rem 1.2rem;" %>
+  <% end %>
+</main>

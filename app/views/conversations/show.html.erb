@@ -1,0 +1,5 @@
+<main style="max-width:800px;margin:2rem auto;font-family:system-ui,sans-serif;">
+  <h1>Conversation #<%= @conversation.id %></h1>
+  <p>Status: <%= @conversation.status %> | Priority: <%= @conversation.priority %></p>
+  <p><%= link_to "Back to Inbox", conversations_path %></p>
+</main>

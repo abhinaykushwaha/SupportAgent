@@ -3,6 +3,7 @@ class Agent < ApplicationRecord
 
   has_secure_password
 
+  has_many :agent_sessions, dependent: :destroy
   has_many :app_memberships, dependent: :destroy
   has_many :apps, through: :app_memberships
   has_many :assigned_conversations, class_name: "Conversation", foreign_key: :assigned_agent_id, dependent: :nullify
@@ -17,5 +18,25 @@ class Agent < ApplicationRecord
 
   def admin?
     role == "admin"
+  end
+
+  def ensure_otp_secret!
+    return otp_secret if otp_secret.present?
+
+    update!(otp_secret: ROTP::Base32.random)
+    otp_secret
+  end
+
+  def otp_provisioning_uri(issuer: "SupportPlatform")
+    return nil if otp_secret.blank?
+
+    ROTP::TOTP.new(otp_secret, issuer: issuer).provisioning_uri(email)
+  end
+
+  def verify_otp(code)
+    return false if otp_secret.blank? || code.blank?
+
+    totp = ROTP::TOTP.new(otp_secret)
+    totp.verify(code.to_s.strip, drift_behind: 30, drift_ahead: 30).present?
   end
 end

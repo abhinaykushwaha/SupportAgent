@@ -1,0 +1,20 @@
+<main style="max-width:960px;margin:2rem auto;font-family:system-ui,sans-serif;">
+  <header style="display:flex;justify-content:space-between;align-items:center;">
+    <h1>Conversations</h1>
+    <div>
+      <span><%= current_agent.name %> (<%= current_agent.role %>)</span>
+      <% if current_agent.admin? %>
+        <%= link_to "Invite Agent", new_invite_path, style: "margin-left:1rem;" %>
+      <% end %>
+      <%= button_to "Sign Out", session_path, method: :delete, style: "margin-left:1rem;display:inline;" %>
+    </div>
+  </header>
+
+  <ul>
+    <% @conversations.each do |conv| %>
+      <li>
+        <%= link_to "Conversation ##{conv.id} (#{conv.status} / #{conv.priority})", conversation_path(conv) %>
+      </li>
+    <% end %>
+  </ul>
+</main>

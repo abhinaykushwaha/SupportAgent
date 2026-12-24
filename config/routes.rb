@@ -1,6 +1,22 @@
 Rails.application.routes.draw do
-  # Health check endpoint for Docker / Kamal / load balancers
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "rails/health#show"
+  resource :session, only: %i[new create destroy]
+  resource :two_factor, only: %i[new create], controller: "two_factor"
+  resources :invites, only: %i[new create] do
+    collection do
+      get :accept
+      post :complete
+    end
+  end
+
+  resources :conversations, only: %i[index show]
+
+  namespace :api do
+    namespace :v1 do
+      resources :widget_sessions, only: :create
+    end
+  end
+
+  root "conversations#index"
 end

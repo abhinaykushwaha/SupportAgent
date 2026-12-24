@@ -1,0 +1,17 @@
+<main style="max-width:420px;margin:4rem auto;font-family:system-ui,sans-serif;">
+  <h1>Accept Agent Invite</h1>
+  <% if flash[:alert] %><p style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with url: complete_invites_path(token: params[:token]), method: :post do |f| %>
+    <p>Email: <strong><%= @invite.email %></strong></p>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :name %><br>
+      <%= f.text_field :name, required: true, style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :password %><br>
+      <%= f.password_field :password, required: true, minlength: 12, style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <%= f.submit "Create Account", style: "padding:0.6rem 1.2rem;" %>
+  <% end %>
+</main>

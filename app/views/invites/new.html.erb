@@ -1,0 +1,21 @@
+<main style="max-width:500px;margin:3rem auto;font-family:system-ui,sans-serif;">
+  <h1>Invite Agent</h1>
+  <% if flash[:alert] %><p style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+  <% if flash[:notice] %><p style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+
+  <%= form_with url: invites_path, method: :post do |f| %>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :email %><br>
+      <%= f.email_field :email, required: true, style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :role %><br>
+      <%= f.select :role, Agent::ROLES, {}, style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <%= f.label :app_id, "Assign App (optional)" %><br>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name), { include_blank: "None" }, style: "width:100%;padding:0.5rem;" %>
+    </div>
+    <%= f.submit "Create Invite", style: "padding:0.6rem 1.2rem;" %>
+  <% end %>
+</main>
