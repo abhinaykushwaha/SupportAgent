@@ -1,0 +1,47 @@
+# Kamal deployment skeleton (configure before production deploy in Phase 9)
+service: support_agent
+image: your-registry/support_agent
+
+servers:
+  web:
+    - <%= ENV.fetch("KAMAL_SERVER_IP", "127.0.0.1") %>
+  job:
+    hosts:
+      - <%= ENV.fetch("KAMAL_SERVER_IP", "127.0.0.1") %>
+    cmd: bin/jobs
+
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_HOST", "support.example-social.com") %>
+
+registry:
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USER", "your-user") %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - SECRET_KEY_BASE
+    - DATABASE_URL
+    - GROQ_API_KEY
+    - R2_ACCESS_KEY_ID
+    - R2_SECRET_ACCESS_KEY
+    - SMTP_PASSWORD
+  clear:
+    SOLID_QUEUE_IN_PUMA: "false"
+    STORAGE_SERVICE: "cloudflare_r2"
+
+accessories:
+  db:
+    image: pgvector/pgvector:pg17
+    host: <%= ENV.fetch("KAMAL_SERVER_IP", "127.0.0.1") %>
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_DB: support_agent_production
+        POSTGRES_USER: support_agent
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data

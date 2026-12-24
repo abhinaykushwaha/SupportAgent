@@ -1,0 +1,41 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-support_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-support_agent_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-support_agent_development}
+    ports:
+      # Bound strictly to localhost; never expose PostgreSQL to the public internet
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-support_agent} -d ${POSTGRES_DB:-support_agent_development}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails server -b 0.0.0.0 -p 3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER:-support_agent}:${POSTGRES_PASSWORD:-support_agent_dev_only}@db:5432/${POSTGRES_DB:-support_agent_development}
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-support_agent}:${POSTGRES_PASSWORD:-support_agent_dev_only}@db:5432/support_agent_test
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_only_secret_key_base_replace_in_env_for_anything_real_1234567890abcdef}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  bundle_cache:

@@ -1,0 +1,21 @@
+class Conversation < ApplicationRecord
+  STATUSES = %w[bot open pending resolved].freeze
+  PRIORITIES = %w[low normal high critical].freeze
+  CHANNELS = %w[widget email web_form].freeze
+
+  belongs_to :app
+  belongs_to :contact
+  belongs_to :assigned_agent, class_name: "Agent", optional: true
+
+  has_many :messages, dependent: :destroy
+  has_many :conversation_tags, dependent: :destroy
+  has_many :tags, through: :conversation_tags
+  has_many :notes, dependent: :destroy
+
+  validates :app_id, presence: true
+  validates :status, presence: true, inclusion: { in: STATUSES }
+  validates :priority, presence: true, inclusion: { in: PRIORITIES }
+  validates :channel, presence: true, inclusion: { in: CHANNELS }
+
+  scope :for_app, ->(app_id) { where(app_id: app_id) }
+end

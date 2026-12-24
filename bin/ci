@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> Running Minitest suite"
+bundle exec rails test
+
+echo "==> Running Brakeman security scan"
+bundle exec brakeman --no-pager --exit-on-warn
+
+echo "==> Running bundler-audit"
+bundle exec bundle-audit check --update
