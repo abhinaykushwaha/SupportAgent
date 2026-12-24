@@ -14,10 +14,14 @@ Rails.application.routes.draw do
     resources :messages, only: :create
   end
 
+  get "widget" => "widget#show", as: :widget
+  get "widget/sample" => "widget#sample", as: :widget_sample
+
   namespace :api do
     namespace :v1 do
       resources :widget_sessions, only: :create
       resources :messages, only: %i[index create]
+      resources :attachments, only: %i[create show]
     end
   end
 

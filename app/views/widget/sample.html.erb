@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Sample Host Page</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+  </head>
+  <body style="font-family:system-ui,sans-serif;padding:2rem;max-width:680px;margin:0 auto;">
+    <h1>Sample Social App Page</h1>
+    <p>This page demonstrates embedding the support widget via <code>/widget.js</code>.</p>
+    <% if @app %>
+      <script src="/widget.js" data-app="<%= @app.slug %>" data-host=""></script>
+    <% else %>
+      <p>No active app found. Run <code>rails db:seed</code> to create <code>example-social</code>.</p>
+    <% end %>
+  </body>
+</html>

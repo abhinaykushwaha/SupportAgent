@@ -1,0 +1,34 @@
+<div class="widget-shell"
+     data-controller="widget"
+     data-widget-app-slug-value="<%= @app.slug %>"
+     data-widget-webview-value="<%= @webview %>">
+  <header class="widget-header">
+    <div>
+      <strong><%= @app.name %> Support</strong>
+      <div style="font-size:12px;opacity:0.85;"><%= @app.branding["welcome_text"].presence || "How can we help?" %></div>
+    </div>
+    <% unless @webview %>
+      <button type="button" data-action="click->widget#close" aria-label="Close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
+    <% end %>
+  </header>
+
+  <div class="widget-messages" data-widget-target="messages">
+    <div class="msg msg-other">Connecting to support...</div>
+  </div>
+
+  <div class="widget-status" data-widget-target="status"></div>
+
+  <div class="widget-actions">
+    <button type="button" data-action="click->widget#requestHuman">Talk to a human</button>
+    <button type="button" data-action="click->widget#reportUrgent">Report urgent issue</button>
+    <label style="font-size:12px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">
+      Attach
+      <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" data-action="change->widget#uploadFile" style="display:none;">
+    </label>
+  </div>
+
+  <form class="widget-form" data-action="submit->widget#sendMessage">
+    <input type="text" data-widget-target="input" placeholder="Type a message..." maxlength="4000" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+</div>
