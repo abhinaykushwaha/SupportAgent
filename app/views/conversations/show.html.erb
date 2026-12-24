@@ -1,5 +1,118 @@
-<main style="max-width:800px;margin:2rem auto;font-family:system-ui,sans-serif;">
-  <h1>Conversation #<%= @conversation.id %></h1>
-  <p>Status: <%= @conversation.status %> | Priority: <%= @conversation.priority %></p>
-  <p><%= link_to "Back to Inbox", conversations_path %></p>
+<main style="max-width:1120px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;" data-controller="inbox">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:0.75rem;">
+    <div>
+      <%= link_to "← Back to Inbox", conversations_path %>
+      <h1 style="margin:0.25rem 0 0 0;font-size:1.35rem;">Conversation #<%= @conversation.id %> — <%= @conversation.app.name %></h1>
+    </div>
+    <div>
+      <span>Status: <strong><%= @conversation.status %></strong> | Priority: <strong><%= @conversation.priority %></strong></span>
+    </div>
+  </header>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;">
+    <section aria-label="Messages and Reply">
+      <div style="border:1px solid #e2e8f0;border-radius:8px;padding:1rem;background:#f8fafc;max-height:460px;overflow-y:auto;margin-bottom:1rem;">
+        <% @messages.each do |msg| %>
+          <article style="margin-bottom:0.75rem;padding:0.6rem 0.8rem;border-radius:8px;background:<%= msg.sender_type == 'agent' ? '#eff6ff' : '#ffffff' %>;border:1px solid #e2e8f0;">
+            <div style="font-size:0.75rem;color:#64748b;margin-bottom:0.25rem;">
+              <strong><%= msg.sender_type.upcase %></strong> • <%= msg.created_at.strftime("%Y-%m-%d %H:%M") %>
+            </div>
+            <div style="white-space:pre-wrap;"><%= msg.body %></div>
+          </article>
+        <% end %>
+      </div>
+
+      <% if @saved_replies.any? %>
+        <div style="margin-bottom:0.5rem;">
+          <label for="saved_reply_picker">Insert Saved Reply:</label>
+          <select id="saved_reply_picker" data-action="change->inbox#insertSavedReply">
+            <option value="">Choose a saved reply...</option>
+            <% @saved_replies.each do |sr| %>
+              <option value="<%= sr.body %>">/<%= sr.shortcut %> — <%= sr.title %></option>
+            <% end %>
+          </select>
+        </div>
+      <% end %>
+
+      <%= form_with url: conversation_messages_path(@conversation), method: :post, local: true do |f| %>
+        <div style="margin-bottom:0.5rem;">
+          <%= f.label :body, "Reply to user" %><br>
+          <%= f.text_area :body, rows: 4, required: true, data: { inbox_target: "replyBody" }, style: "width:100%;padding:0.5rem;" %>
+        </div>
+        <%= f.submit "Send Reply", style: "padding:0.5rem 1.2rem;" %>
+      <% end %>
+
+      <hr style="margin:1.5rem 0;">
+
+      <section aria-label="Private Notes">
+        <h2 style="font-size:1.1rem;">Private Notes (Internal Only)</h2>
+        <% @notes.each do |note| %>
+          <div style="background:#fefce8;border:1px solid #fde047;padding:0.6rem;border-radius:6px;margin-bottom:0.5rem;">
+            <small style="color:#713f12;"><%= note.agent.name %> • <%= note.created_at.strftime("%Y-%m-%d %H:%M") %></small>
+            <div style="white-space:pre-wrap;"><%= note.body %></div>
+          </div>
+        <% end %>
+
+        <%= form_with url: conversation_notes_path(@conversation), method: :post, local: true do |f| %>
+          <%= f.text_area :body, rows: 2, required: true, placeholder: "Add private note...", style: "width:100%;padding:0.5rem;margin-bottom:0.5rem;" %>
+          <%= f.submit "Add Note", style: "padding:0.4rem 1rem;" %>
+        <% end %>
+      </section>
+    </section>
+
+    <aside aria-label="Conversation Details" style="border:1px solid #e2e8f0;border-radius:8px;padding:1rem;background:#ffffff;">
+      <h2 style="font-size:1.1rem;margin-top:0;">Details</h2>
+
+      <%= form_with url: conversation_path(@conversation), method: :patch, local: true do |f| %>
+        <div style="margin-bottom:0.75rem;">
+          <%= f.label :assigned_agent_id, "Assignee" %><br>
+          <%= f.select :assigned_agent_id, options_from_collection_for_select(@assignable_agents, :id, :name, @conversation.assigned_agent_id), { include_blank: "Unassigned" }, style: "width:100%;padding:0.4rem;" %>
+        </div>
+        <div style="margin-bottom:0.75rem;">
+          <%= f.label :status, "Status" %><br>
+          <%= f.select :status, Conversation::STATUSES, { selected: @conversation.status }, style: "width:100%;padding:0.4rem;" %>
+        </div>
+        <div style="margin-bottom:0.75rem;">
+          <%= f.label :priority, "Priority" %><br>
+          <%= f.select :priority, Conversation::PRIORITIES, { selected: @conversation.priority }, style: "width:100%;padding:0.4rem;" %>
+        </div>
+        <%= f.submit "Update Conversation", style: "width:100%;padding:0.5rem;" %>
+      <% end %>
+
+      <hr style="margin:1rem 0;">
+
+      <h3 style="font-size:1rem;">Tags</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+        <% @conversation.tags.each do |tag| %>
+          <span style="background:#e2e8f0;padding:0.2rem 0.5rem;border-radius:9999px;font-size:0.8rem;">
+            <%= tag.name %>
+            <%= button_to "×", conversation_tag_path(@conversation, tag), method: :delete, form: { style: "display:inline;" }, style: "border:none;background:none;cursor:pointer;" %>
+          </span>
+        <% end %>
+      </div>
+      <%= form_with url: conversation_tags_path(@conversation), method: :post, local: true, style: "display:flex;gap:0.4rem;" do |f| %>
+        <%= f.text_field :name, placeholder: "Add tag...", required: true, style: "flex:1;padding:0.35rem;" %>
+        <%= f.submit "Add" %>
+      <% end %>
+
+      <hr style="margin:1rem 0;">
+
+      <h3 style="font-size:1rem;">User Details</h3>
+      <dl style="font-size:0.9rem;margin:0;">
+        <dt style="color:#64748b;">Name</dt>
+        <dd style="margin:0 0 0.4rem 0;"><%= @conversation.contact.name.presence || "—" %></dd>
+        <dt style="color:#64748b;">Email</dt>
+        <dd style="margin:0 0 0.4rem 0;"><%= @conversation.contact.email.presence || "—" %></dd>
+        <dt style="color:#64748b;">External ID</dt>
+        <dd style="margin:0 0 0.4rem 0;"><%= @conversation.contact.external_user_id.presence || "—" %></dd>
+        <dt style="color:#64748b;">Verified</dt>
+        <dd style="margin:0 0 0.4rem 0;"><%= @conversation.contact.verified? ? "Yes" : "No" %></dd>
+        <dt style="color:#64748b;">Locale</dt>
+        <dd style="margin:0;"><%= @conversation.contact.locale %></dd>
+      </dl>
+    </aside>
+  </div>
 </main>

@@ -1,0 +1,40 @@
+<main style="max-width:860px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+    <h1>Saved Replies</h1>
+    <%= link_to "← Back to Inbox", conversations_path %>
+  </header>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with url: saved_replies_path, method: :post, local: true, style: "border:1px solid #e2e8f0;padding:1rem;border-radius:8px;margin-bottom:1.5rem;" do |f| %>
+    <h2 style="margin-top:0;font-size:1.1rem;">New Saved Reply</h2>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :app_id, "App" %><br>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name), {}, style: "padding:0.4rem;" %>
+    </div>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :title %><br>
+      <%= f.text_field :title, required: true, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :shortcut, "Shortcut (e.g. reset-link)" %><br>
+      <%= f.text_field :shortcut, required: true, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :body %><br>
+      <%= f.text_area :body, rows: 3, required: true, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <%= f.submit "Create Saved Reply" %>
+  <% end %>
+
+  <% @saved_replies.each do |sr| %>
+    <div style="border:1px solid #e2e8f0;padding:0.75rem;border-radius:8px;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:start;">
+      <div>
+        <strong>/<%= sr.shortcut %> — <%= sr.title %></strong> <small>(<%= sr.app.name %>)</small>
+        <p style="margin:0.25rem 0 0 0;white-space:pre-wrap;"><%= sr.body %></p>
+      </div>
+      <%= button_to "Delete", saved_reply_path(sr), method: :delete %>
+    </div>
+  <% end %>
+</main>

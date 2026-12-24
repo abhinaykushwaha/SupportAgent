@@ -1,20 +1,67 @@
-<main style="max-width:960px;margin:2rem auto;font-family:system-ui,sans-serif;">
-  <header style="display:flex;justify-content:space-between;align-items:center;">
-    <h1>Conversations</h1>
-    <div>
-      <span><%= current_agent.name %> (<%= current_agent.role %>)</span>
+<main style="max-width:1120px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:1rem;">
+    <h1 style="margin:0;font-size:1.5rem;">Agent Inbox</h1>
+    <nav aria-label="Primary" style="display:flex;gap:1rem;align-items:center;">
+      <%= link_to "Saved Replies", saved_replies_path %>
       <% if current_agent.admin? %>
-        <%= link_to "Invite Agent", new_invite_path, style: "margin-left:1rem;" %>
+        <%= link_to "Invite Agent", new_invite_path %>
       <% end %>
-      <%= button_to "Sign Out", session_path, method: :delete, style: "margin-left:1rem;display:inline;" %>
-    </div>
+      <span style="color:#475569;"><%= current_agent.name %> (<%= current_agent.role %>)</span>
+      <%= button_to "Sign Out", session_path, method: :delete %>
+    </nav>
   </header>
 
-  <ul>
-    <% @conversations.each do |conv| %>
-      <li>
-        <%= link_to "Conversation ##{conv.id} (#{conv.status} / #{conv.priority})", conversation_path(conv) %>
-      </li>
-    <% end %>
-  </ul>
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with url: conversations_path, method: :get, local: true, style: "display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.5rem;align-items:end;" do |f| %>
+    <div>
+      <%= f.label :q, "Search" %><br>
+      <%= f.search_field :q, value: params[:q], placeholder: "Name, email, or message...", style: "padding:0.4rem 0.6rem;" %>
+    </div>
+    <div>
+      <%= f.label :app_id, "App" %><br>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, style: "padding:0.4rem;" %>
+    </div>
+    <div>
+      <%= f.label :status, "Status" %><br>
+      <%= f.select :status, Conversation::STATUSES, { include_blank: "All", selected: params[:status] }, style: "padding:0.4rem;" %>
+    </div>
+    <div>
+      <%= f.label :priority, "Priority" %><br>
+      <%= f.select :priority, Conversation::PRIORITIES, { include_blank: "All", selected: params[:priority] }, style: "padding:0.4rem;" %>
+    </div>
+    <div>
+      <%= f.submit "Filter", style: "padding:0.45rem 1rem;" %>
+    </div>
+  <% end %>
+
+  <table style="width:100%;border-collapse:collapse;text-align:left;">
+    <thead>
+      <tr style="border-bottom:2px solid #e2e8f0;">
+        <th style="padding:0.6rem;">ID</th>
+        <th style="padding:0.6rem;">App</th>
+        <th style="padding:0.6rem;">Contact</th>
+        <th style="padding:0.6rem;">Status</th>
+        <th style="padding:0.6rem;">Priority</th>
+        <th style="padding:0.6rem;">Assigned</th>
+        <th style="padding:0.6rem;">Tags</th>
+        <th style="padding:0.6rem;">Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @conversations.each do |conv| %>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.6rem;"><%= link_to "##{conv.id}", conversation_path(conv) %></td>
+          <td style="padding:0.6rem;"><%= conv.app.name %></td>
+          <td style="padding:0.6rem;"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></td>
+          <td style="padding:0.6rem;"><%= conv.status %></td>
+          <td style="padding:0.6rem;"><%= conv.priority %></td>
+          <td style="padding:0.6rem;"><%= conv.assigned_agent&.name || "Unassigned" %></td>
+          <td style="padding:0.6rem;"><%= conv.tags.map(&:name).join(", ") %></td>
+          <td style="padding:0.6rem;"><%= conv.last_message_at&.strftime("%Y-%m-%d %H:%M") || conv.updated_at.strftime("%Y-%m-%d %H:%M") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </main>

@@ -10,9 +10,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :conversations, only: %i[index show] do
+  resources :conversations, only: %i[index show update] do
     resources :messages, only: :create
+    resources :notes, only: :create
+    resources :tags, only: %i[create destroy]
   end
+
+  resources :saved_replies, only: %i[index create destroy]
 
   get "widget" => "widget#show", as: :widget
   get "widget/sample" => "widget#sample", as: :widget_sample
