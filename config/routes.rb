@@ -10,11 +10,14 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :conversations, only: %i[index show]
+  resources :conversations, only: %i[index show] do
+    resources :messages, only: :create
+  end
 
   namespace :api do
     namespace :v1 do
       resources :widget_sessions, only: :create
+      resources :messages, only: %i[index create]
     end
   end
 
