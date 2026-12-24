@@ -1,5 +1,6 @@
 # Fake development seed data only (never use real customer data in dev/test).
 require_relative "seeds/help_articles"
+require_relative "seeds/vindhyaspaces"
 
 if Rails.env.development?
   app = App.find_or_create_by!(slug: "example-social") do |a|
