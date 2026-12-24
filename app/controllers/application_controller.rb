@@ -8,6 +8,10 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def pundit_user
+    current_agent
+  end
+
   def handle_unauthorized
     respond_to do |format|
       format.html { redirect_to root_path, alert: "You are not authorized to perform this action." }

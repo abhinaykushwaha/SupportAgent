@@ -40,4 +40,5 @@ end
 group :test do
   gem "capybara", "~> 3.40.0"
   gem "selenium-webdriver", "~> 4.27.0"
+  gem "rubyzip", ">= 3.9.0"
 end
