@@ -81,7 +81,7 @@ class DataToolsClientServiceTest < ActiveSupport::TestCase
     )
 
     @verified_contact = Contact.create!(app: @app1, external_user_id: "user_123", verified: true, locale: "en")
-    @unverified_contact = Contact.create!(app: @app1, external_user_id: "user_123", verified: false, locale: "en")
+    @unverified_contact = Contact.create!(app: @app1, external_user_id: "user_unverified", verified: false, locale: "en")
     @other_app_contact = Contact.create!(app: @app2, external_user_id: "user_123", verified: true, locale: "en")
   end
 
