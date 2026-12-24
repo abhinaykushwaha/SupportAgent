@@ -47,5 +47,5 @@ Rails.application.routes.draw do
     end
   end
 
-  root "conversations#index"
+  root "home#index"
 end
