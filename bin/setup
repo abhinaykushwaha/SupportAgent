@@ -12,6 +12,9 @@ FileUtils.chdir APP_ROOT do
   system("bundle check") || system!("bundle install")
 
   puts "\n== Preparing database =="
+  unless File.exist?("db/queue_schema.rb")
+    system! "bin/rails solid_queue:install solid_cache:install solid_cable:install"
+  end
   system! "bin/rails db:prepare"
 
   puts "\n== Removing old logs and tempfiles =="
