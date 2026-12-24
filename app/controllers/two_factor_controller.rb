@@ -8,6 +8,7 @@ class TwoFactorController < ApplicationController
     unless @agent.otp_required_for_login?
       @agent.ensure_otp_secret!
       @provisioning_uri = @agent.otp_provisioning_uri
+      @qr_code = RQRCode::QRCode.new(@provisioning_uri)
     end
   end
 
@@ -28,7 +29,10 @@ class TwoFactorController < ApplicationController
 
       redirect_to conversations_path, notice: "Signed in."
     else
-      @provisioning_uri = @agent.otp_provisioning_uri unless @agent.otp_required_for_login?
+      unless @agent.otp_required_for_login?
+        @provisioning_uri = @agent.otp_provisioning_uri
+        @qr_code = RQRCode::QRCode.new(@provisioning_uri)
+      end
       flash.now[:alert] = "Invalid verification code."
       render :new, status: :unprocessable_entity
     end

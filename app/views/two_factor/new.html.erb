@@ -18,9 +18,22 @@
 
     <% if @provisioning_uri.present? %>
       <div class="mb-5 rounded-xl border border-[#e5e2dc] bg-[#f3f1ec] p-4">
-        <p class="text-xs font-medium text-[#111318]">Add this secret to your authenticator app:</p>
-        <p class="mt-2 rounded border border-[#e5e2dc] bg-white px-3 py-2 font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
-        <p class="mt-2 break-all font-mono text-[11px] text-[#525866]">URI: <code><%= @provisioning_uri %></code></p>
+        <p class="text-xs font-medium text-[#111318]">Scan this QR code with your authenticator app:</p>
+        <% if @qr_code %>
+          <% modules = @qr_code.modules %>
+          <div class="my-3 flex justify-center rounded-lg border border-[#e5e2dc] bg-white p-4">
+            <svg viewBox="0 0 <%= modules.size %> <%= modules.size %>" class="h-44 w-44" shape-rendering="crispEdges" role="img" aria-label="2FA QR Code">
+              <rect width="100%" height="100%" fill="#ffffff"/>
+              <% modules.each_with_index do |row, y| %>
+                <% row.each_with_index do |dark, x| %>
+                  <% if dark %><rect x="<%= x %>" y="<%= y %>" width="1" height="1" fill="#111318"/><% end %>
+                <% end %>
+              <% end %>
+            </svg>
+          </div>
+        <% end %>
+        <p class="text-[11px] text-[#525866]">Or enter this secret manually:</p>
+        <p class="mt-1 rounded border border-[#e5e2dc] bg-white px-3 py-2 font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
       </div>
     <% end %>
 

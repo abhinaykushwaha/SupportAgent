@@ -27,6 +27,7 @@ gem "informers", "~> 1.3.0"
 # Auth, 2FA, Authorization, Signed Tokens
 gem "bcrypt", "~> 3.1.20"
 gem "rotp", "~> 6.4.0"
+gem "rqrcode", "~> 3.2.0"
 gem "pundit", "~> 2.5.2"
 gem "jwt", "~> 3.5.0"
 
