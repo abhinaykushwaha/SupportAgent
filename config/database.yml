@@ -9,12 +9,22 @@ default: &default
 
 
 development:
-  <<: *default
-  <% if ENV["DATABASE_URL"].present? %>
-  url: <%= ENV["DATABASE_URL"] %>
-  <% else %>
-  database: support_agent_dev
-  <% end %>
+  primary: &primary_development
+    <<: *default
+    <% if ENV["DATABASE_URL"].present? %>
+    url: <%= ENV["DATABASE_URL"] %>
+    <% else %>
+    database: support_agent_dev
+    <% end %>
+  cache:
+    <<: *primary_development
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_development
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_development
+    migrations_paths: db/cable_migrate
 
 test:
   <<: *default
