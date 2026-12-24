@@ -36,7 +36,11 @@ module Messages
           body: @body,
           client_message_id: @client_message_id
         )
-        @conversation.update!(last_message_at: message.created_at)
+        conv_attrs = { last_message_at: message.created_at }
+        if sender_type == "agent" && @conversation.first_response_at.nil?
+          conv_attrs[:first_response_at] = message.created_at
+        end
+        @conversation.update!(conv_attrs)
       end
 
       broadcast_message(message)

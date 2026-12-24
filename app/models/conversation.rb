@@ -17,5 +17,13 @@ class Conversation < ApplicationRecord
   validates :priority, presence: true, inclusion: { in: PRIORITIES }
   validates :channel, presence: true, inclusion: { in: CHANNELS }
 
+  before_create :assign_email_thread_token
+
   scope :for_app, ->(app_id) { where(app_id: app_id) }
+
+  private
+
+  def assign_email_thread_token
+    self.email_thread_token ||= SecureRandom.hex(16)
+  end
 end

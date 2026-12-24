@@ -18,6 +18,10 @@ Rails.application.routes.draw do
 
   resources :saved_replies, only: %i[index create destroy]
   resources :articles, except: :show
+  resources :reports, only: :index
+
+  get "support/:app_slug" => "public_help#new", as: :public_help
+  post "support/:app_slug" => "public_help#create"
 
   namespace :admin do
     resources :apps, except: %i[show destroy] do
@@ -39,6 +43,7 @@ Rails.application.routes.draw do
       resources :widget_sessions, only: :create
       resources :messages, only: %i[index create]
       resources :attachments, only: %i[create show]
+      resources :inbound_emails, only: :create
     end
   end
 

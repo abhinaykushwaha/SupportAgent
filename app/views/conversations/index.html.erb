@@ -4,7 +4,9 @@
     <nav aria-label="Primary" style="display:flex;gap:1rem;align-items:center;">
       <%= link_to "Help Articles", articles_path %>
       <%= link_to "Saved Replies", saved_replies_path %>
+      <%= link_to "Reports", reports_path %>
       <% if current_agent.admin? %>
+        <%= link_to "Admin Apps", admin_apps_path %>
         <%= link_to "Invite Agent", new_invite_path %>
       <% end %>
       <span style="color:#475569;"><%= current_agent.name %> (<%= current_agent.role %>)</span>

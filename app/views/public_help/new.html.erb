@@ -1,0 +1,36 @@
+<main style="max-width:540px;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <h1><%= @app.name %> — Contact Support</h1>
+  <p>Locked out of your account? Submit a request below and we will follow up by email.</p>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with url: public_help_path(app_slug: @app.slug), method: :post, local: true do |f| %>
+    <div style="display:none;" aria-hidden="true">
+      <%= f.label :website, "Leave blank" %>
+      <%= f.text_field :website, tabindex: "-1", autocomplete: "off" %>
+    </div>
+
+    <div style="margin-bottom:0.75rem;">
+      <%= f.label :name %><br>
+      <%= f.text_field :name, style: "width:100%;padding:0.5rem;" %>
+    </div>
+
+    <div style="margin-bottom:0.75rem;">
+      <%= f.label :email, "Email address" %><br>
+      <%= f.email_field :email, required: true, style: "width:100%;padding:0.5rem;" %>
+    </div>
+
+    <div style="margin-bottom:0.75rem;">
+      <%= f.label :subject %><br>
+      <%= f.text_field :subject, required: true, style: "width:100%;padding:0.5rem;" %>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <%= f.label :body, "How can we help?" %><br>
+      <%= f.text_area :body, rows: 5, required: true, style: "width:100%;padding:0.5rem;" %>
+    </div>
+
+    <%= f.submit "Submit Request", style: "padding:0.6rem 1.2rem;" %>
+  <% end %>
+</main>

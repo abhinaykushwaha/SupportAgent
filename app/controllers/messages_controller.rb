@@ -12,6 +12,10 @@ class MessagesController < ApplicationController
       client_message_id: params[:client_message_id]
     ).call
 
+    if result[:created] && %w[web_form email].include?(@conversation.channel)
+      ConversationMailer.agent_reply(result[:message]).deliver_later
+    end
+
     respond_to do |format|
       format.html { redirect_to conversation_path(@conversation) }
       format.json do

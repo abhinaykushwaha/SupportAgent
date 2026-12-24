@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000012) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000014) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -109,6 +109,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000012) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "data_api_base_url"
+    t.text "data_api_private_key_pem"
+    t.text "data_api_public_key_pem"
     t.index ["slug"], name: "index_apps_on_slug", unique: true
   end
 
@@ -199,14 +202,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000012) do
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "first_response_at"
+    t.string "email_thread_token"
     t.index ["app_id", "assigned_agent_id"], name: "index_conversations_on_app_id_and_assigned_agent_id"
     t.index ["app_id", "contact_id"], name: "index_conversations_on_app_id_and_contact_id"
+    t.index ["app_id", "first_response_at"], name: "index_conversations_on_app_id_and_first_response_at"
     t.index ["app_id", "last_message_at"], name: "index_conversations_on_app_id_and_last_message_at"
     t.index ["app_id", "status", "last_message_at"], name: "index_conversations_inbox_queue"
     t.index ["app_id", "status", "priority"], name: "index_conversations_on_app_id_and_status_and_priority"
     t.index ["app_id"], name: "index_conversations_on_app_id"
     t.index ["assigned_agent_id"], name: "index_conversations_on_assigned_agent_id"
     t.index ["contact_id"], name: "index_conversations_on_contact_id"
+    t.index ["email_thread_token"], name: "index_conversations_on_email_thread_token", unique: true
+  end
+
+  create_table "data_tools", force: :cascade do |t|
+    t.bigint "app_id", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.jsonb "allowed_fields", default: [], null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["app_id", "name"], name: "index_data_tools_on_app_id_and_name", unique: true
+    t.index ["app_id"], name: "index_data_tools_on_app_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -291,6 +310,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000012) do
   add_foreign_key "conversations", "agents", column: "assigned_agent_id"
   add_foreign_key "conversations", "apps"
   add_foreign_key "conversations", "contacts"
+  add_foreign_key "data_tools", "apps"
   add_foreign_key "messages", "apps"
   add_foreign_key "messages", "conversations"
   add_foreign_key "notes", "agents"

@@ -1,10 +1,9 @@
 # Build Progress
 
-## Phase 0–7 — DONE (CI Verified)
-- Decisions, Foundation, Login/2FA/ES256, Realtime Messaging, Widget, Agent Inbox, Help Center + Knowledge Search, AI Bot + Safety Handoff.
+## Phase 0–7B — DONE (CI Verified)
+- Decisions, Foundation, Login/2FA/ES256, Realtime Messaging, Widget, Agent Inbox, Help Center + Knowledge Search, AI Bot + Safety Handoff, Read-Only App Data Tools.
 
-## Phase 7B: Read-Only App Data Tools — DONE (Pending CI Verification)
-- Added `data_tools` table and `apps.data_api_base_url` / per-app ES256 keypair columns (`20261224000013_create_data_tools_and_app_api_fields.rb`).
-- Added `DataTool` model, admin-only `DataToolPolicy`, `Admin::AppsController`, and `Admin::DataToolsController`.
-- Added `DataTools::ClientService` (verified `Contact` required, 60s single-use ES256 JWT, `allowed_fields` response filtering, per-user rate limit, `AuditLog`).
-- Added security & contract tests against a mock app API (`get_account_status`).
+## Phase 8: Email, Notifications, and Reports — DONE (Pending CI Verification)
+- Added `email_thread_token` and `first_response_at` (`20261224000014_add_email_threading_and_response_times.rb`).
+- Added `PublicHelpController` (honeypot + `rate_limit`, unverified contact creation), `ConversationMailer` (`ticket_confirmation`, `agent_reply`, `handoff_alert`), `Api::V1::InboundEmailsController` (HMAC-SHA256 + sender-match verification), and `ReportsController`.
+- Added integration tests for public help form, inbound/outbound email threading, forged-sender rejection, and reports.

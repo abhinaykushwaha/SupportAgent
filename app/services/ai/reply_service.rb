@@ -162,6 +162,17 @@ module Ai
         body: notice_body
       ).call
 
+      if %w[critical high].include?(priority)
+        recipients = if conversation.assigned_agent
+          [ conversation.assigned_agent ]
+        else
+          conversation.app.agents.where(active: true).limit(3)
+        end
+        recipients.each do |agent|
+          ConversationMailer.handoff_alert(conversation, agent).deliver_later
+        end
+      end
+
       :handed_off
     end
   end
