@@ -1,17 +1,62 @@
-<main style="max-width:420px;margin:4rem auto;font-family:system-ui,sans-serif;">
-  <h1>Agent Sign In</h1>
-  <% if flash[:alert] %><p style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
-  <% if flash[:notice] %><p style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Sign In — SupportDesk" %>
 
-  <%= form_with url: session_path, method: :post do |f| %>
-    <div style="margin-bottom:1rem;">
-      <%= f.label :email, "Email" %><br>
-      <%= f.email_field :email, required: true, autofocus: true, autocomplete: "email", style: "width:100%;padding:0.5rem;" %>
-    </div>
-    <div style="margin-bottom:1rem;">
-      <%= f.label :password, "Password" %><br>
-      <%= f.password_field :password, required: true, autocomplete: "current-password", style: "width:100%;padding:0.5rem;" %>
-    </div>
-    <%= f.submit "Sign In", style: "padding:0.6rem 1.2rem;" %>
-  <% end %>
+<main class="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4 py-12">
+  <div class="grid w-full overflow-hidden rounded-2xl border border-[#e5e2dc] bg-white shadow-sm lg:grid-cols-2">
+    <section class="relative hidden flex-col justify-between border-r border-[#e5e2dc] bg-[#f3f1ec] p-10 lg:flex">
+      <div class="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111318]">
+        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[#111318] font-mono text-xs text-white">S</span>
+        <span>SupportDesk</span>
+      </div>
+
+      <div data-controller="tilt"
+           data-action="mousemove->tilt#move mouseleave->tilt#reset"
+           class="tilt-3d my-10 rounded-xl border border-[#e5e2dc] bg-white p-6 shadow-md">
+        <div class="mb-4 flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
+            <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5" %>
+            Zero-Trust Console
+          </span>
+          <span class="rounded border border-emerald-600/20 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-700">2FA ENFORCED</span>
+        </div>
+        <h2 class="text-lg font-semibold tracking-tight text-[#111318]">Scoped by App &amp; Session</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#525866]">
+          Every conversation, knowledge chunk, and audit record is isolated per <code class="rounded bg-[#f3f1ec] px-1 py-0.5 text-xs">app_id</code> and verified with TOTP.
+        </p>
+        <svg class="mt-6 h-16 w-full text-[#111318]/15" viewBox="0 0 320 64" fill="none" aria-hidden="true">
+          <path d="M0 48 L48 32 L96 40 L144 18 L192 28 L240 12 L288 22 L320 8" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="144" cy="18" r="3" fill="currentColor"/>
+          <circle cx="240" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <p class="font-mono text-xs text-[#525866]">Precision Tactile Support Platform</p>
+    </section>
+
+    <section class="p-8 sm:p-12">
+      <div class="mx-auto max-w-sm">
+        <h1 class="text-2xl font-semibold tracking-tight text-[#111318]">Agent Sign In</h1>
+        <p class="mt-1.5 text-sm text-[#525866]">Sign in with your team credentials to continue to 2FA.</p>
+
+        <div class="mt-6">
+          <%= render "shared/flash", surface: "paper" %>
+        </div>
+
+        <%= form_with url: session_path, method: :post, class: "space-y-4" do |f| %>
+          <div>
+            <%= f.label :email, "Email", class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.email_field :email, required: true, autofocus: true, autocomplete: "email", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#525866]/60 focus:border-[#111318] focus:outline-none" %>
+          </div>
+
+          <div>
+            <%= f.label :password, "Password", class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.password_field :password, required: true, autocomplete: "current-password", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+          </div>
+
+          <%= f.submit "Sign In", class: "mt-2 w-full cursor-pointer rounded-lg bg-[#111318] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+        <% end %>
+      </div>
+    </section>
+  </div>
 </main>

@@ -1,36 +1,48 @@
-<main style="max-width:540px;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <h1><%= @app.name %> — Contact Support</h1>
-  <p>Locked out of your account? Submit a request below and we will follow up by email.</p>
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "#{@app.name} — Contact Support" %>
 
-  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
-  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
-
-  <%= form_with url: public_help_path(app_slug: @app.slug), method: :post, local: true do |f| %>
-    <div style="display:none;" aria-hidden="true">
-      <%= f.label :website, "Leave blank" %>
-      <%= f.text_field :website, tabindex: "-1", autocomplete: "off" %>
+<main class="mx-auto max-w-xl px-4 py-12">
+  <div class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
+    <div class="mb-4 flex items-center justify-between">
+      <span class="font-mono text-xs uppercase tracking-wider text-[#525866]"><%= @app.name %></span>
+      <%= link_to "Help Center", help_center_path(app_slug: @app.slug), class: "text-xs font-medium text-blue-600 hover:underline" %>
     </div>
 
-    <div style="margin-bottom:0.75rem;">
-      <%= f.label :name %><br>
-      <%= f.text_field :name, style: "width:100%;padding:0.5rem;" %>
+    <h1 class="text-2xl font-semibold tracking-tight text-[#111318]"><%= @app.name %> — Contact Support</h1>
+    <p class="mt-1.5 text-sm text-[#525866]">Locked out of your account? Submit a request below and we will follow up by email. Support agents will never ask for your password or OTP.</p>
+
+    <div class="mt-5">
+      <%= render "shared/flash", surface: "paper" %>
     </div>
 
-    <div style="margin-bottom:0.75rem;">
-      <%= f.label :email, "Email address" %><br>
-      <%= f.email_field :email, required: true, style: "width:100%;padding:0.5rem;" %>
-    </div>
+    <%= form_with url: public_help_path(app_slug: @app.slug), method: :post, local: true, class: "space-y-4" do |f| %>
+      <div class="hidden" aria-hidden="true">
+        <%= f.label :website, "Leave blank" %>
+        <%= f.text_field :website, tabindex: "-1", autocomplete: "off" %>
+      </div>
 
-    <div style="margin-bottom:0.75rem;">
-      <%= f.label :subject %><br>
-      <%= f.text_field :subject, required: true, style: "width:100%;padding:0.5rem;" %>
-    </div>
+      <div>
+        <%= f.label :name, class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.text_field :name, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
 
-    <div style="margin-bottom:1rem;">
-      <%= f.label :body, "How can we help?" %><br>
-      <%= f.text_area :body, rows: 5, required: true, style: "width:100%;padding:0.5rem;" %>
-    </div>
+      <div>
+        <%= f.label :email, "Email address", class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.email_field :email, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
 
-    <%= f.submit "Submit Request", style: "padding:0.6rem 1.2rem;" %>
-  <% end %>
+      <div>
+        <%= f.label :subject, class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.text_field :subject, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
+
+      <div>
+        <%= f.label :body, "How can we help?", class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.text_area :body, rows: 5, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
+
+      <%= f.submit "Submit Request", class: "w-full cursor-pointer rounded-lg bg-[#111318] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+    <% end %>
+  </div>
 </main>

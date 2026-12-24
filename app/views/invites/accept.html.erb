@@ -1,17 +1,32 @@
-<main style="max-width:420px;margin:4rem auto;font-family:system-ui,sans-serif;">
-  <h1>Accept Agent Invite</h1>
-  <% if flash[:alert] %><p style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Accept Invite — SupportDesk" %>
 
-  <%= form_with url: complete_invites_path(token: params[:token]), method: :post do |f| %>
-    <p>Email: <strong><%= @invite.email %></strong></p>
-    <div style="margin-bottom:1rem;">
-      <%= f.label :name %><br>
-      <%= f.text_field :name, required: true, style: "width:100%;padding:0.5rem;" %>
+<main class="mx-auto flex min-h-screen max-w-md items-center justify-center px-4 py-12">
+  <div class="w-full rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
+    <h1 class="text-2xl font-semibold tracking-tight text-[#111318]">Accept Agent Invite</h1>
+    <p class="mt-1 text-sm text-[#525866]">Set your name and password to activate your account.</p>
+
+    <div class="mt-5">
+      <%= render "shared/flash", surface: "paper" %>
     </div>
-    <div style="margin-bottom:1rem;">
-      <%= f.label :password %><br>
-      <%= f.password_field :password, required: true, minlength: 12, style: "width:100%;padding:0.5rem;" %>
-    </div>
-    <%= f.submit "Create Account", style: "padding:0.6rem 1.2rem;" %>
-  <% end %>
+
+    <%= form_with url: complete_invites_path(token: params[:token]), method: :post, class: "space-y-4" do |f| %>
+      <div class="rounded-lg border border-[#e5e2dc] bg-[#f3f1ec] px-3.5 py-2 text-sm text-[#111318]">
+        Email: <strong class="font-mono"><%= @invite.email %></strong>
+      </div>
+
+      <div>
+        <%= f.label :name, class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.text_field :name, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
+
+      <div>
+        <%= f.label :password, class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
+        <%= f.password_field :password, required: true, minlength: 12, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      </div>
+
+      <%= f.submit "Create Account", class: "w-full cursor-pointer rounded-lg bg-[#111318] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+    <% end %>
+  </div>
 </main>
