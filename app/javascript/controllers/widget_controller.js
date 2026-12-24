@@ -37,9 +37,19 @@ export default class extends Controller {
       this.widgetToken = data.widget_token
       this.setStatus("Connected")
       await this.loadMessages()
+      this.startPolling()
     } catch (_e) {
       this.setStatus("Connection error. Retrying...")
     }
+  }
+
+  disconnect() {
+    if (this.pollTimer) clearInterval(this.pollTimer)
+  }
+
+  startPolling() {
+    if (this.pollTimer) clearInterval(this.pollTimer)
+    this.pollTimer = setInterval(() => this.loadMessages(), 3000)
   }
 
   async loadMessages() {
@@ -55,8 +65,11 @@ export default class extends Controller {
 
     const data = await res.json()
     this.conversationId = data.conversation_id
-    if (this.lastMessageId === 0) this.messagesTarget.innerHTML = ""
-    (data.messages || []).forEach((msg) => this.appendMessage(msg))
+    if (this.lastMessageId === 0) {
+      this.messagesTarget.replaceChildren()
+    }
+    const items = data.messages || []
+    items.forEach((msg) => this.appendMessage(msg))
   }
 
   async sendMessage(event) {
