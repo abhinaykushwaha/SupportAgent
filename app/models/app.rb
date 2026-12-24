@@ -6,6 +6,7 @@ class App < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_many :tags, dependent: :destroy
   has_many :saved_replies, dependent: :destroy
+  has_many :data_tools, dependent: :destroy
   has_many :articles, dependent: :destroy
   has_many :chunks, dependent: :destroy
   has_many :audit_logs, dependent: :nullify

@@ -1,0 +1,48 @@
+<main style="max-width:860px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <h1>Configure <%= @app.name %></h1>
+  <p><%= link_to "← Back to Apps", admin_apps_path %></p>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+
+  <%= render "form" %>
+
+  <hr style="margin:1.5rem 0;">
+
+  <h2>Data API ES256 Signing Key</h2>
+  <%= button_to "Generate / Rotate ES256 Keypair", rotate_signing_key_admin_app_path(@app), method: :post %>
+  <% if @app.data_api_public_key_pem.present? %>
+    <p>Share this public key with the app team:</p>
+    <pre style="background:#f8fafc;border:1px solid #e2e8f0;padding:0.75rem;overflow-x:auto;"><%= @app.data_api_public_key_pem %></pre>
+  <% end %>
+
+  <hr style="margin:1.5rem 0;">
+
+  <h2>Registered Read-Only Data Tools</h2>
+  <% @data_tools.each do |tool| %>
+    <div style="border:1px solid #e2e8f0;padding:0.75rem;border-radius:6px;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong><code><%= tool.name %></code></strong> — <%= tool.description %><br>
+        <small>Allowed fields: <code><%= tool.allowed_fields.join(", ") %></code></small>
+      </div>
+      <%= button_to "Remove", admin_app_data_tool_path(@app, tool), method: :delete %>
+    </div>
+  <% end %>
+
+  <%= form_with url: admin_app_data_tools_path(@app), method: :post, local: true, style: "margin-top:1rem;border:1px solid #e2e8f0;padding:1rem;border-radius:6px;" do |f| %>
+    <h3 style="margin-top:0;">Add Data Tool</h3>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :name, "Tool Name (e.g. get_account_status)" %><br>
+      <%= f.text_field :name, required: true, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :description %><br>
+      <%= f.text_field :description, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <div style="margin-bottom:0.5rem;">
+      <%= f.label :allowed_fields, "Allowed Fields (comma-separated)" %><br>
+      <%= f.text_field :allowed_fields, placeholder: "status, reason_code, since", required: true, style: "width:100%;padding:0.4rem;" %>
+    </div>
+    <%= f.submit "Register Tool" %>
+  <% end %>
+</main>

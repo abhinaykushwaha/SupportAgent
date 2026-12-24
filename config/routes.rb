@@ -19,6 +19,15 @@ Rails.application.routes.draw do
   resources :saved_replies, only: %i[index create destroy]
   resources :articles, except: :show
 
+  namespace :admin do
+    resources :apps, except: %i[show destroy] do
+      member do
+        post :rotate_signing_key
+      end
+      resources :data_tools, only: %i[create destroy]
+    end
+  end
+
   get "help/:app_slug" => "help_center#index", as: :help_center
   get "help/:app_slug/:slug" => "help_center#show", as: :help_article
 

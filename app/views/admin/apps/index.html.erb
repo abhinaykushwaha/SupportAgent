@@ -1,0 +1,34 @@
+<main style="max-width:960px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+    <h1>Admin: Registered Apps</h1>
+    <div style="display:flex;gap:1rem;">
+      <%= link_to "New App", new_admin_app_path %>
+      <%= link_to "← Back to Inbox", conversations_path %>
+    </div>
+  </header>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+
+  <table style="width:100%;border-collapse:collapse;text-align:left;">
+    <thead>
+      <tr style="border-bottom:2px solid #e2e8f0;">
+        <th style="padding:0.5rem;">Name</th>
+        <th style="padding:0.5rem;">Slug</th>
+        <th style="padding:0.5rem;">Data API URL</th>
+        <th style="padding:0.5rem;">Active</th>
+        <th style="padding:0.5rem;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @apps.each do |app| %>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><%= app.name %></td>
+          <td style="padding:0.5rem;"><code><%= app.slug %></code></td>
+          <td style="padding:0.5rem;"><%= app.data_api_base_url.presence || "—" %></td>
+          <td style="padding:0.5rem;"><%= app.active? ? "Yes" : "No" %></td>
+          <td style="padding:0.5rem;"><%= link_to "Configure", edit_admin_app_path(app) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

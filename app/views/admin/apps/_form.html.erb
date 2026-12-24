@@ -1,0 +1,36 @@
+<%= form_with model: [:admin, @app], local: true do |f| %>
+  <% if @app.errors.any? %>
+    <div style="color:#b91c1c;margin-bottom:1rem;"><%= @app.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :name %><br>
+    <%= f.text_field :name, required: true, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :slug %><br>
+    <%= f.text_field :slug, required: true, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :data_api_base_url, "Support Data API Base URL (HTTPS)" %><br>
+    <%= f.url_field :data_api_base_url, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :signing_public_key, "App Widget Public Key (ES256 PEM)" %><br>
+    <%= f.text_area :signing_public_key, rows: 4, style: "width:100%;padding:0.4rem;font-family:monospace;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :ai_instructions %><br>
+    <%= f.text_area :ai_instructions, rows: 3, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.check_box :active %> <%= f.label :active %>
+  </div>
+
+  <%= f.submit style: "padding:0.5rem 1.2rem;" %>
+<% end %>
