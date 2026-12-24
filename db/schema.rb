@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000011) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000012) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -202,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000011) do
     t.index ["app_id", "assigned_agent_id"], name: "index_conversations_on_app_id_and_assigned_agent_id"
     t.index ["app_id", "contact_id"], name: "index_conversations_on_app_id_and_contact_id"
     t.index ["app_id", "last_message_at"], name: "index_conversations_on_app_id_and_last_message_at"
+    t.index ["app_id", "status", "last_message_at"], name: "index_conversations_inbox_queue"
     t.index ["app_id", "status", "priority"], name: "index_conversations_on_app_id_and_status_and_priority"
     t.index ["app_id"], name: "index_conversations_on_app_id"
     t.index ["assigned_agent_id"], name: "index_conversations_on_assigned_agent_id"
@@ -235,6 +236,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000011) do
     t.index ["app_id", "conversation_id", "created_at"], name: "index_notes_on_app_id_and_conversation_id_and_created_at"
     t.index ["app_id"], name: "index_notes_on_app_id"
     t.index ["conversation_id"], name: "index_notes_on_conversation_id"
+  end
+
+  create_table "saved_replies", force: :cascade do |t|
+    t.bigint "app_id", null: false
+    t.string "title", null: false
+    t.string "shortcut", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["app_id", "shortcut"], name: "index_saved_replies_on_app_id_and_shortcut", unique: true
+    t.index ["app_id"], name: "index_saved_replies_on_app_id"
   end
 
   create_table "tags", force: :cascade do |t|
@@ -284,6 +296,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000011) do
   add_foreign_key "notes", "agents"
   add_foreign_key "notes", "apps"
   add_foreign_key "notes", "conversations"
+  add_foreign_key "saved_replies", "apps"
   add_foreign_key "tags", "apps"
   add_foreign_key "widget_sessions", "apps"
   add_foreign_key "widget_sessions", "contacts"

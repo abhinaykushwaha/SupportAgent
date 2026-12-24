@@ -27,6 +27,10 @@ module Api
           client_message_id: params[:client_message_id]
         ).call
 
+        if result[:created] && conversation.status == "bot" && !conversation.bot_muted?
+          Ai::BotResponderJob.perform_later(conversation.id)
+        end
+
         status = result[:created] ? :created : :ok
         render json: {
           conversation_id: conversation.id,
