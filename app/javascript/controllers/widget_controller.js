@@ -37,19 +37,58 @@ export default class extends Controller {
       this.widgetToken = data.widget_token
       this.setStatus("Connected")
       await this.loadMessages()
-      this.startPolling()
+      this.connectCable()
     } catch (_e) {
       this.setStatus("Connection error. Retrying...")
     }
   }
 
   disconnect() {
-    if (this.pollTimer) clearInterval(this.pollTimer)
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
+    if (this.socket) this.socket.close()
   }
 
-  startPolling() {
-    if (this.pollTimer) clearInterval(this.pollTimer)
-    this.pollTimer = setInterval(() => this.loadMessages(), 3000)
+  connectCable() {
+    if (!this.widgetToken || !this.conversationId) return
+    if (this.socket && this.socket.readyState <= 1) return
+
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+    const url = `${protocol}//${window.location.host}/cable?token=${encodeURIComponent(this.widgetToken)}`
+    this.socket = new WebSocket(url)
+
+    const identifier = JSON.stringify({
+      channel: "ConversationChannel",
+      conversation_id: this.conversationId
+    })
+
+    this.socket.addEventListener("open", () => {
+      this.socket.send(JSON.stringify({ command: "subscribe", identifier }))
+    })
+
+    this.socket.addEventListener("message", (event) => {
+      const payload = JSON.parse(event.data)
+      if (payload.type === "confirm_subscription") {
+        this.socket.send(JSON.stringify({
+          command: "message",
+          identifier,
+          data: JSON.stringify({ action: "catch_up", after_id: this.lastMessageId })
+        }))
+        return
+      }
+
+      const msg = payload.message
+      if (!msg) return
+      if (msg.type === "message" && msg.message) {
+        this.appendMessage(msg.message)
+      } else if (msg.type === "catch_up" && Array.isArray(msg.messages)) {
+        msg.messages.forEach((m) => this.appendMessage(m))
+      }
+    })
+
+    this.socket.addEventListener("close", () => {
+      if (!this.widgetToken) return
+      this.reconnectTimer = setTimeout(() => this.connectCable(), 4000)
+    })
   }
 
   async loadMessages() {
@@ -97,6 +136,7 @@ export default class extends Controller {
       const data = await res.json()
       this.conversationId = data.conversation_id
       this.appendMessage(data.message)
+      this.connectCable()
     } else {
       this.setStatus("Failed to send message.")
     }
