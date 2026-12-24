@@ -1,40 +1,53 @@
-<main style="max-width:860px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
-    <h1>Saved Replies</h1>
-    <%= link_to "← Back to Inbox", conversations_path %>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Saved Replies — SupportDesk" %>
+
+<main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+  <header class="mb-5 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-white">Saved Replies</h1>
+      <p class="text-xs text-zinc-400">Reusable canned responses scoped per app.</p>
+    </div>
+    <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
   </header>
 
-  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
-  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+  <%= render "shared/flash", surface: "obsidian" %>
 
-  <%= form_with url: saved_replies_path, method: :post, local: true, style: "border:1px solid #e2e8f0;padding:1rem;border-radius:8px;margin-bottom:1.5rem;" do |f| %>
-    <h2 style="margin-top:0;font-size:1.1rem;">New Saved Reply</h2>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :app_id, "App" %><br>
-      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name), {}, style: "padding:0.4rem;" %>
-    </div>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :title %><br>
-      <%= f.text_field :title, required: true, style: "width:100%;padding:0.4rem;" %>
-    </div>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :shortcut, "Shortcut (e.g. reset-link)" %><br>
-      <%= f.text_field :shortcut, required: true, style: "width:100%;padding:0.4rem;" %>
-    </div>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :body %><br>
-      <%= f.text_area :body, rows: 3, required: true, style: "width:100%;padding:0.4rem;" %>
-    </div>
-    <%= f.submit "Create Saved Reply" %>
-  <% end %>
-
-  <% @saved_replies.each do |sr| %>
-    <div style="border:1px solid #e2e8f0;padding:0.75rem;border-radius:8px;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:start;">
+  <%= form_with url: saved_replies_path, method: :post, local: true, class: "hairline-card mb-6 space-y-3 rounded-xl p-5" do |f| %>
+    <h2 class="text-sm font-semibold text-white">New Saved Reply</h2>
+    <div class="grid gap-3 sm:grid-cols-3">
       <div>
-        <strong>/<%= sr.shortcut %> — <%= sr.title %></strong> <small>(<%= sr.app.name %>)</small>
-        <p style="margin:0.25rem 0 0 0;white-space:pre-wrap;"><%= sr.body %></p>
+        <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name), {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
       </div>
-      <%= button_to "Delete", saved_reply_path(sr), method: :delete %>
+      <div>
+        <%= f.label :title, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.text_field :title, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+      </div>
+      <div>
+        <%= f.label :shortcut, "Shortcut", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.text_field :shortcut, required: true, placeholder: "reset-link", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
+      </div>
     </div>
+    <div>
+      <%= f.label :body, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_area :body, rows: 3, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+    </div>
+    <%= f.submit "Create Saved Reply", class: "cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
   <% end %>
+
+  <div class="space-y-2.5">
+    <% @saved_replies.each do |sr| %>
+      <div class="hairline-card flex items-start justify-between gap-4 rounded-xl p-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <code class="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs text-blue-400">/<%= sr.shortcut %></code>
+            <strong class="text-sm text-white"><%= sr.title %></strong>
+            <span class="font-mono text-xs text-zinc-500"><%= sr.app.name %></span>
+          </div>
+          <p class="mt-1.5 whitespace-pre-wrap text-sm text-zinc-300"><%= sr.body %></p>
+        </div>
+        <%= button_to "Delete", saved_reply_path(sr), method: :delete, class: "cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
+      </div>
+    <% end %>
+  </div>
 </main>
