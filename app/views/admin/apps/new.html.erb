@@ -1,5 +1,10 @@
-<main style="max-width:760px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <h1>Register New App</h1>
-  <%= render "form" %>
-  <p><%= link_to "Back", admin_apps_path %></p>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Register New App — SupportDesk" %>
+
+<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+  <div class="mb-4"><%= link_to "← Back to Apps", admin_apps_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %></div>
+  <div class="hairline-card rounded-xl p-6 sm:p-8">
+    <h1 class="mb-5 text-xl font-semibold tracking-tight text-white">Register New App</h1>
+    <%= render "form" %>
+  </div>
 </main>

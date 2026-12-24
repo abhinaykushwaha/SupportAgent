@@ -1,34 +1,41 @@
-<main style="max-width:960px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
-    <h1>Admin: Registered Apps</h1>
-    <div style="display:flex;gap:1rem;">
-      <%= link_to "New App", new_admin_app_path %>
-      <%= link_to "← Back to Inbox", conversations_path %>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Admin: Registered Apps — SupportDesk" %>
+
+<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  <header class="mb-5 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-white">Admin: Registered Apps</h1>
+      <p class="text-xs text-zinc-400">Manage app domains, ES256 keys, and read-only Support Data API tools.</p>
     </div>
+    <%= link_to "New App", new_admin_app_path, class: "rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
   </header>
 
-  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+  <%= render "shared/flash", surface: "obsidian" %>
 
-  <table style="width:100%;border-collapse:collapse;text-align:left;">
-    <thead>
-      <tr style="border-bottom:2px solid #e2e8f0;">
-        <th style="padding:0.5rem;">Name</th>
-        <th style="padding:0.5rem;">Slug</th>
-        <th style="padding:0.5rem;">Data API URL</th>
-        <th style="padding:0.5rem;">Active</th>
-        <th style="padding:0.5rem;">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @apps.each do |app| %>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:0.5rem;"><%= app.name %></td>
-          <td style="padding:0.5rem;"><code><%= app.slug %></code></td>
-          <td style="padding:0.5rem;"><%= app.data_api_base_url.presence || "—" %></td>
-          <td style="padding:0.5rem;"><%= app.active? ? "Yes" : "No" %></td>
-          <td style="padding:0.5rem;"><%= link_to "Configure", edit_admin_app_path(app) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <div class="hairline-card overflow-hidden rounded-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-white/10 bg-[#171b23]/60 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            <th class="px-4 py-3">Name</th>
+            <th class="px-4 py-3">Slug</th>
+            <th class="px-4 py-3">Data API URL</th>
+            <th class="px-4 py-3">Active</th>
+            <th class="px-4 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <% @apps.each do |app| %>
+            <tr class="transition hover:bg-white/[0.03]">
+              <td class="px-4 py-3 font-medium text-white"><%= app.name %></td>
+              <td class="px-4 py-3 font-mono text-xs text-blue-400"><code><%= app.slug %></code></td>
+              <td class="px-4 py-3 font-mono text-xs text-zinc-400"><%= app.data_api_base_url.presence || "—" %></td>
+              <td class="px-4 py-3 font-mono text-xs <%= app.active? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= app.active? ? "Yes" : "No" %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= link_to "Configure", edit_admin_app_path(app), class: "text-blue-400 hover:underline" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </main>

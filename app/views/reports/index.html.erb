@@ -1,27 +1,42 @@
-<main style="max-width:960px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
-    <h1>Support Reports</h1>
-    <%= link_to "← Back to Inbox", conversations_path %>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Support Reports — SupportDesk" %>
+
+<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-white">Support Reports</h1>
+      <p class="text-xs text-zinc-400">Live response and resolution metrics scoped to your authorized apps.</p>
+    </div>
+    <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
   </header>
 
-  <%= form_with url: reports_path, method: :get, local: true, style: "margin-bottom:1.5rem;" do |f| %>
-    <%= f.label :app_id, "Filter by App:" %>
-    <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" } %>
-    <%= f.submit "Apply" %>
+  <%= form_with url: reports_path, method: :get, local: true, class: "hairline-card mb-6 flex flex-wrap items-center gap-3 rounded-xl p-4" do |f| %>
+    <%= f.label :app_id, "Filter by App:", class: "font-mono text-xs text-zinc-400" %>
+    <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, class: "rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 text-sm text-white" %>
+    <%= f.submit "Apply", class: "cursor-pointer rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
   <% end %>
 
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
-    <div style="border:1px solid #e2e8f0;padding:1rem;border-radius:8px;">
-      <div style="color:#64748b;font-size:0.85rem;">Total Conversations</div>
-      <div style="font-size:1.75rem;font-weight:700;"><%= @total_count %></div>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="hairline-card rounded-xl p-5">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Conversations</div>
+      <div class="mt-2 font-mono text-3xl font-semibold text-white"><%= @total_count %></div>
+      <svg class="mt-4 h-8 w-full text-blue-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
+        <path d="M0 20 L20 16 L40 18 L60 11 L80 13 L100 6 L120 4" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
     </div>
-    <div style="border:1px solid #e2e8f0;padding:1rem;border-radius:8px;">
-      <div style="color:#64748b;font-size:0.85rem;">Open / Bot / Resolved</div>
-      <div style="font-size:1.25rem;font-weight:600;"><%= @open_count %> / <%= @bot_count %> / <%= @resolved_count %></div>
+    <div class="hairline-card rounded-xl p-5">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Open / Bot / Resolved</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @open_count %> <span class="text-zinc-600">/</span> <%= @bot_count %> <span class="text-zinc-600">/</span> <span class="text-emerald-400"><%= @resolved_count %></span></div>
+      <svg class="mt-5 h-8 w-full text-emerald-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
+        <path d="M0 18 L24 14 L48 15 L72 9 L96 10 L120 5" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
     </div>
-    <div style="border:1px solid #e2e8f0;padding:1rem;border-radius:8px;">
-      <div style="color:#64748b;font-size:0.85rem;">Avg First Response / Resolution</div>
-      <div style="font-size:1.25rem;font-weight:600;"><%= @avg_first_response_seconds %>s / <%= @avg_resolution_seconds %>s</div>
+    <div class="hairline-card rounded-xl p-5">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Avg First Response / Resolution</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @avg_first_response_seconds %>s <span class="text-zinc-600">/</span> <%= @avg_resolution_seconds %>s</div>
+      <svg class="mt-5 h-8 w-full text-amber-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
+        <path d="M0 12 L24 16 L48 10 L72 13 L96 8 L120 9" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
     </div>
   </div>
 </main>

@@ -1,48 +1,61 @@
-<main style="max-width:860px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
-  <h1>Configure <%= @app.name %></h1>
-  <p><%= link_to "← Back to Apps", admin_apps_path %></p>
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Configure #{@app.name} — SupportDesk" %>
 
-  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
-  <% if flash[:alert] %><p role="alert" style="color:#b91c1c;"><%= flash[:alert] %></p><% end %>
+<main class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+  <div>
+    <%= link_to "← Back to Apps", admin_apps_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+    <h1 class="mt-1 text-xl font-semibold tracking-tight text-white">Configure <%= @app.name %></h1>
+  </div>
 
-  <%= render "form" %>
+  <%= render "shared/flash", surface: "obsidian" %>
 
-  <hr style="margin:1.5rem 0;">
+  <section class="hairline-card rounded-xl p-6">
+    <%= render "form" %>
+  </section>
 
-  <h2>Data API ES256 Signing Key</h2>
-  <%= button_to "Generate / Rotate ES256 Keypair", rotate_signing_key_admin_app_path(@app), method: :post %>
-  <% if @app.data_api_public_key_pem.present? %>
-    <p>Share this public key with the app team:</p>
-    <pre style="background:#f8fafc;border:1px solid #e2e8f0;padding:0.75rem;overflow-x:auto;"><%= @app.data_api_public_key_pem %></pre>
-  <% end %>
-
-  <hr style="margin:1.5rem 0;">
-
-  <h2>Registered Read-Only Data Tools</h2>
-  <% @data_tools.each do |tool| %>
-    <div style="border:1px solid #e2e8f0;padding:0.75rem;border-radius:6px;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+  <section class="hairline-card rounded-xl p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <strong><code><%= tool.name %></code></strong> — <%= tool.description %><br>
-        <small>Allowed fields: <code><%= tool.allowed_fields.join(", ") %></code></small>
+        <h2 class="text-base font-semibold text-white">Data API ES256 Signing Key</h2>
+        <p class="text-xs text-zinc-400">Private key stays server-side; share only the public key below with the app team.</p>
       </div>
-      <%= button_to "Remove", admin_app_data_tool_path(@app, tool), method: :delete %>
+      <%= button_to "Generate / Rotate ES256 Keypair", rotate_signing_key_admin_app_path(@app), method: :post, class: "cursor-pointer rounded-lg border border-white/15 bg-[#171b23] px-3.5 py-2 text-xs font-medium text-white transition hover:border-white/25 active:scale-[0.98]" %>
     </div>
-  <% end %>
+    <% if @app.data_api_public_key_pem.present? %>
+      <pre class="mt-4 overflow-x-auto rounded-lg border border-white/10 bg-[#0b0d10] p-4 font-mono text-xs text-emerald-300"><%= @app.data_api_public_key_pem %></pre>
+    <% end %>
+  </section>
 
-  <%= form_with url: admin_app_data_tools_path(@app), method: :post, local: true, style: "margin-top:1rem;border:1px solid #e2e8f0;padding:1rem;border-radius:6px;" do |f| %>
-    <h3 style="margin-top:0;">Add Data Tool</h3>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :name, "Tool Name (e.g. get_account_status)" %><br>
-      <%= f.text_field :name, required: true, style: "width:100%;padding:0.4rem;" %>
+  <section class="hairline-card rounded-xl p-6">
+    <h2 class="mb-4 text-base font-semibold text-white">Registered Read-Only Data Tools</h2>
+    <div class="space-y-2.5">
+      <% @data_tools.each do |tool| %>
+        <div class="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-[#0b0d10] p-3.5">
+          <div>
+            <strong class="font-mono text-sm text-blue-400"><code><%= tool.name %></code></strong>
+            <span class="ml-2 text-xs text-zinc-400"><%= tool.description %></span>
+            <div class="mt-1 font-mono text-[11px] text-zinc-500">Allowed fields: <code class="text-zinc-300"><%= tool.allowed_fields.join(", ") %></code></div>
+          </div>
+          <%= button_to "Remove", admin_app_data_tool_path(@app, tool), method: :delete, class: "cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
+        </div>
+      <% end %>
     </div>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :description %><br>
-      <%= f.text_field :description, style: "width:100%;padding:0.4rem;" %>
-    </div>
-    <div style="margin-bottom:0.5rem;">
-      <%= f.label :allowed_fields, "Allowed Fields (comma-separated)" %><br>
-      <%= f.text_field :allowed_fields, placeholder: "status, reason_code, since", required: true, style: "width:100%;padding:0.4rem;" %>
-    </div>
-    <%= f.submit "Register Tool" %>
-  <% end %>
+
+    <%= form_with url: admin_app_data_tools_path(@app), method: :post, local: true, class: "mt-5 space-y-3 rounded-lg border border-white/10 bg-[#0b0d10] p-4" do |f| %>
+      <h3 class="text-sm font-semibold text-white">Add Data Tool</h3>
+      <div>
+        <%= f.label :name, "Tool Name (e.g. get_account_status)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.text_field :name, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#11141a] px-3 py-2 font-mono text-sm text-white" %>
+      </div>
+      <div>
+        <%= f.label :description, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.text_field :description, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#11141a] px-3 py-2 text-sm text-white" %>
+      </div>
+      <div>
+        <%= f.label :allowed_fields, "Allowed Fields (comma-separated)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+        <%= f.text_field :allowed_fields, placeholder: "status, reason_code, since", required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#11141a] px-3 py-2 font-mono text-sm text-white" %>
+      </div>
+      <%= f.submit "Register Tool", class: "cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+    <% end %>
+  </section>
 </main>
