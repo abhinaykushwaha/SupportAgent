@@ -1,0 +1,39 @@
+<main style="max-width:1040px;margin:1.5rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+    <h1>Help Center Articles</h1>
+    <div style="display:flex;gap:1rem;">
+      <%= link_to "New Article", new_article_path %>
+      <%= link_to "← Back to Inbox", conversations_path %>
+    </div>
+  </header>
+
+  <% if flash[:notice] %><p role="status" style="color:#15803d;"><%= flash[:notice] %></p><% end %>
+
+  <table style="width:100%;border-collapse:collapse;text-align:left;">
+    <thead>
+      <tr style="border-bottom:2px solid #e2e8f0;">
+        <th style="padding:0.5rem;">Title</th>
+        <th style="padding:0.5rem;">App</th>
+        <th style="padding:0.5rem;">Locale</th>
+        <th style="padding:0.5rem;">Status</th>
+        <th style="padding:0.5rem;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @articles.each do |article| %>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.5rem;"><%= article.title %></td>
+          <td style="padding:0.5rem;"><%= article.app.name %></td>
+          <td style="padding:0.5rem;"><%= article.locale %></td>
+          <td style="padding:0.5rem;"><strong><%= article.status.upcase %></strong></td>
+          <td style="padding:0.5rem;">
+            <%= link_to "Edit", edit_article_path(article) %>
+            <% if article.status == "published" %>
+              | <%= link_to "Public View", help_article_path(app_slug: article.app.slug, slug: article.slug, locale: article.locale) %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

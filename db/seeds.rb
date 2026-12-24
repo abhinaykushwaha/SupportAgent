@@ -1,4 +1,6 @@
 # Fake development seed data only (never use real customer data in dev/test).
+require_relative "seeds/help_articles"
+
 if Rails.env.development?
   app = App.find_or_create_by!(slug: "example-social") do |a|
     a.name = "Example Social"
@@ -8,5 +10,13 @@ if Rails.env.development?
     a.active = true
   end
 
-  puts "Seeded development app: #{app.name} (#{app.slug})"
+  DRAFT_HELP_ARTICLES.each do |attrs|
+    Article.find_or_create_by!(app: app, locale: "en", slug: attrs[:slug]) do |article|
+      article.title = attrs[:title]
+      article.body = attrs[:body]
+      article.status = "draft"
+    end
+  end
+
+  puts "Seeded development app: #{app.name} (#{app.slug}) with #{app.articles.count} draft articles"
 end

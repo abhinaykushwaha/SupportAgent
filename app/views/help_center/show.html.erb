@@ -1,0 +1,7 @@
+<main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <p><%= link_to "← #{@app.name} Help Center", help_center_path(app_slug: @app.slug) %></p>
+  <article>
+    <h1><%= @article.title %></h1>
+    <div style="white-space:pre-wrap;line-height:1.6;"><%= @article.body %></div>
+  </article>
+</main>

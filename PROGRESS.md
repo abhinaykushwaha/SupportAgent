@@ -15,7 +15,11 @@
 ## Phase 4: Widget — DONE (CI Verified)
 - `public/widget.js`, `WidgetController` with per-app `frame-ancestors` CSP, mobile/WebView layout, and safe Active Storage uploads (`Attachments::UploadService`).
 
-## Phase 5: Agent Inbox — DONE (Pending CI Verification)
-- Added `saved_replies` table + composite inbox index (`20261224000012_create_saved_replies_and_inbox_indexes.rb`).
-- Implemented queue filtering, search (`q`), assignment, status/priority updates, tags, private notes, saved replies, and contact details sidebar.
-- Added integration and Capybara system tests for reply, assign, note, tag, resolve, and search.
+## Phase 5: Agent Inbox — DONE (CI Verified)
+- `saved_replies`, queue filtering, search (`q`), assignment, status/priority updates, tags, private notes, saved replies, and contact details.
+
+## Phase 6: Help Center and Knowledge Search — DONE (Pending CI Verification)
+- Added `informers` (`~> 1.3.0`) for `intfloat/multilingual-e5-small` embeddings, `Knowledge::ChunkerService`, `Knowledge::EmbedderService`, and `Knowledge::SearchService` (`app_id` + `published` filtered).
+- Added `ArticlesController` (agent editor) and `HelpCenterController` (public pages + search).
+- Seeded 30 `DRAFT` articles in `db/seeds/help_articles.rb`.
+- Added 30-question search evaluation and public/draft/app_id isolation tests.

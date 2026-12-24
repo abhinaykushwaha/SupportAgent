@@ -17,6 +17,10 @@ Rails.application.routes.draw do
   end
 
   resources :saved_replies, only: %i[index create destroy]
+  resources :articles, except: :show
+
+  get "help/:app_slug" => "help_center#index", as: :help_center
+  get "help/:app_slug/:slug" => "help_center#show", as: :help_article
 
   get "widget" => "widget#show", as: :widget
   get "widget/sample" => "widget#sample", as: :widget_sample

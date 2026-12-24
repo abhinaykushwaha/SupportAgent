@@ -19,8 +19,9 @@ gem "solid_cable", "~> 4.1.0"
 gem "solid_queue", "~> 1.7.2"
 gem "solid_cache", "~> 1.0.10"
 
-# Vector search (pgvector)
+# Vector search (pgvector + local ONNX embeddings)
 gem "neighbor", "~> 0.3.2"
+gem "informers", "~> 1.3.0"
 
 # Auth, 2FA, Authorization, Signed Tokens
 gem "bcrypt", "~> 3.1.20"

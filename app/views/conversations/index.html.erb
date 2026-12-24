@@ -2,6 +2,7 @@
   <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:1rem;">
     <h1 style="margin:0;font-size:1.5rem;">Agent Inbox</h1>
     <nav aria-label="Primary" style="display:flex;gap:1rem;align-items:center;">
+      <%= link_to "Help Articles", articles_path %>
       <%= link_to "Saved Replies", saved_replies_path %>
       <% if current_agent.admin? %>
         <%= link_to "Invite Agent", new_invite_path %>

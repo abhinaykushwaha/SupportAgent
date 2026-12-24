@@ -1,0 +1,39 @@
+<%= form_with model: @article, local: true do |f| %>
+  <% if @article.errors.any? %>
+    <div style="color:#b91c1c;margin-bottom:1rem;"><%= @article.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <% if @article.new_record? %>
+    <div style="margin-bottom:0.75rem;">
+      <%= f.label :app_id, "App" %><br>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, @article.app_id), {}, style: "padding:0.4rem;" %>
+    </div>
+  <% end %>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :title %><br>
+    <%= f.text_field :title, required: true, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :slug %><br>
+    <%= f.text_field :slug, required: true, style: "width:100%;padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :locale %><br>
+    <%= f.select :locale, %w[en hi gu hi-Latn], {}, style: "padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :status %><br>
+    <%= f.select :status, Article::STATUSES, {}, style: "padding:0.4rem;" %>
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <%= f.label :body %><br>
+    <%= f.text_area :body, rows: 12, required: true, style: "width:100%;padding:0.5rem;" %>
+  </div>
+
+  <%= f.submit style: "padding:0.5rem 1.2rem;" %>
+<% end %>

@@ -1,0 +1,22 @@
+<main style="max-width:840px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;">
+  <h1><%= @app.name %> Help Center</h1>
+
+  <%= form_with url: help_center_path(app_slug: @app.slug), method: :get, local: true, style: "display:flex;gap:0.5rem;margin-bottom:1.5rem;" do |f| %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Search help articles...", style: "flex:1;padding:0.5rem;" %>
+    <%= f.select :locale, %w[en hi gu hi-Latn], { include_blank: "All languages", selected: params[:locale] }, style: "padding:0.5rem;" %>
+    <%= f.submit "Search", style: "padding:0.5rem 1rem;" %>
+  <% end %>
+
+  <% if @articles.any? %>
+    <ul style="list-style:none;padding:0;">
+      <% @articles.each do |article| %>
+        <li style="padding:0.75rem 0;border-bottom:1px solid #e2e8f0;">
+          <%= link_to article.title, help_article_path(app_slug: @app.slug, slug: article.slug, locale: article.locale), style: "font-size:1.1rem;font-weight:600;" %>
+          <div style="font-size:0.85rem;color:#64748b;"><%= article.locale %></div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No published help articles found.</p>
+  <% end %>
+</main>
