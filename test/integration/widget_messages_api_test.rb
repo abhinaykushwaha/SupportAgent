@@ -2,9 +2,9 @@ require "test_helper"
 
 class WidgetMessagesApiTest < ActionDispatch::IntegrationTest
   setup do
-    @app = App.create!(name: "Social App", slug: "social-app")
-    @contact = Contact.create!(app: @app, external_user_id: "u1", locale: "en", verified: true)
-    _, @raw_token = WidgetSession.issue_for(app: @app, contact: @contact)
+    @support_app = App.create!(name: "Social App", slug: "social-app")
+    @contact = Contact.create!(app: @support_app, external_user_id: "u1", locale: "en", verified: true)
+    _, @raw_token = WidgetSession.issue_for(app: @support_app, contact: @contact)
   end
 
   test "creates message idempotently and supports catch-up" do
