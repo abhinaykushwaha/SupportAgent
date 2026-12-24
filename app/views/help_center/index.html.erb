@@ -3,9 +3,7 @@
 <% content_for :title, "#{@app.name} Help Center" %>
 
 <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-  <section data-controller="tilt"
-           data-action="mousemove->tilt#move mouseleave->tilt#reset"
-           class="tilt-3d mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10">
+  <section class="mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10">
     <div class="mb-3 flex items-center justify-between">
       <span class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#525866]">
         <%= render "shared/icon", name: "book", class: "h-3.5 w-3.5" %>
