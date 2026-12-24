@@ -6,6 +6,7 @@ Read PLAN.md before any work. Build one phase at a time.
 - docs/FLOW_AUR_SECURITY_HINGLISH.md: parts, user flows, data protection, retention, incidents. Phases 1-5, 8, 9.
 - docs/TECH_COST_SAFETY_GUIDE_HINGLISH.md: tools, costs, safety detection layers, categories, challenges, launch checks. All phases, especially 7.
 - docs/DB_READ_GUIDE_HINGLISH.md: app data API format and security. Phase 7B.
+- docs/DESIGN.md: UI/UX design tokens, dual-surface theme ("Obsidian & Hairline" + "Warm Paper & Ink"), typography, motion, and CSP rules.
 
 If they conflict: security rules here win, then PLAN.md, then the guides. Tell me about any conflict. Prices, limits, timelines and response targets in the guides are estimates to confirm, not fixed requirements.
 
