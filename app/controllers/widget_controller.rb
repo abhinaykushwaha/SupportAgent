@@ -26,7 +26,7 @@ class WidgetController < ApplicationController
   private
 
   def apply_frame_ancestors_csp
-    return if @app.nil?
+    return if @app.nil? || request.content_security_policy.nil?
 
     allowed = Array(@app.allowed_domains).filter_map do |origin|
       uri = URI.parse(origin.to_s)
@@ -38,7 +38,9 @@ class WidgetController < ApplicationController
       nil
     end
 
-    ancestors = ([ "'self'" ] + allowed).uniq.join(" ")
-    response.headers["Content-Security-Policy"] = "frame-ancestors #{ancestors}; default-src 'self' https:; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    policy = request.content_security_policy.dup
+    policy.frame_ancestors(*([ :self ] + allowed).uniq)
+    policy.style_src(:self, :https, :unsafe_inline)
+    request.content_security_policy = policy
   end
 end
