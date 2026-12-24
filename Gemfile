@@ -8,8 +8,9 @@ gem "pg", "~> 1.7.0"
 gem "puma", "~> 8.2.1"
 gem "thruster", "~> 0.1.29"
 
-# Frontend (Hotwire + Propshaft + Importmap)
+# Frontend (Hotwire + Propshaft + Importmap + Tailwind CSS)
 gem "propshaft", "~> 1.3.2"
+gem "tailwindcss-rails", "~> 4.7.1"
 gem "importmap-rails", "~> 2.2.3"
 gem "turbo-rails", "~> 2.0.23"
 gem "stimulus-rails", "~> 1.3.4"

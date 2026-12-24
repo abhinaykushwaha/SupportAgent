@@ -1,0 +1,30 @@
+<header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d10]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <div class="flex items-center gap-6">
+      <%= link_to conversations_path, class: "flex items-center gap-2 text-sm font-semibold tracking-tight text-white" do %>
+        <span class="flex h-6 w-6 items-center justify-center rounded border border-white/15 bg-[#171b23] text-xs font-mono text-blue-400">S</span>
+        <span>SupportDesk</span>
+      <% end %>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-xs font-medium">
+        <%= link_to "Inbox", conversations_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'conversations' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <%= link_to "Help Articles", articles_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'articles' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <%= link_to "Saved Replies", saved_replies_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'saved_replies' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <%= link_to "Reports", reports_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'reports' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% if current_agent.admin? %>
+          <%= link_to "Admin Apps", admin_apps_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_path.start_with?('admin/') ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+          <%= link_to "Invite Agent", new_invite_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'invites' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% end %>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#11141a] px-2 py-1 text-[11px] font-mono text-zinc-400">
+        <%= current_agent.name %>
+        <span class="text-zinc-600">/</span>
+        <span class="text-blue-400"><%= current_agent.role %></span>
+      </span>
+      <%= button_to "Sign Out", session_path, method: :delete, class: "rounded-md border border-white/10 bg-[#171b23] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white active:scale-[0.98]" %>
+    </div>
+  </div>
+</header>

@@ -40,6 +40,7 @@ jobs:
           TEST_DATABASE_URL: postgres://support_agent:support_agent_test_password@localhost:5432/support_agent_test
           SECRET_KEY_BASE: ci_only_dummy_secret_key_base_1234567890abcdef1234567890abcdef
         run: |
+          bundle exec rails tailwindcss:build
           bundle exec rails db:prepare
           bundle exec rails test
 

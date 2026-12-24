@@ -1,0 +1,11 @@
+<% surface = local_assigns[:surface] || (current_agent ? "obsidian" : "paper") %>
+<% if flash[:notice].present? %>
+  <div role="status" class="mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm <%= surface == 'obsidian' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-emerald-600/20 bg-emerald-50 text-emerald-800' %>">
+    <span><%= flash[:notice] %></span>
+  </div>
+<% end %>
+<% if flash[:alert].present? %>
+  <div role="alert" class="mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm <%= surface == 'obsidian' ? 'border-red-500/30 bg-red-500/10 text-red-300' : 'border-red-600/20 bg-red-50 text-red-800' %>">
+    <span><%= flash[:alert] %></span>
+  </div>
+<% end %>
