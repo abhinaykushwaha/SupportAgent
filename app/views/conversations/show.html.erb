@@ -1,7 +1,10 @@
 <% content_for :surface, "obsidian" %>
 <% content_for :title, "Conversation ##{@conversation.id} — SupportDesk" %>
 
-<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6" data-controller="inbox">
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6"
+      data-controller="inbox"
+      data-inbox-conversation-id-value="<%= @conversation.id %>"
+      data-inbox-last-message-id-value="<%= @messages.last&.id || 0 %>">
   <header class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
     <div>
       <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
@@ -20,7 +23,7 @@
 
   <div class="grid gap-6 lg:grid-cols-3 lg:items-start">
     <section aria-label="Messages and Reply" class="space-y-5 lg:col-span-2">
-      <div class="hairline-card max-h-[480px] space-y-3 overflow-y-auto rounded-xl p-4">
+      <div class="hairline-card max-h-[480px] space-y-3 overflow-y-auto rounded-xl p-4" data-inbox-target="messages">
         <% @messages.each do |msg| %>
           <article class="rounded-lg border p-3.5 <%= msg.sender_type == 'agent' ? 'border-blue-500/25 bg-blue-500/10' : 'border-white/10 bg-[#0b0d10]' %>">
             <div class="mb-1.5 flex items-center justify-between font-mono text-[11px] text-zinc-400">
@@ -30,6 +33,15 @@
             <div class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-100"><%= msg.body %></div>
           </article>
         <% end %>
+      </div>
+
+      <div class="hidden items-center gap-2 px-1 font-mono text-xs text-zinc-400" data-inbox-target="typingIndicator" aria-live="polite">
+        <span class="inline-flex items-center gap-1" aria-hidden="true">
+          <span class="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:150ms]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:300ms]"></span>
+        </span>
+        <span data-inbox-target="typingLabel">Customer is typing...</span>
       </div>
 
       <div class="hairline-card rounded-xl p-4">
@@ -48,7 +60,7 @@
         <%= form_with url: conversation_messages_path(@conversation), method: :post, local: true, class: "space-y-3" do |f| %>
           <div>
             <%= f.label :body, "Reply to user", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-            <%= f.text_area :body, rows: 4, required: true, data: { inbox_target: "replyBody" }, class: "mt-1.5 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none" %>
+            <%= f.text_area :body, rows: 4, required: true, data: { inbox_target: "replyBody", action: "input->inbox#handleTyping" }, class: "mt-1.5 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none" %>
           </div>
           <%= f.submit "Send Reply", class: "btn-obsidian-primary cursor-pointer rounded-lg px-4 py-2 text-sm" %>
         <% end %>

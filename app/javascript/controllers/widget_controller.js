@@ -4,7 +4,8 @@ export default class extends Controller {
   static targets = [
     "messages", "input", "status",
     "historyPanel", "historyList", "historyBtn",
-    "composer", "closedBanner"
+    "composer", "closedBanner",
+    "typingIndicator", "typingLabel"
   ]
   static values = { appSlug: String, webview: Boolean }
 
@@ -28,6 +29,8 @@ export default class extends Controller {
 
   disconnect() {
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
+    if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
+    if (this.typingDebounceTimer) clearTimeout(this.typingDebounceTimer)
     if (this.socket) this.socket.close()
   }
 
@@ -129,6 +132,7 @@ export default class extends Controller {
       this.socket.close()
       this.socket = null
     }
+    this.hideTyping()
     this.conversationId = id
     this.lastMessageId = 0
     this.messagesTarget.replaceChildren()
@@ -166,6 +170,7 @@ export default class extends Controller {
       channel: "ConversationChannel",
       conversation_id: this.conversationId
     })
+    this.cableIdentifier = identifier
 
     this.socket.addEventListener("open", () => {
       this.socket.send(JSON.stringify({ command: "subscribe", identifier }))
@@ -188,6 +193,13 @@ export default class extends Controller {
         this.appendMessage(msg.message)
       } else if (msg.type === "catch_up" && Array.isArray(msg.messages)) {
         msg.messages.forEach((m) => this.appendMessage(m))
+      } else if (msg.type === "typing" && msg.sender_type !== "contact") {
+        if (msg.typing) {
+          const label = msg.sender_type === "bot" ? "Thinking..." : "Agent is typing..."
+          this.showTyping(label)
+        } else {
+          this.hideTyping()
+        }
       }
     })
 
@@ -264,8 +276,15 @@ export default class extends Controller {
     if (res.ok) {
       const data = await res.json()
       this.conversationId = data.conversation_id
+      if (data.conversation_status) {
+        this.conversationStatus = data.conversation_status
+      }
       this.appendMessage(data.message)
+      this.sendTypingState(false)
       this.connectCable()
+      if (!this.conversationStatus || this.conversationStatus === "bot") {
+        this.showTyping("Thinking...")
+      }
     } else {
       const err = await res.json().catch(() => ({}))
       this.setStatus(err.error || "Failed to send message.")
@@ -318,6 +337,10 @@ export default class extends Controller {
     if (!msg || msg.id <= this.lastMessageId) return
     this.lastMessageId = msg.id
 
+    if (msg.sender_type !== "contact") {
+      this.hideTyping()
+    }
+
     const div = document.createElement("div")
     div.className = msg.sender_type === "contact"
       ? "ml-auto max-w-[84%] rounded-xl bg-[#0f172a] px-3.5 py-2 text-sm text-white shadow-xs break-words"
@@ -349,6 +372,45 @@ export default class extends Controller {
 
     if (lastIndex < text.length) {
       container.appendChild(document.createTextNode(text.slice(lastIndex)))
+    }
+  }
+
+  handleTyping() {
+    this.sendTypingState(true)
+    if (this.typingDebounceTimer) clearTimeout(this.typingDebounceTimer)
+    this.typingDebounceTimer = setTimeout(() => {
+      this.sendTypingState(false)
+    }, 2000)
+  }
+
+  sendTypingState(typing) {
+    if (!this.socket || this.socket.readyState !== 1 || !this.cableIdentifier) return
+    this.socket.send(JSON.stringify({
+      command: "message",
+      identifier: this.cableIdentifier,
+      data: JSON.stringify({ action: "typing", typing: typing })
+    }))
+  }
+
+  showTyping(label = "Thinking...") {
+    if (!this.hasTypingIndicatorTarget) return
+    if (this.hasTypingLabelTarget) {
+      this.typingLabelTarget.textContent = label
+    }
+    this.typingIndicatorTarget.classList.remove("hidden")
+    this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+
+    if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
+    this.typingHideTimer = setTimeout(() => this.hideTyping(), 25000)
+  }
+
+  hideTyping() {
+    if (this.typingHideTimer) {
+      clearTimeout(this.typingHideTimer)
+      this.typingHideTimer = null
+    }
+    if (this.hasTypingIndicatorTarget) {
+      this.typingIndicatorTarget.classList.add("hidden")
     }
   }
 

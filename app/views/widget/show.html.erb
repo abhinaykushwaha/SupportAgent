@@ -46,6 +46,18 @@
     </div>
   </div>
 
+  <!-- Agent / AI Thinking & Typing Indicator -->
+  <div class="hidden px-3.5 pb-1.5" data-widget-target="typingIndicator" aria-live="polite">
+    <div class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500 shadow-xs">
+      <span class="inline-flex items-center gap-1" aria-hidden="true">
+        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:150ms]"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:300ms]"></span>
+      </span>
+      <span data-widget-target="typingLabel">Thinking...</span>
+    </div>
+  </div>
+
   <div class="min-h-5 px-3.5 py-1 font-mono text-[11px] text-slate-500" data-widget-target="status"></div>
 
   <!-- Closed Conversation Banner -->
@@ -72,7 +84,7 @@
     </div>
 
     <form class="flex gap-2 border-t border-slate-200 bg-white p-3" data-action="submit->widget#sendMessage">
-      <input type="text" data-widget-target="input" placeholder="Type a message..." maxlength="4000" autocomplete="off" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none">
+      <input type="text" data-widget-target="input" data-action="input->widget#handleTyping" placeholder="Type a message..." maxlength="4000" autocomplete="off" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none">
       <button type="submit" class="cursor-pointer rounded-lg bg-[#0f172a] px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98]">Send</button>
     </form>
   </div>

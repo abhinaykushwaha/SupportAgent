@@ -42,4 +42,24 @@ class ConversationChannelTest < ActionCable::Channel::TestCase
 
     assert subscription.rejected?
   end
+
+  test "broadcasts typing indicator for agent and bot responder job" do
+    stub_connection current_agent: @agent1, current_contact: nil, current_app: nil
+    subscribe conversation_id: @conv1.id
+    assert subscription.confirmed?
+
+    assert_broadcast_on(@conv1, {
+      type: "typing",
+      sender_type: "agent",
+      sender_id: @agent1.id,
+      typing: true
+    }) do
+      perform :typing, typing: true
+    end
+
+    bot_conv = Conversation.create!(app: @app1, contact: @contact1, status: "bot", priority: "normal", channel: "widget")
+    assert_broadcasts(bot_conv, 2) do
+      Ai::BotResponderJob.perform_now(bot_conv.id)
+    end
+  end
 end

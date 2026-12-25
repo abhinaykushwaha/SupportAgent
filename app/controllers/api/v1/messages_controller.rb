@@ -40,6 +40,7 @@ module Api
         status = result[:created] ? :created : :ok
         render json: {
           conversation_id: conversation.id,
+          conversation_status: conversation.status,
           deduplicated: !result[:created],
           message: serialize_message(result[:message])
         }, status: status
