@@ -25,6 +25,10 @@ module Ai
         return handoff!(conversation, category: "ai_disabled", priority: "normal", reason: "AI off switch active")
       end
 
+      unless conversation.app.ai_bot_allowed?
+        return handoff!(conversation, category: "plan_human_only", priority: "normal", reason: "AI bot not enabled on current plan")
+      end
+
       recent_messages = conversation.messages.for_app(conversation.app_id).order(id: :desc).limit(10).reverse
       latest_contact_msg = recent_messages.reverse.find { |m| m.sender_type == "contact" }
       return :no_message if latest_contact_msg.nil?

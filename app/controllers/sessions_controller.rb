@@ -9,6 +9,12 @@ class SessionsController < ApplicationController
     agent = Agent.authenticate_by(email: params[:email].to_s.strip.downcase, password: params[:password])
 
     if agent&.active?
+      if agent.apps.any? && agent.apps.approved.none?
+        flash.now[:alert] = "Your app registration is pending Platform Admin approval or is inactive."
+        render :new, status: :forbidden
+        return
+      end
+
       start_agent_session(agent, otp_verified: false)
       AuditLog.create!(
         actor_type: "Agent",

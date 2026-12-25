@@ -29,7 +29,7 @@
         <%= f.label :priority, "Priority", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
         <%= f.select :priority, Conversation::PRIORITIES, { include_blank: "All", selected: params[:priority] }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" %>
       </div>
-      <%= f.submit "Filter", class: "self-end cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+      <%= f.submit "Filter", class: "btn-obsidian-primary self-end cursor-pointer rounded-lg px-3.5 py-2 text-sm" %>
     </div>
   <% end %>
 

@@ -50,7 +50,7 @@
             <%= f.label :body, "Reply to user", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
             <%= f.text_area :body, rows: 4, required: true, data: { inbox_target: "replyBody" }, class: "mt-1.5 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none" %>
           </div>
-          <%= f.submit "Send Reply", class: "cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+          <%= f.submit "Send Reply", class: "btn-obsidian-primary cursor-pointer rounded-lg px-4 py-2 text-sm" %>
         <% end %>
       </div>
 
@@ -88,7 +88,7 @@
           <%= f.label :priority, "Priority", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
           <%= f.select :priority, Conversation::PRIORITIES, { selected: @conversation.priority }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" %>
         </div>
-        <%= f.submit "Update Conversation", class: "w-full cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+        <%= f.submit "Update Conversation", class: "btn-obsidian-primary w-full cursor-pointer rounded-lg px-3.5 py-2 text-sm" %>
       <% end %>
 
       <div class="border-t border-white/10 pt-4">

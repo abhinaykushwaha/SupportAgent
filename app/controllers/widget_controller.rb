@@ -3,7 +3,7 @@ class WidgetController < ApplicationController
   after_action :apply_frame_ancestors_csp, only: :show
 
   def show
-    @app = App.find_by(slug: params[:app].to_s, active: true)
+    @app = App.approved.find_by(slug: params[:app].to_s)
     if @app.nil?
       render plain: "Support widget not found", status: :not_found
       return

@@ -19,6 +19,7 @@ module DataTools
 
     def call(app:, contact:, tool_name:, params: {})
       validate_verified_contact!(app, contact)
+      raise ToolCallError, "Data tools are not enabled on this app's plan" unless app.data_tools_allowed?
       tool = app.data_tools.active.find_by(name: tool_name.to_s)
       raise ToolCallError, "Unregistered or inactive tool: #{tool_name}" if tool.nil?
       raise ToolCallError, "App data API not configured" if app.data_api_base_url.blank? || app.data_api_private_key_pem.blank?

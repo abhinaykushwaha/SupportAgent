@@ -73,6 +73,11 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     get widget_url(app: "new-app")
     assert_response :not_found
 
+    # Owner cannot sign in while app is pending approval
+    post session_url, params: { email: "founder@newapp.example.com", password: "super_secure_password_123" }
+    assert_response :forbidden
+    assert_includes response.body, "pending Platform Admin approval"
+
     # Platform Admin signs in via /admin/login + 2FA and approves
     post admin_login_url, params: { email: @platform_admin.email, password: "super_secure_password_123" }
     post admin_two_factor_url, params: { code: ROTP::TOTP.new(@platform_admin.otp_secret).now }
@@ -88,6 +93,22 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     # Widget now works
     get widget_url(app: "new-app")
     assert_response :success
+  end
+
+  test "enforces starter plan quotas on AI bot and data tools" do
+    starter = Plan.find_by!(slug: "starter")
+    @app1.update!(plan: starter)
+
+    contact = Contact.create!(app: @app1, external_user_id: "u_starter", verified: true, locale: "en")
+    conv = Conversation.create!(app: @app1, contact: contact, status: "bot", priority: "normal", channel: "widget")
+    Message.create!(app: @app1, conversation: conv, sender_type: "contact", sender_id: contact.id, body: "How do I post?")
+
+    assert_equal :handed_off, Ai::ReplyService.new.call(conv)
+    assert_equal "plan_human_only", conv.tags.last.name.tr("-", "_")
+
+    assert_raises(DataTools::ClientService::ToolCallError) do
+      DataTools::ClientService.new.call(app: @app1, contact: contact, tool_name: "get_account_status")
+    end
   end
 
   test "platform admin can create and edit plans" do

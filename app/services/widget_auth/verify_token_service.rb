@@ -10,7 +10,7 @@ module WidgetAuth
     end
 
     def call
-      app = App.find_by(slug: @app_slug, active: true)
+      app = App.approved.find_by(slug: @app_slug)
       raise VerificationError, "Invalid or inactive app" if app.nil? || app.signing_public_key.blank?
       raise VerificationError, "Missing token" if @token.blank?
 

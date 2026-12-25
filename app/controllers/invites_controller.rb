@@ -10,7 +10,14 @@ class InvitesController < ApplicationController
 
   def create
     authorize AgentInvite
-    app = params[:app_id].present? ? App.find(params[:app_id]) : nil
+    app = params[:app_id].present? ? policy_scope(App).find(params[:app_id]) : nil
+
+    if app&.active_plan && app.agents.count >= app.active_plan.max_agents
+      @apps = policy_scope(App)
+      flash.now[:alert] = "Agent limit reached for #{app.name}'s #{app.active_plan.name} plan (#{app.active_plan.max_agents} max)."
+      render :new, status: :unprocessable_entity
+      return
+    end
 
     @invite, raw_token = AgentInvite.issue(
       email: params[:email],
