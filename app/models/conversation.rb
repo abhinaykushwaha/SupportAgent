@@ -21,6 +21,12 @@ class Conversation < ApplicationRecord
 
   scope :for_app, ->(app_id) { where(app_id: app_id) }
 
+  def chat_number
+    return "#{app&.chat_prefix || 'SUP'}-NEW" if id.blank?
+
+    format("%s-%04d", app.chat_prefix, id)
+  end
+
   private
 
   def assign_email_thread_token

@@ -46,7 +46,7 @@ class PublicHelpController < ApplicationController
 
     ConversationMailer.ticket_confirmation(conversation).deliver_later
 
-    redirect_to public_help_path(app_slug: @app.slug), notice: "Support request ##{conversation.id} submitted. Check your email."
+    redirect_to public_help_path(app_slug: @app.slug), notice: "Support request #{conversation.chat_number} submitted. Check your email."
   end
 
   private

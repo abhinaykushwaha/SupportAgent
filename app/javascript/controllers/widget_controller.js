@@ -106,7 +106,7 @@ export default class extends Controller {
 
       const idSpan = document.createElement("span")
       idSpan.className = "font-mono text-[11px] font-semibold text-slate-700"
-      idSpan.textContent = `#${conv.id}`
+      idSpan.textContent = conv.chat_number || `#${conv.id}`
 
       const badge = document.createElement("span")
       badge.className = conv.resolved
@@ -155,7 +155,7 @@ export default class extends Controller {
 
     const data = await res.json()
     await this.selectConversation(data.conversation.id)
-    this.setStatus(`New chat #${data.conversation.id} started`)
+    this.setStatus(`New chat ${data.conversation.chat_number || `#${data.conversation.id}`} started`)
   }
 
   connectCable() {

@@ -42,4 +42,13 @@ class AppIsolationTest < ActiveSupport::TestCase
     assert_not dup.valid?
     assert_includes dup.errors[:client_message_id], "has already been taken"
   end
+
+  test "formats conversation chat_number with app name prefix" do
+    app = App.create!(name: "VindhyaSpaces", slug: "vindhya-test")
+    contact = Contact.create!(app: app, external_user_id: "u-chat-num")
+    conv = Conversation.create!(app: app, contact: contact, status: "bot", priority: "normal", channel: "widget")
+
+    assert_equal "VIN", app.chat_prefix
+    assert_equal format("VIN-%04d", conv.id), conv.chat_number
+  end
 end

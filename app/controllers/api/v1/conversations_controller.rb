@@ -38,9 +38,10 @@ module Api
         last_msg = conv.messages.order(id: :desc).first
         {
           id: conv.id,
+          chat_number: conv.chat_number,
           status: conv.status,
           resolved: conv.status == "resolved",
-          subject: conv.subject.presence || last_msg&.body&.truncate(48) || "Conversation ##{conv.id}",
+          subject: conv.subject.presence || last_msg&.body&.truncate(48) || "Chat #{conv.chat_number}",
           last_message_at: (conv.last_message_at || conv.updated_at).iso8601
         }
       end

@@ -29,7 +29,7 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     # Search scoped to authorized app
     get conversations_url, params: { q: "privacy" }
     assert_response :success
-    assert_includes response.body, "##{@conv.id}"
+    assert_includes response.body, @conv.chat_number
     assert_not_includes response.body, "Secret other app"
 
     # Reply

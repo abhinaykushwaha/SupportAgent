@@ -52,7 +52,7 @@
           <% @conversations.each do |conv| %>
             <tr class="transition hover:bg-white/[0.03]">
               <td class="px-4 py-3 font-mono text-xs">
-                <%= link_to "##{conv.id}", conversation_path(conv), class: "font-medium text-blue-400 hover:text-blue-300 hover:underline" %>
+                <%= link_to conv.chat_number, conversation_path(conv), class: "font-medium text-blue-400 hover:text-blue-300 hover:underline" %>
               </td>
               <td class="px-4 py-3 text-zinc-300"><%= conv.app.name %></td>
               <td class="px-4 py-3 font-medium text-white"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></td>

@@ -1,5 +1,5 @@
 <% content_for :surface, "obsidian" %>
-<% content_for :title, "Conversation ##{@conversation.id} — SupportDesk" %>
+<% content_for :title, "Chat #{@conversation.chat_number} — SupportDesk" %>
 
 <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6"
       data-controller="inbox"
@@ -9,7 +9,7 @@
     <div>
       <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
       <h1 class="mt-1 text-xl font-semibold tracking-tight text-white">
-        Conversation <span class="font-mono text-blue-400">#<%= @conversation.id %></span> — <%= @conversation.app.name %>
+        Chat <span class="font-mono text-blue-400"><%= @conversation.chat_number %></span> — <%= @conversation.app.name %>
       </h1>
     </div>
     <div class="flex items-center gap-2 text-xs text-zinc-300">

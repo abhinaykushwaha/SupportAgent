@@ -42,4 +42,9 @@ class App < ApplicationRecord
 
     active_plan.data_tools_enabled?
   end
+
+  def chat_prefix
+    cleaned = name.to_s.gsub(/[^a-zA-Z0-9]/, "")
+    cleaned.first(3).upcase.presence || "SUP"
+  end
 end

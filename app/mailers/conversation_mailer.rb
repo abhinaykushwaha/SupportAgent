@@ -8,7 +8,7 @@ class ConversationMailer < ApplicationMailer
     mail(
       to: @contact.email,
       reply_to: thread_reply_address(conversation),
-      subject: "[#{@app.name}] Support request ##{conversation.id} received"
+      subject: "[#{@app.name}] Support request #{conversation.chat_number} received"
     )
   end
 
@@ -23,7 +23,7 @@ class ConversationMailer < ApplicationMailer
     mail(
       to: @contact.email,
       reply_to: thread_reply_address(@conversation),
-      subject: "Re: [#{@app.name}] Support request ##{@conversation.id}"
+      subject: "Re: [#{@app.name}] Support request #{@conversation.chat_number}"
     )
   end
 
@@ -34,7 +34,7 @@ class ConversationMailer < ApplicationMailer
 
     mail(
       to: agent.email,
-      subject: "[#{conversation.priority.upcase}] Handoff alert: #{@app.name} ##{conversation.id}"
+      subject: "[#{conversation.priority.upcase}] Handoff alert: #{@app.name} #{conversation.chat_number}"
     )
   end
 

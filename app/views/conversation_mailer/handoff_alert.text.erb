@@ -1,4 +1,4 @@
 Hello <%= @agent.name %>,
 
-A <%= @conversation.priority.upcase %> priority conversation (#<%= @conversation.id %>) in <%= @app.name %> requires human attention.
+A <%= @conversation.priority.upcase %> priority conversation (<%= @conversation.chat_number %>) in <%= @app.name %> requires human attention.
 Reason: <%= @conversation.handoff_reason %>
