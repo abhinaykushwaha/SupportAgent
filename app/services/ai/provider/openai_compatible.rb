@@ -45,7 +45,10 @@ module Ai
 
         res = http.request(req)
         raise RateLimitError, "Rate limited by provider" if res.code.to_i == 429
-        raise ProviderError, "Provider HTTP #{res.code}" unless res.is_a?(Net::HTTPSuccess)
+        unless res.is_a?(Net::HTTPSuccess)
+          Rails.logger.warn("[Ai::Provider::OpenaiCompatible] HTTP #{res.code}: #{res.body.to_s.truncate(300)}") if defined?(Rails)
+          raise ProviderError, "Provider HTTP #{res.code}"
+        end
 
         parsed = JSON.parse(res.body)
         content = parsed.dig("choices", 0, "message", "content")

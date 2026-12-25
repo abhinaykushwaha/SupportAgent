@@ -25,6 +25,7 @@ if Rails.env.development?
   vs_app = App.find_or_initialize_by(slug: "vindhyaspaces")
   vs_app.assign_attributes(
     name: "VindhyaSpaces",
+    plan: vs_app.plan || Plan.find_by(slug: "growth"),
     branding: {
       "primary_color" => "#0f172a",
       "welcome_text" => "VindhyaSpaces Property & Seller Support"

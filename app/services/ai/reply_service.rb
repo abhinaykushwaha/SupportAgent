@@ -116,7 +116,7 @@ module Ai
           { role: "user", content: "Published Help Articles:\n#{articles_context}\n\nConversation:\n#{redacted_context}" }
         ],
         temperature: 0.2,
-        max_tokens: 400
+        max_tokens: 1000
       )
     end
 
