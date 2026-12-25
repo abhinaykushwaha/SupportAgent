@@ -1,5 +1,13 @@
 # Development-only seed data for integrating vindhyaspaces-rails (http://localhost:3001)
 if Rails.env.development?
+  Plan.seed_defaults!
+
+  platform_admin = PlatformAdmin.find_or_create_by!(email: "owner@supportdesk.local") do |pa|
+    pa.name = "SupportDesk Owner"
+    pa.password = "OwnerSuperSecret123!"
+    pa.active = true
+  end
+
   key_dir = Rails.root.join("tmp/dev_keys")
   FileUtils.mkdir_p(key_dir)
 

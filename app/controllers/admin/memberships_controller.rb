@@ -1,9 +1,7 @@
 module Admin
-  class MembershipsController < ApplicationController
+  class MembershipsController < Admin::BaseController
     def create
       @app = App.find(params[:app_id])
-      authorize @app, :update?
-
       agent = Agent.find(params[:agent_id])
       membership = AppMembership.find_or_initialize_by(app: @app, agent: agent)
       membership.role = params[:role].presence || "agent"
@@ -11,8 +9,8 @@ module Admin
 
       AuditLog.create!(
         app: @app,
-        actor_type: "Agent",
-        actor_id: Current.agent.id,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
         action: "admin.membership_added",
         target_type: "Agent",
         target_id: agent.id,
@@ -24,15 +22,13 @@ module Admin
 
     def destroy
       @app = App.find(params[:app_id])
-      authorize @app, :update?
-
       membership = @app.app_memberships.find(params[:id])
       membership.destroy!
 
       AuditLog.create!(
         app: @app,
-        actor_type: "Agent",
-        actor_id: Current.agent.id,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
         action: "admin.membership_removed",
         target_type: "Agent",
         target_id: membership.agent_id,

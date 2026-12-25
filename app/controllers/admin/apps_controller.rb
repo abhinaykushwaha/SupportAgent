@@ -1,24 +1,26 @@
 module Admin
-  class AppsController < ApplicationController
+  class AppsController < Admin::BaseController
     def index
-      authorize App, :create?
-      @apps = App.order(:name)
+      @apps = App.includes(:plan).order(:name)
     end
 
     def new
-      @app = App.new(active: true)
-      authorize @app
+      @app = App.new(active: true, approval_status: "approved")
+      @plans = Plan.catalog
     end
 
     def create
-      @app = App.new(processed_app_params)
-      authorize @app
+      @app = App.new(processed_app_params.merge(
+        approval_status: "approved",
+        approved_at: Time.current,
+        approved_by_admin: Current.platform_admin
+      ))
 
       if @app.save
         AuditLog.create!(
           app: @app,
-          actor_type: "Agent",
-          actor_id: Current.agent.id,
+          actor_type: "PlatformAdmin",
+          actor_id: Current.platform_admin.id,
           action: "admin.app_created",
           target_type: "App",
           target_id: @app.id,
@@ -26,13 +28,14 @@ module Admin
         )
         redirect_to edit_admin_app_path(@app), notice: "App registered. Configure keys and agents below."
       else
+        @plans = Plan.catalog
         render :new, status: :unprocessable_entity
       end
     end
 
     def edit
       @app = App.find(params[:id])
-      authorize @app
+      @plans = Plan.catalog
       @data_tools = @app.data_tools.order(:name)
       @memberships = @app.app_memberships.includes(:agent).order(:created_at)
       @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
@@ -40,13 +43,12 @@ module Admin
 
     def update
       @app = App.find(params[:id])
-      authorize @app
 
       if @app.update(processed_app_params)
         AuditLog.create!(
           app: @app,
-          actor_type: "Agent",
-          actor_id: Current.agent.id,
+          actor_type: "PlatformAdmin",
+          actor_id: Current.platform_admin.id,
           action: "admin.app_updated",
           target_type: "App",
           target_id: @app.id,
@@ -54,6 +56,7 @@ module Admin
         )
         redirect_to edit_admin_app_path(@app), notice: "App updated."
       else
+        @plans = Plan.catalog
         @data_tools = @app.data_tools.order(:name)
         @memberships = @app.app_memberships.includes(:agent).order(:created_at)
         @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
@@ -61,10 +64,52 @@ module Admin
       end
     end
 
+    def approve
+      @app = App.find(params[:id])
+      @app.update!(
+        approval_status: "approved",
+        active: true,
+        approved_at: Time.current,
+        approved_by_admin: Current.platform_admin,
+        rejection_reason: nil
+      )
+
+      AuditLog.create!(
+        app: @app,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
+        action: "admin.app_approved",
+        target_type: "App",
+        target_id: @app.id,
+        created_at: Time.current
+      )
+
+      redirect_to admin_root_path, notice: "#{@app.name} approved and activated."
+    end
+
+    def reject
+      @app = App.find(params[:id])
+      @app.update!(
+        approval_status: "rejected",
+        active: false,
+        rejection_reason: params[:rejection_reason].to_s.strip.presence || "Did not meet registration requirements."
+      )
+
+      AuditLog.create!(
+        app: @app,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
+        action: "admin.app_rejected",
+        target_type: "App",
+        target_id: @app.id,
+        created_at: Time.current
+      )
+
+      redirect_to admin_root_path, notice: "#{@app.name} rejected."
+    end
+
     def rotate_signing_key
       @app = App.find(params[:id])
-      authorize @app, :update?
-
       ec = OpenSSL::PKey::EC.generate("prime256v1")
       @app.update!(
         data_api_private_key_pem: ec.to_pem,
@@ -73,8 +118,8 @@ module Admin
 
       AuditLog.create!(
         app: @app,
-        actor_type: "Agent",
-        actor_id: Current.agent.id,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
         action: "admin.app_key_rotated",
         target_type: "App",
         target_id: @app.id,
@@ -88,7 +133,7 @@ module Admin
 
     def app_params
       params.require(:app).permit(
-        :name, :slug, :signing_public_key, :data_api_base_url,
+        :name, :slug, :plan_id, :signing_public_key, :data_api_base_url,
         :ai_instructions, :active, :allowed_domains_text, :welcome_text, :primary_color
       )
     end

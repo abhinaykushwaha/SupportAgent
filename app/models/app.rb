@@ -1,4 +1,9 @@
 class App < ApplicationRecord
+  APPROVAL_STATUSES = %w[pending approved rejected].freeze
+
+  belongs_to :plan, optional: true
+  belongs_to :approved_by_admin, class_name: "PlatformAdmin", optional: true
+
   has_many :app_memberships, dependent: :destroy
   has_many :agents, through: :app_memberships
   has_many :contacts, dependent: :destroy
@@ -13,4 +18,28 @@ class App < ApplicationRecord
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9\-_]+\z/ }
+  validates :approval_status, presence: true, inclusion: { in: APPROVAL_STATUSES }
+
+  scope :approved, -> { where(approval_status: "approved", active: true) }
+  scope :pending_approval, -> { where(approval_status: "pending") }
+
+  def approved?
+    approval_status == "approved" && active?
+  end
+
+  def active_plan
+    plan || Plan.find_by(slug: "starter")
+  end
+
+  def ai_bot_allowed?
+    return true if active_plan.nil?
+
+    active_plan.ai_bot_enabled?
+  end
+
+  def data_tools_allowed?
+    return true if active_plan.nil?
+
+    active_plan.data_tools_enabled?
+  end
 end

@@ -14,7 +14,6 @@ class ConversationPolicy < ApplicationPolicy
   class Scope < Scope
     def resolve
       return scope.none if user.nil? || !user.active?
-      return scope.all if user.admin?
 
       scope.where(app_id: user.app_ids)
     end

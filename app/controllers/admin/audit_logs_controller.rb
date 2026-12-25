@@ -1,8 +1,6 @@
 module Admin
-  class AuditLogsController < ApplicationController
+  class AuditLogsController < Admin::BaseController
     def index
-      authorize App, :create?
-
       @apps = App.order(:name)
       scope = AuditLog.includes(:app).order(created_at: :desc)
       scope = scope.where(app_id: params[:app_id]) if params[:app_id].present?

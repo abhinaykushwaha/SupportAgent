@@ -2,62 +2,91 @@ require "test_helper"
 
 class AdminConsoleTest < ActionDispatch::IntegrationTest
   setup do
-    @admin = Agent.create!(email: "owner@example.com", name: "Owner", password: "super_secure_password_123", role: "admin")
-    @admin.ensure_otp_secret!
-    @admin.update!(otp_required_for_login: true)
+    Plan.seed_defaults!
+    @platform_admin = PlatformAdmin.create!(
+      email: "owner@example.com",
+      name: "Owner",
+      password: "super_secure_password_123"
+    )
+    @platform_admin.ensure_otp_secret!
+    @platform_admin.update!(otp_required_for_login: true)
 
-    @agent = Agent.create!(email: "staff@example.com", name: "Staff", password: "super_secure_password_123", role: "agent")
-    @agent.ensure_otp_secret!
-    @agent.update!(otp_required_for_login: true)
+    @app1 = App.create!(name: "App One", slug: "app-one")
+    @app2 = App.create!(name: "App Two", slug: "app-two")
+    @app_owner = Agent.create!(email: "app1owner@example.com", name: "App1 Owner", password: "super_secure_password_123", role: "admin")
+    @app_owner.ensure_otp_secret!
+    @app_owner.update!(otp_required_for_login: true)
+    AppMembership.create!(app: @app1, agent: @app_owner, role: "admin")
   end
 
-  test "non-admin cannot access admin dashboard or audit logs" do
-    sign_in(@agent)
+  test "customer app admin cannot access platform admin console or other apps" do
+    post session_url, params: { email: @app_owner.email, password: "super_secure_password_123" }
+    post two_factor_url, params: { code: ROTP::TOTP.new(@app_owner.otp_secret).now }
 
     get admin_root_url
     assert_redirected_to root_path
 
     get admin_audit_logs_url
     assert_redirected_to root_path
+
+    # Can access own app settings, never app2
+    get app_settings_url
+    assert_response :success
+    assert_includes response.body, "App One"
+    assert_not_includes response.body, "App Two"
   end
 
-  test "owner admin can view dashboard, register app with domains and branding, assign agent, and view audit logs" do
-    sign_in(@admin)
-
-    get admin_root_url
-    assert_response :success
-    assert_includes response.body, "Owner &amp; Admin Console"
-
-    post admin_apps_url, params: {
-      app: {
-        name: "My Social App",
-        slug: "my-social-app",
-        allowed_domains_text: "http://localhost:3001\nhttps://mysocial.example.com",
-        welcome_text: "Welcome!",
-        primary_color: "#111318",
-        active: true
-      }
+  test "public app registration requires privacy policy and platform admin approval" do
+    # Missing privacy acceptance fails
+    post register_url, params: {
+      plan_id: Plan.find_by!(slug: "growth").id,
+      app_name: "New App",
+      app_slug: "new-app",
+      allowed_domains_text: "https://newapp.example.com",
+      owner_name: "Founder",
+      owner_email: "founder@newapp.example.com",
+      password: "super_secure_password_123"
     }
+    assert_response :unprocessable_entity
+    assert_nil App.find_by(slug: "new-app")
 
-    created_app = App.find_by!(slug: "my-social-app")
-    assert_redirected_to edit_admin_app_path(created_app)
-    assert_equal [ "http://localhost:3001", "https://mysocial.example.com" ], created_app.allowed_domains
-    assert_equal "Welcome!", created_app.branding["welcome_text"]
+    # Valid registration creates pending, inactive app
+    post register_url, params: {
+      plan_id: Plan.find_by!(slug: "growth").id,
+      app_name: "New App",
+      app_slug: "new-app",
+      allowed_domains_text: "https://newapp.example.com",
+      owner_name: "Founder",
+      owner_email: "founder@newapp.example.com",
+      password: "super_secure_password_123",
+      accept_terms: "1"
+    }
+    assert_response :created
 
-    post admin_app_memberships_url(created_app), params: { agent_id: @agent.id }
-    assert_redirected_to edit_admin_app_path(created_app)
-    assert created_app.agents.include?(@agent)
+    pending_app = App.find_by!(slug: "new-app")
+    assert_equal "pending", pending_app.approval_status
+    assert_not pending_app.active?
+    assert_not_nil pending_app.terms_accepted_at
+    assert_equal "2026-12", pending_app.privacy_policy_version
 
-    get admin_audit_logs_url
+    # Widget is blocked while pending
+    get widget_url(app: "new-app")
+    assert_response :not_found
+
+    # Platform Admin signs in via /admin/login + 2FA and approves
+    post admin_login_url, params: { email: @platform_admin.email, password: "super_secure_password_123" }
+    post admin_two_factor_url, params: { code: ROTP::TOTP.new(@platform_admin.otp_secret).now }
+
+    get admin_root_url
     assert_response :success
-    assert_includes response.body, "admin.app_created"
-    assert_includes response.body, "admin.membership_added"
-  end
+    assert_includes response.body, "Pending App Registrations"
 
-  private
+    post approve_admin_app_url(pending_app)
+    assert_redirected_to admin_root_path
+    assert pending_app.reload.approved?
 
-  def sign_in(user)
-    post session_url, params: { email: user.email, password: "super_secure_password_123" }
-    post two_factor_url, params: { code: ROTP::TOTP.new(user.otp_secret).now }
+    # Widget now works
+    get widget_url(app: "new-app")
+    assert_response :success
   end
 end

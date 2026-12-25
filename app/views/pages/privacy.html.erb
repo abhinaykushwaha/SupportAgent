@@ -1,0 +1,29 @@
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Privacy Policy & Data Security — SupportDesk" %>
+
+<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <div class="mb-6"><%= link_to "← Back to Home", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %></div>
+  <article class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10">
+    <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Policy v2026-12</span>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Privacy Policy &amp; Data Processing</h1>
+    <div class="mt-6 space-y-5 text-sm leading-relaxed text-[#525866]">
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">1. Strict App Isolation</h2>
+        <p class="mt-1">Every customer application is isolated by <code class="font-mono text-xs text-[#111318]">app_id</code>. Customer agents can only access conversations, articles, and analytics belonging to their assigned application.</p>
+      </section>
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">2. AI Processing &amp; Redaction</h2>
+        <p class="mt-1">Passwords, one-time codes (OTPs), bearer tokens, and card numbers are redacted before any AI model call or log entry. High-risk safety events (self-harm, child safety, threats, hacked accounts) are routed immediately to human agents.</p>
+      </section>
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">3. Read-Only App Data API</h2>
+        <p class="mt-1">SupportDesk never connects directly to your application database. Optional data reads use 60-second single-use ES256 signed requests for verified sessions only.</p>
+      </section>
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">4. Retention &amp; Deletion (DPDP &amp; CERT-In)</h2>
+        <p class="mt-1">Resolved conversations are automatically purged after the configured retention window (default 12 months), and contact data can be deleted on request via our scoped deletion service.</p>
+      </section>
+    </div>
+  </article>
+</main>

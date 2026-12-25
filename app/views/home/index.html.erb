@@ -1,67 +1,64 @@
 <% content_for :surface, "paper" %>
 <% content_for :hide_navbar, "1" %>
-<% content_for :title, "SupportDesk — Architectural Customer Support Platform" %>
+<% content_for :title, "SupportDesk — Refined Customer Support for Modern Applications" %>
 
 <div class="min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/95 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <%= link_to root_path, class: "flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111318]" do %>
         <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[#111318] font-mono text-xs text-white">S</span>
         <span>SupportDesk</span>
       <% end %>
 
-      <nav aria-label="Public" class="hidden items-center gap-6 text-sm font-medium text-[#525866] md:flex">
-        <a href="#features" class="transition hover:text-[#111318]">Features</a>
-        <a href="#architecture" class="transition hover:text-[#111318]">Architecture</a>
+      <nav aria-label="Public" class="hidden items-center gap-7 text-sm font-medium text-[#525866] md:flex">
+        <a href="#features" class="transition hover:text-[#111318]">Capabilities</a>
+        <a href="#integration" class="transition hover:text-[#111318]">Integration</a>
+        <a href="#plans" class="transition hover:text-[#111318]">Plans</a>
         <% if @featured_app %>
           <%= link_to "Help Center", help_center_path(app_slug: @featured_app.slug), class: "transition hover:text-[#111318]" %>
-          <%= link_to "Contact Support", public_help_path(app_slug: @featured_app.slug), class: "transition hover:text-[#111318]" %>
         <% end %>
-        <%= link_to "Widget Demo", widget_sample_path, class: "transition hover:text-[#111318]" %>
       </nav>
 
       <div class="flex items-center gap-2.5">
         <% if current_agent %>
-          <%= link_to "Open Agent Inbox →", conversations_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+          <%= link_to "Open Inbox →", conversations_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% else %>
-          <%= link_to "Agent Sign In", new_session_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+          <%= link_to "Agent Sign In", new_session_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2 text-xs font-medium text-[#111318] transition hover:border-[#111318]/30" %>
+          <%= link_to "Register App", register_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% end %>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:pt-20">
-      <div class="grid items-center gap-12 lg:grid-cols-12">
+    <!-- Hero -->
+    <section class="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:pt-24">
+      <div class="grid items-center gap-14 lg:grid-cols-12">
         <div class="lg:col-span-6">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#e5e2dc] bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
-            <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 text-[#111318]" %>
-            <span>Multi-App • Zero-Cookie ES256 • Rails 8.1</span>
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#e5e2dc] bg-white px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">
+            <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 text-[#9A7348]" %>
+            <span>Zero-Cookie ES256 • Multi-App Isolation</span>
           </div>
 
-          <h1 class="mt-5 text-4xl font-semibold tracking-tight text-[#111318] sm:text-5xl sm:leading-[1.1]">
-            Customer support built for speed, safety, and strict app isolation.
+          <h1 class="mt-6 text-4xl font-semibold tracking-tight text-[#111318] sm:text-5xl sm:leading-[1.08]">
+            White-glove customer support, engineered for trust.
           </h1>
 
           <p class="mt-5 text-base leading-relaxed text-[#525866]">
-            Embed a lightweight chat widget in web and mobile apps with short-lived ES256 tokens, answer from verified <code class="rounded bg-[#f3f1ec] px-1.5 py-0.5 font-mono text-xs text-[#111318]">pgvector</code> knowledge articles, and escalate high-risk cases to human agents in milliseconds.
+            Give every user in your web or mobile app an instant, private support experience. Powered by short-lived ES256 tokens, multilingual <code class="rounded bg-[#f3f1ec] px-1.5 py-0.5 font-mono text-xs text-[#111318]">pgvector</code> knowledge search, and 3-layer AI safety handoff.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-3">
-            <% if current_agent %>
-              <%= link_to "Open Agent Inbox", conversations_path, class: "rounded-lg bg-[#111318] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
-            <% else %>
-              <%= link_to "Agent Sign In", new_session_path, class: "rounded-lg bg-[#111318] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
-            <% end %>
-            <%= link_to "Try Live Widget", widget_sample_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-5 py-2.5 text-sm font-medium text-[#111318] transition hover:border-[#111318]/30 active:scale-[0.98]" %>
-            <% if @featured_app %>
-              <%= link_to "Browse Help Center", help_center_path(app_slug: @featured_app.slug), class: "px-3 py-2.5 text-sm font-medium text-[#525866] transition hover:text-[#111318]" %>
-            <% end %>
+            <%= link_to "Register Your App", register_path, class: "rounded-xl bg-[#111318] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#272a34] active:scale-[0.98]" %>
+            <a href="#plans" class="rounded-xl border border-[#e5e2dc] bg-white px-5 py-3 text-sm font-medium text-[#111318] transition hover:border-[#111318]/30 active:scale-[0.98]">
+              View Plans
+            </a>
+            <%= link_to "Live Widget Demo →", widget_sample_path, class: "px-3 py-3 text-sm font-medium text-[#525866] transition hover:text-[#111318]" %>
           </div>
 
-          <dl class="mt-10 grid grid-cols-3 gap-6 border-t border-[#e5e2dc] pt-6">
+          <dl class="mt-12 grid grid-cols-3 gap-6 border-t border-[#e5e2dc] pt-6">
             <div>
-              <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Registered Apps</dt>
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Approved Apps</dt>
               <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]"><%= @apps_count %></dd>
             </div>
             <div>
@@ -89,14 +86,14 @@
               <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a] px-3.5 py-2.5">
                 <div>
                   <span class="font-mono text-blue-400">#1042</span>
-                  <span class="ml-2 font-medium text-white">Unauthorized login alert</span>
+                  <span class="ml-2 font-medium text-white">Seller plan verification</span>
                 </div>
                 <span class="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-400">high</span>
               </div>
               <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a] px-3.5 py-2.5">
                 <div>
                   <span class="font-mono text-blue-400">#1041</span>
-                  <span class="ml-2 font-medium text-white">Crisis helpline handoff</span>
+                  <span class="ml-2 font-medium text-white">Urgent safety escalation</span>
                 </div>
                 <span class="rounded border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] text-red-400">critical</span>
               </div>
@@ -111,8 +108,8 @@
 
             <div class="mt-5 rounded-lg border border-white/10 bg-[#171b23]/80 p-3.5 font-mono text-[11px] text-zinc-400">
               <div class="flex items-center justify-between text-zinc-300">
-                <span>GET /api/v1/messages?after_id=1039</span>
-                <span class="text-emerald-400">200 OK</span>
+                <span>WS /cable • ConversationChannel</span>
+                <span class="text-emerald-400">CONNECTED</span>
               </div>
               <div class="mt-1 text-zinc-500">ES256 verified • Redacted • Pundit scoped</div>
             </div>
@@ -121,35 +118,36 @@
       </div>
     </section>
 
-    <section id="features" class="border-t border-[#e5e2dc] bg-white py-16">
+    <!-- Capabilities -->
+    <section id="features" class="border-t border-[#e5e2dc] bg-white py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="max-w-2xl">
-          <span class="font-mono text-xs uppercase tracking-wider text-[#525866]">Capabilities</span>
-          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">Everything needed for a modern social-app support team.</h2>
+          <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Capabilities</span>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Built for high-trust apps and fast-moving support teams.</h2>
         </div>
 
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">Zero-Cookie ES256 Widget</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Lightweight JS loader + Rails iframe and mobile WebView support authenticated via 5-minute ES256 JWTs.</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Lightweight JS loader + iframe and mobile WebView support authenticated via 5-minute ES256 JWTs.</p>
           </div>
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">3-Layer Multilingual Safety</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Redaction, English/Hindi/Gujarati/Hinglish keyword rules, and Safeguard classification with instant human handoff.</p>
           </div>
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">Read-Only Support Data API</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Never connects directly to app databases. Uses 60s single-use ES256 tokens with strict field allowlists.</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Never connects directly to your database. Uses 60s single-use ES256 tokens with strict field allowlists.</p>
           </div>
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">pgvector Knowledge Search</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Chunked help center articles embedded with multilingual-e5-small and filtered strictly by <code class="font-mono text-xs">app_id</code>.</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Published help center articles embedded with multilingual-e5-small and filtered strictly by <code class="font-mono text-xs">app_id</code>.</p>
           </div>
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">Obsidian Agent Inbox</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Keyboard-first Hotwire workspace with <code class="font-mono text-xs">Cmd+K</code> search, saved replies, private notes, tags, and SLA reports.</p>
           </div>
-          <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
             <h3 class="text-sm font-semibold text-[#111318]">Email Threading &amp; Retention</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">HMAC-verified inbound email replies, forged-sender protection, encrypted backups, and automated retention purges.</p>
           </div>
@@ -157,31 +155,93 @@
       </div>
     </section>
 
-    <section id="architecture" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <div class="rounded-2xl border border-[#e5e2dc] bg-white p-8 sm:p-10">
-        <div class="grid gap-8 md:grid-cols-2 md:items-center">
-          <div>
-            <span class="font-mono text-xs uppercase tracking-wider text-[#525866]">Quick Links</span>
-            <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318]">Explore every surface</h2>
-            <p class="mt-2 text-sm text-[#525866]">Jump directly to the agent workspace, public help center, locked-out support form, or widget sandbox.</p>
+    <!-- Developer Integration Showcase -->
+    <section id="integration" class="border-t border-[#e5e2dc] bg-[#faf9f6] py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="grid items-center gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">5-Minute Integration</span>
+            <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">One script tag. Complete isolation.</h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#525866]">
+              Register your app, get Platform Admin approval, and drop our loader into your layout with a 5-minute ES256 token signed by your backend.
+            </p>
+            <div class="mt-6 flex gap-3">
+              <%= link_to "Register Your App →", register_path, class: "rounded-lg bg-[#111318] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#272a34]" %>
+              <%= link_to "Read Privacy Policy", privacy_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-4 py-2.5 text-xs font-medium text-[#111318]" %>
+            </div>
           </div>
-          <div class="grid gap-3 sm:grid-cols-2 font-mono text-xs">
-            <%= link_to "Agent Sign In →", new_session_path, class: "rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-4 py-3 text-[#111318] transition hover:border-[#111318]" %>
-            <%= link_to "Widget Sandbox →", widget_sample_path, class: "rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-4 py-3 text-[#111318] transition hover:border-[#111318]" %>
-            <% if @featured_app %>
-              <%= link_to "Help Center →", help_center_path(app_slug: @featured_app.slug), class: "rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-4 py-3 text-[#111318] transition hover:border-[#111318]" %>
-              <%= link_to "Locked-Out Form →", public_help_path(app_slug: @featured_app.slug), class: "rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-4 py-3 text-[#111318] transition hover:border-[#111318]" %>
-            <% end %>
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-xs shadow-xl">
+              <div class="mb-3 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+                <span>application.html.erb</span>
+                <span class="text-emerald-400">ES256 • No 3rd-Party Cookies</span>
+              </div>
+              <pre class="overflow-x-auto font-mono leading-relaxed text-blue-300">&lt;script
+  src="<%= request.base_url %>/widget.js"
+  data-app="your-app-slug"
+  data-host="<%= request.base_url %>"
+  data-token="&lt;%= support_widget_token(current_user) %&gt;"&gt;
+&lt;/script&gt;</pre>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plan-Based Pricing -->
+    <section id="plans" class="border-t border-[#e5e2dc] bg-white py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="text-center">
+          <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Plans &amp; Quotas</span>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Transparent plans for every stage</h2>
+          <p class="mx-auto mt-2 max-w-xl text-sm text-[#525866]">Start free with live widget support, or unlock multilingual AI, pgvector search, and Read-Only Data Tools.</p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          <% @plans.each do |plan| %>
+            <div class="flex flex-col justify-between rounded-2xl border p-7 <%= plan.popular? ? 'border-[#111318] bg-[#faf9f6] shadow-md' : 'border-[#e5e2dc] bg-white' %>">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-lg font-semibold text-[#111318]"><%= plan.name %></h3>
+                  <% if plan.popular? %>
+                    <span class="rounded-full bg-[#111318] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white">Popular</span>
+                  <% end %>
+                </div>
+                <div class="mt-4 flex items-baseline gap-1">
+                  <span class="font-mono text-3xl font-semibold text-[#111318]">₹<%= plan.price_monthly_inr %></span>
+                  <span class="font-mono text-xs text-[#525866]">/ month</span>
+                </div>
+                <p class="mt-2 text-sm text-[#525866]"><%= plan.tagline %></p>
+
+                <ul class="mt-6 space-y-2.5 border-t border-[#e5e2dc] pt-5 text-sm text-[#111318]">
+                  <li class="flex justify-between"><span>Team Agents</span><strong class="font-mono"><%= plan.max_agents %></strong></li>
+                  <li class="flex justify-between"><span>Monthly Chats</span><strong class="font-mono"><%= number_with_delimiter(plan.max_monthly_conversations) %></strong></li>
+                  <li class="flex justify-between"><span>AI Bot &amp; Safety</span><strong class="font-mono"><%= plan.ai_bot_enabled? ? "Included" : "Human only" %></strong></li>
+                  <li class="flex justify-between"><span>Read-Only Data API</span><strong class="font-mono"><%= plan.data_tools_enabled? ? "Included" : "—" %></strong></li>
+                  <li class="flex justify-between"><span>Email Threading</span><strong class="font-mono"><%= plan.email_threading_enabled? ? "Included" : "—" %></strong></li>
+                </ul>
+              </div>
+
+              <%= link_to "Start with #{plan.name}", register_path(plan: plan.slug), class: "mt-8 block w-full rounded-xl px-4 py-2.5 text-center text-sm font-medium transition active:scale-[0.98] #{plan.popular? ? 'bg-[#111318] text-white hover:bg-[#272a34]' : 'border border-[#e5e2dc] bg-white text-[#111318] hover:border-[#111318]/40'}" %>
+            </div>
+          <% end %>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-[#e5e2dc] py-8">
+  <footer class="border-t border-[#e5e2dc] bg-[#faf9f6] py-10">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 font-mono text-xs text-[#525866] sm:px-6">
       <span>SupportDesk • Precision Tactile &amp; Architectural</span>
-      <span>Rails 8.1 • PostgreSQL + pgvector • Solid Stack</span>
+      <div class="flex flex-wrap gap-5">
+        <%= link_to "Register App", register_path, class: "hover:text-[#111318]" %>
+        <%= link_to "Privacy Policy", privacy_path, class: "hover:text-[#111318]" %>
+        <%= link_to "Agent Sign In", new_session_path, class: "hover:text-[#111318]" %>
+        <% if @featured_app %>
+          <%= link_to "Help Center", help_center_path(app_slug: @featured_app.slug), class: "hover:text-[#111318]" %>
+          <%= link_to "Locked-Out Form", public_help_path(app_slug: @featured_app.slug), class: "hover:text-[#111318]" %>
+        <% end %>
+      </div>
     </div>
   </footer>
 </div>

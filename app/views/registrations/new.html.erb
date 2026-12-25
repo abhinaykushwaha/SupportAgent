@@ -1,0 +1,101 @@
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Register Your App — SupportDesk" %>
+
+<main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+  <div class="mb-6 flex items-center justify-between">
+    <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+    <%= link_to "Already approved? Sign In →", new_session_path, class: "font-mono text-xs font-medium text-[#111318] hover:underline" %>
+  </div>
+
+  <div class="grid overflow-hidden rounded-2xl border border-[#e5e2dc] bg-white shadow-sm lg:grid-cols-12">
+    <aside class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[#e5e2dc] bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">
+        Onboarding
+      </span>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-[#111318]">Register your application</h1>
+      <p class="mt-2 text-sm leading-relaxed text-[#525866]">
+        Every customer workspace is strictly isolated by <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-[#111318]">app_id</code>. Once you accept our Privacy Policy and submit, our Platform Admin reviews and activates your workspace.
+      </p>
+
+      <ol class="mt-8 space-y-4 text-sm">
+        <li class="flex gap-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#111318] font-mono text-xs text-white">1</span>
+          <div>
+            <strong class="block text-[#111318]">Choose Plan &amp; App Identity</strong>
+            <span class="text-xs text-[#525866]">Set your unique slug, allowed widget domains, and owner account.</span>
+          </div>
+        </li>
+        <li class="flex gap-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#e5e2dc] bg-white font-mono text-xs text-[#111318]">2</span>
+          <div>
+            <strong class="block text-[#111318]">Privacy &amp; Security Review</strong>
+            <span class="text-xs text-[#525866]">Platform Admin verifies domains and activates your app.</span>
+          </div>
+        </li>
+        <li class="flex gap-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#e5e2dc] bg-white font-mono text-xs text-[#111318]">3</span>
+          <div>
+            <strong class="block text-[#111318]">Embed &amp; Go Live</strong>
+            <span class="text-xs text-[#525866]">Paste the ES256 widget script and start serving customers.</span>
+          </div>
+        </li>
+      </ol>
+    </aside>
+
+    <section class="p-8 lg:col-span-7">
+      <%= render "shared/flash", surface: "paper" %>
+
+      <%= form_with url: register_path, method: :post, local: true, class: "space-y-4" do |f| %>
+        <div>
+          <%= f.label :plan_id, "Select Plan", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+          <%= f.select :plan_id,
+                       options_for_select(@plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, #{p.max_monthly_conversations} chats/mo)", p.id] }, @selected_plan&.id),
+                       {},
+                       class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:bg-white focus:outline-none" %>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= f.label :app_name, "App Name", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.text_field :app_name, required: true, placeholder: "VindhyaSpaces", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+          </div>
+          <div>
+            <%= f.label :app_slug, "App Slug (app_id)", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.text_field :app_slug, required: true, placeholder: "vindhyaspaces", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 font-mono text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+          </div>
+        </div>
+
+        <div>
+          <%= f.label :allowed_domains_text, "Allowed App Domains", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+          <%= f.text_field :allowed_domains_text, required: true, placeholder: "https://myapp.com, http://localhost:3001", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 font-mono text-xs text-[#111318] focus:border-[#111318] focus:outline-none" %>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= f.label :owner_name, "Your Full Name", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.text_field :owner_name, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+          </div>
+          <div>
+            <%= f.label :owner_email, "Work Email", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+            <%= f.email_field :owner_email, required: true, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+          </div>
+        </div>
+
+        <div>
+          <%= f.label :password, "Owner Password (min 12 chars)", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+          <%= f.password_field :password, required: true, minlength: 12, class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:outline-none" %>
+        </div>
+
+        <label class="flex items-start gap-2.5 rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-3.5 text-xs text-[#525866]">
+          <%= check_box_tag :accept_terms, "1", false, required: true, class: "mt-0.5 rounded border-[#e5e2dc]" %>
+          <span>
+            I accept the <%= link_to "Privacy Policy & Data Processing Terms", privacy_path, target: "_blank", class: "font-medium text-[#111318] underline" %> (v<%= RegistrationsController::PRIVACY_POLICY_VERSION %>). I understand SupportDesk isolates data by <code class="font-mono">app_id</code> and requires Platform Admin approval before activation.
+          </span>
+        </label>
+
+        <%= f.submit "Submit App Registration", class: "w-full cursor-pointer rounded-xl bg-[#111318] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+      <% end %>
+    </section>
+  </div>
+</main>
