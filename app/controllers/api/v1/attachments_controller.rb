@@ -83,6 +83,12 @@ module Api
       end
 
       def find_or_create_contact_conversation
+        if params[:conversation_id].present?
+          conv = Conversation.for_app(Current.app.id).find_by(id: params[:conversation_id], contact_id: Current.contact.id)
+          raise Attachments::UploadService::UploadError, "This conversation is closed." if conv&.status == "resolved"
+          return conv if conv
+        end
+
         Conversation.for_app(Current.app.id).where(contact_id: Current.contact.id).order(id: :desc).first ||
           Conversation.create!(
             app: Current.app,

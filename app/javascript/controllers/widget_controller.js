@@ -1,12 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["messages", "input", "status"]
+  static targets = [
+    "messages", "input", "status",
+    "historyPanel", "historyList", "historyBtn",
+    "composer", "closedBanner"
+  ]
   static values = { appSlug: String, webview: Boolean }
 
   connect() {
     this.widgetToken = null
     this.conversationId = null
+    this.conversationStatus = null
     this.lastMessageId = 0
 
     window.addEventListener("message", (event) => {
@@ -15,11 +20,15 @@ export default class extends Controller {
       }
     })
 
-    // WebView token handoff via URL fragment (#token=...)
     if (window.location.hash.startsWith("#token=")) {
       const jwt = decodeURIComponent(window.location.hash.slice(7))
       if (jwt) this.authenticate(jwt)
     }
+  }
+
+  disconnect() {
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
+    if (this.socket) this.socket.close()
   }
 
   async authenticate(jwt) {
@@ -43,9 +52,106 @@ export default class extends Controller {
     }
   }
 
-  disconnect() {
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
-    if (this.socket) this.socket.close()
+  async toggleHistory() {
+    if (!this.widgetToken) return
+    const isHidden = this.historyPanelTarget.classList.contains("hidden")
+    if (isHidden) {
+      this.historyPanelTarget.classList.remove("hidden")
+      this.messagesTarget.classList.add("hidden")
+      this.composerTarget.classList.add("hidden")
+      this.closedBannerTarget.classList.add("hidden")
+      this.historyBtnTarget.textContent = "Back"
+      await this.loadConversations()
+    } else {
+      this.showChatView()
+    }
+  }
+
+  showChatView() {
+    this.historyPanelTarget.classList.add("hidden")
+    this.messagesTarget.classList.remove("hidden")
+    this.historyBtnTarget.textContent = "Chats"
+    this.updateComposerState()
+  }
+
+  async loadConversations() {
+    const res = await fetch("/api/v1/conversations", {
+      headers: { "Authorization": `Bearer ${this.widgetToken}` }
+    })
+    if (!res.ok) return
+
+    const data = await res.json()
+    const list = data.conversations || []
+    this.historyListTarget.replaceChildren()
+
+    if (list.length === 0) {
+      const empty = document.createElement("p")
+      empty.className = "py-6 text-center text-xs text-slate-500"
+      empty.textContent = "No conversations yet. Start a new chat!"
+      this.historyListTarget.appendChild(empty)
+      return
+    }
+
+    list.forEach((conv) => {
+      const btn = document.createElement("button")
+      btn.type = "button"
+      btn.className = "w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-slate-300 hover:bg-white"
+      btn.addEventListener("click", () => this.selectConversation(conv.id))
+
+      const top = document.createElement("div")
+      top.className = "flex items-center justify-between gap-2"
+
+      const idSpan = document.createElement("span")
+      idSpan.className = "font-mono text-[11px] font-semibold text-slate-700"
+      idSpan.textContent = `#${conv.id}`
+
+      const badge = document.createElement("span")
+      badge.className = conv.resolved
+        ? "rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] text-emerald-800"
+        : "rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] text-blue-800"
+      badge.textContent = conv.resolved ? "closed" : conv.status
+
+      top.appendChild(idSpan)
+      top.appendChild(badge)
+
+      const subj = document.createElement("div")
+      subj.className = "mt-1 truncate text-xs font-medium text-slate-900"
+      subj.textContent = conv.subject
+
+      btn.appendChild(top)
+      btn.appendChild(subj)
+      this.historyListTarget.appendChild(btn)
+    })
+  }
+
+  async selectConversation(id) {
+    if (this.socket) {
+      this.socket.close()
+      this.socket = null
+    }
+    this.conversationId = id
+    this.lastMessageId = 0
+    this.messagesTarget.replaceChildren()
+    this.showChatView()
+    await this.loadMessages()
+    this.connectCable()
+  }
+
+  async startNewChat() {
+    if (!this.widgetToken) return
+    const res = await fetch("/api/v1/conversations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${this.widgetToken}`
+      },
+      body: JSON.stringify({})
+    })
+    if (!res.ok) return
+
+    const data = await res.json()
+    await this.selectConversation(data.conversation.id)
+    this.setStatus(`New chat #${data.conversation.id} started`)
   }
 
   connectCable() {
@@ -93,9 +199,12 @@ export default class extends Controller {
 
   async loadMessages() {
     if (!this.widgetToken) return
-    const url = this.lastMessageId > 0
-      ? `/api/v1/messages?after_id=${this.lastMessageId}`
-      : "/api/v1/messages"
+    const params = new URLSearchParams()
+    if (this.conversationId) params.set("conversation_id", this.conversationId)
+    if (this.lastMessageId > 0) params.set("after_id", this.lastMessageId)
+
+    const query = params.toString()
+    const url = query ? `/api/v1/messages?${query}` : "/api/v1/messages"
 
     const res = await fetch(url, {
       headers: { "Authorization": `Bearer ${this.widgetToken}` }
@@ -104,11 +213,31 @@ export default class extends Controller {
 
     const data = await res.json()
     this.conversationId = data.conversation_id
+    this.conversationStatus = data.conversation_status
+    this.updateComposerState()
+
     if (this.lastMessageId === 0) {
       this.messagesTarget.replaceChildren()
     }
     const items = data.messages || []
+    if (items.length === 0 && this.lastMessageId === 0) {
+      const welcome = document.createElement("div")
+      welcome.className = "mr-auto max-w-[84%] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 shadow-xs"
+      welcome.textContent = "How can we help you today?"
+      this.messagesTarget.appendChild(welcome)
+    }
     items.forEach((msg) => this.appendMessage(msg))
+  }
+
+  updateComposerState() {
+    const isClosed = this.conversationStatus === "resolved"
+    if (isClosed) {
+      this.composerTarget.classList.add("hidden")
+      this.closedBannerTarget.classList.remove("hidden")
+    } else {
+      this.composerTarget.classList.remove("hidden")
+      this.closedBannerTarget.classList.add("hidden")
+    }
   }
 
   async sendMessage(event) {
@@ -138,7 +267,8 @@ export default class extends Controller {
       this.appendMessage(data.message)
       this.connectCable()
     } else {
-      this.setStatus("Failed to send message.")
+      const err = await res.json().catch(() => ({}))
+      this.setStatus(err.error || "Failed to send message.")
     }
   }
 
@@ -148,6 +278,7 @@ export default class extends Controller {
 
     const formData = new FormData()
     formData.append("file", file)
+    if (this.conversationId) formData.append("conversation_id", this.conversationId)
     formData.append("client_message_id", crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
 
     this.setStatus("Uploading...")

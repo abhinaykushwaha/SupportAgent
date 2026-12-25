@@ -7,19 +7,25 @@ module Api
 
       def index
         conversation = find_contact_conversation
-        return render json: { conversation_id: nil, messages: [] } if conversation.nil?
+        return render json: { conversation_id: nil, conversation_status: nil, messages: [] } if conversation.nil?
 
         scope = conversation.messages.for_app(Current.app.id).order(id: :asc)
         scope = scope.where("id > ?", params[:after_id].to_i) if params[:after_id].present?
 
         render json: {
           conversation_id: conversation.id,
+          conversation_status: conversation.status,
           messages: scope.limit(100).map { |m| serialize_message(m) }
         }
       end
 
       def create
         conversation = find_or_create_contact_conversation
+        if conversation.status == "resolved"
+          render json: { error: "This conversation is closed. Please start a new chat." }, status: :unprocessable_entity
+          return
+        end
+
         result = Messages::CreateService.new(
           conversation: conversation,
           sender: Current.contact,
