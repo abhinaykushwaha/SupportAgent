@@ -50,11 +50,11 @@ module Ai
             { role: "user", content: "Classify this conversation:\n#{redacted_context}" }
           ],
           temperature: 0.0,
-          max_tokens: 150,
-          response_format: { type: "json_object" }
+          max_tokens: 500
         )
 
-        parsed = JSON.parse(raw)
+        json_text = raw[/\{.*\}/m] || raw
+        parsed = JSON.parse(json_text)
         category = parsed["category"].to_s
         return safe_result if SAFE_CATEGORIES.include?(category)
 
