@@ -55,7 +55,7 @@
           <%= f.label :agent_id, "Assign Agent", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
           <%= f.select :agent_id, options_from_collection_for_select(@available_agents, :id, :name), {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
         </div>
-        <%= f.submit "Assign", class: "cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+        <%= f.submit "Assign", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-2 text-xs" %>
       <% end %>
     <% end %>
   </section>
@@ -102,7 +102,7 @@
         <%= f.label :allowed_fields, "Allowed Fields (comma-separated)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
         <%= f.text_field :allowed_fields, placeholder: "status, reason_code, since", required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#11141a] px-3 py-2 font-mono text-sm text-white" %>
       </div>
-      <%= f.submit "Register Tool", class: "cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+      <%= f.submit "Register Tool", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-2 text-xs" %>
     <% end %>
   </section>
 </main>
