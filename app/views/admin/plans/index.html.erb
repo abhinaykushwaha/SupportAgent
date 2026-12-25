@@ -8,28 +8,35 @@
       <%= link_to "← Platform Admin Console", admin_root_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
       <h1 class="mt-1 text-xl font-semibold tracking-tight text-white">Subscription Plans</h1>
     </div>
-    <%= button_to "Sign Out", admin_logout_path, method: :delete, class: "cursor-pointer rounded-lg border border-white/10 bg-[#171b23] px-3 py-1.5 text-xs text-zinc-300 hover:text-white" %>
+    <div class="flex items-center gap-2">
+      <%= link_to "New Plan", new_admin_plan_path, class: "rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+      <%= button_to "Sign Out", admin_logout_path, method: :delete, class: "cursor-pointer rounded-lg border border-white/10 bg-[#171b23] px-3 py-1.5 text-xs text-zinc-300 hover:text-white" %>
+    </div>
   </header>
 
   <%= render "shared/flash", surface: "obsidian" %>
 
   <div class="grid gap-4 md:grid-cols-3">
     <% @plans.each do |plan| %>
-      <div class="hairline-card rounded-xl p-5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-semibold text-white"><%= plan.name %></h2>
-          <span class="font-mono text-xs <%= plan.active? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.active? ? "active" : "inactive" %></span>
+      <div class="hairline-card flex flex-col justify-between rounded-xl p-5">
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white"><%= plan.name %></h2>
+            <span class="font-mono text-xs <%= plan.active? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.active? ? "active" : "inactive" %></span>
+          </div>
+          <div class="mt-2 font-mono text-2xl font-semibold text-white">₹<%= plan.price_monthly_inr %><span class="text-xs text-zinc-400">/mo</span></div>
+          <p class="mt-1 text-xs text-zinc-400"><%= plan.tagline %></p>
+          <ul class="mt-4 space-y-1.5 font-mono text-xs text-zinc-300">
+            <li>Slug: <%= plan.slug %></li>
+            <li>Max Agents: <%= plan.max_agents %></li>
+            <li>Monthly Chats: <%= plan.max_monthly_conversations %></li>
+            <li>AI Bot: <%= plan.ai_bot_enabled? ? "Yes" : "No" %></li>
+            <li>Data Tools: <%= plan.data_tools_enabled? ? "Yes" : "No" %></li>
+            <li>Email Threading: <%= plan.email_threading_enabled? ? "Yes" : "No" %></li>
+          </ul>
         </div>
-        <div class="mt-2 font-mono text-2xl font-semibold text-white">₹<%= plan.price_monthly_inr %><span class="text-xs text-zinc-400">/mo</span></div>
-        <p class="mt-1 text-xs text-zinc-400"><%= plan.tagline %></p>
-        <ul class="mt-4 space-y-1.5 font-mono text-xs text-zinc-300">
-          <li>Max Agents: <%= plan.max_agents %></li>
-          <li>Monthly Chats: <%= plan.max_monthly_conversations %></li>
-          <li>AI Bot: <%= plan.ai_bot_enabled? ? "Yes" : "No" %></li>
-          <li>Data Tools: <%= plan.data_tools_enabled? ? "Yes" : "No" %></li>
-          <li>Email Threading: <%= plan.email_threading_enabled? ? "Yes" : "No" %></li>
-        </ul>
-        <div class="mt-4">
+        <div class="mt-5 flex items-center gap-2">
+          <%= link_to "Edit", edit_admin_plan_path(plan), class: "rounded-lg bg-blue-600/90 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500" %>
           <%= button_to(plan.active? ? "Disable" : "Enable", toggle_active_admin_plan_path(plan), method: :patch, class: "cursor-pointer rounded-lg border border-white/15 bg-[#0b0d10] px-3 py-1.5 text-xs text-zinc-200 hover:border-white/30") %>
         </div>
       </div>

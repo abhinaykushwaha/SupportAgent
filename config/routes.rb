@@ -38,7 +38,7 @@ Rails.application.routes.draw do
 
     root to: "dashboard#index"
     resources :audit_logs, only: :index
-    resources :plans, only: %i[index create] do
+    resources :plans, only: %i[index new create edit update] do
       member { patch :toggle_active }
     end
     resources :apps, except: %i[show destroy] do

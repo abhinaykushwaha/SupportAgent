@@ -1,0 +1,11 @@
+<% content_for :surface, "obsidian" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Edit #{@plan.name} — Platform Admin" %>
+
+<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+  <div class="mb-4"><%= link_to "← Back to Plans", admin_plans_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %></div>
+  <div class="hairline-card rounded-xl p-6 sm:p-8">
+    <h1 class="mb-5 text-xl font-semibold tracking-tight text-white">Edit Plan: <%= @plan.name %></h1>
+    <%= render "form" %>
+  </div>
+</main>

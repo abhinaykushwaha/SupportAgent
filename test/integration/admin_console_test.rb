@@ -89,4 +89,29 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     get widget_url(app: "new-app")
     assert_response :success
   end
+
+  test "platform admin can create and edit plans" do
+    post admin_login_url, params: { email: @platform_admin.email, password: "super_secure_password_123" }
+    post admin_two_factor_url, params: { code: ROTP::TOTP.new(@platform_admin.otp_secret).now }
+
+    growth = Plan.find_by!(slug: "growth")
+    get edit_admin_plan_url(growth)
+    assert_response :success
+
+    patch admin_plan_url(growth), params: {
+      plan: {
+        name: "Growth Pro",
+        price_monthly_inr: 1999,
+        max_agents: 25,
+        max_monthly_conversations: 25_000,
+        ai_bot_enabled: true,
+        data_tools_enabled: true
+      }
+    }
+    assert_redirected_to admin_plans_path
+    growth.reload
+    assert_equal "Growth Pro", growth.name
+    assert_equal 1999, growth.price_monthly_inr
+    assert_equal 25, growth.max_agents
+  end
 end
