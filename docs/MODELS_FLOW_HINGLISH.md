@@ -137,3 +137,20 @@ sequenceDiagram
    - Safe how-to hone par `Chunk` table mein `app_id` + `published` filter ke saath vector search karta hai aur article link ke saath reply karta hai.
 4. **Agent Inbox & Resolution:** Agent `/conversations` par `Note` (private), `Tag`, `SavedReply`, ya reply bhejta hai → `first_response_at` aur `resolved_at` record hote hain → `/reports` mein metrics dikhte hain.
 5. **Retention & Deletion:** `Retention::PurgeJob` 12 mahine purani `resolved` chats clean karta hai, aur `Privacy::DeleteContactService` user deletion request par sirf us `app_id` ka data delete karta hai.
+
+---
+
+## 4. Owner / Super Admin ka Scene & App Registration Flow
+
+SupportAgent ka **Owner / Admin** (`Agent` jiska `role == "admin"` ho) poore platform ko **`/admin`** (**Owner & Admin Console**) se control karta hai:
+
+1. **Owner Console (`/admin`):**
+   - Total `App`s, `Agent`s, `Conversation`s, aur `AuditLog`s ka overview.
+   - Kaun sa agent active hai, kiska 2FA enabled hai, aur kis app se juda hai.
+2. **Nayi App Register Karna (`/admin/apps/new` → `/admin/apps/:id/edit`):**
+   - **Step 1:** App ka `name`, unique `slug` (`app_id`), `allowed_domains` (e.g. `http://localhost:3001`), `branding` (`welcome_text`, `primary_color`), aur `signing_public_key` (ES256 public key jo app ke backend tokens verify karegi) daalein.
+   - **Step 2 (Widget Embed):** Edit page par ready-to-copy `<script src=".../widget.js">` snippet milta hai.
+   - **Step 3 (Agents Assign Karna):** `AppMembership` ke through existing `Agent`s ko is app par assign/remove karein (ya `/invites/new` se naya agent invite karein).
+   - **Step 4 (Data Tools):** `Generate / Rotate ES256 Keypair` dabakar Data API public key app team ko dein aur `DataTool` (e.g. `get_account_status` + `allowed_fields`) register karein.
+3. **Security Audit Logs (`/admin/audit_logs`):**
+   - Har login, 2FA, app creation, membership change, handoff, aur data tool call ka immutable log `app_id` aur `action` filter ke saath.

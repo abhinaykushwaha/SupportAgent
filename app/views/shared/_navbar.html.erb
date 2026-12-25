@@ -12,7 +12,7 @@
         <%= link_to "Saved Replies", saved_replies_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'saved_replies' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
         <%= link_to "Reports", reports_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'reports' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
         <% if current_agent.admin? %>
-          <%= link_to "Admin Apps", admin_apps_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_path.start_with?('admin/') ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+          <%= link_to "Admin Console", admin_root_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_path.start_with?('admin/') ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
           <%= link_to "Invite Agent", new_invite_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'invites' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
         <% end %>
       </nav>

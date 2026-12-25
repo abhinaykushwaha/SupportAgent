@@ -1,0 +1,53 @@
+<% content_for :surface, "obsidian" %>
+<% content_for :title, "Audit Logs — SupportDesk Admin" %>
+
+<main class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-white">Security Audit Logs</h1>
+      <p class="text-xs text-zinc-400">Immutable record of logins, 2FA, app changes, handoffs, and data tool calls.</p>
+    </div>
+    <%= link_to "← Admin Console", admin_root_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+  </header>
+
+  <%= form_with url: admin_audit_logs_path, method: :get, local: true, class: "hairline-card flex flex-wrap items-end gap-3 rounded-xl p-4" do |f| %>
+    <div>
+      <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, class: "mt-1 rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 text-sm text-white" %>
+    </div>
+    <div>
+      <%= f.label :action_name, "Action", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :action_name, value: params[:action_name], placeholder: "e.g. agent.login", class: "mt-1 rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 font-mono text-sm text-white" %>
+    </div>
+    <%= f.submit "Filter", class: "cursor-pointer rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500 active:scale-[0.98]" %>
+  <% end %>
+
+  <div class="hairline-card overflow-hidden rounded-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left font-mono text-xs">
+        <thead>
+          <tr class="border-b border-white/10 bg-[#171b23]/60 text-[11px] uppercase tracking-wider text-zinc-400">
+            <th class="px-4 py-3">Timestamp</th>
+            <th class="px-4 py-3">App</th>
+            <th class="px-4 py-3">Actor</th>
+            <th class="px-4 py-3">Action</th>
+            <th class="px-4 py-3">Target</th>
+            <th class="px-4 py-3">IP</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5 text-zinc-300">
+          <% @audit_logs.each do |log| %>
+            <tr class="hover:bg-white/[0.03]">
+              <td class="px-4 py-2.5 text-zinc-500"><%= log.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+              <td class="px-4 py-2.5"><%= log.app&.slug || "global" %></td>
+              <td class="px-4 py-2.5"><%= log.actor_type %>#<%= log.actor_id || "—" %></td>
+              <td class="px-4 py-2.5 text-blue-400"><%= log.action %></td>
+              <td class="px-4 py-2.5 text-zinc-400"><%= [log.target_type, log.target_id].compact.join("#").presence || "—" %></td>
+              <td class="px-4 py-2.5 text-zinc-500"><%= log.ip_address.presence || "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>

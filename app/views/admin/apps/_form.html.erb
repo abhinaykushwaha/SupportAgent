@@ -11,8 +11,24 @@
       <%= f.text_field :name, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
     </div>
     <div>
-      <%= f.label :slug, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.text_field :slug, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
+      <%= f.label :slug, "App Slug (app_id)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :slug, required: true, placeholder: "my-social-app", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :allowed_domains_text, "Allowed Widget Domains (comma or newline separated)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+    <%= f.text_area :allowed_domains_text, value: Array(@app.allowed_domains).join("\n"), rows: 2, placeholder: "http://localhost:3001\nhttps://app.example.com", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :welcome_text, "Widget Welcome Text", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :welcome_text, value: @app.branding&.dig("welcome_text"), placeholder: "How can we help?", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+    </div>
+    <div>
+      <%= f.label :primary_color, "Branding Accent Color", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :primary_color, value: @app.branding&.dig("primary_color") || "#0f172a", placeholder: "#0f172a", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
     </div>
   </div>
 

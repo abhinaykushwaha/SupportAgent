@@ -24,11 +24,14 @@ Rails.application.routes.draw do
   post "support/:app_slug" => "public_help#create"
 
   namespace :admin do
+    root to: "dashboard#index"
+    resources :audit_logs, only: :index
     resources :apps, except: %i[show destroy] do
       member do
         post :rotate_signing_key
       end
       resources :data_tools, only: %i[create destroy]
+      resources :memberships, only: %i[create destroy]
     end
   end
 
