@@ -36,6 +36,7 @@ gem "kamal", "~> 2.13.0", require: false
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ]
+  gem "dotenv-rails", "~> 3.2.0"
   gem "brakeman", "~> 8.1.1", require: false
   gem "bundler-audit", "~> 0.9.3", require: false
 end
