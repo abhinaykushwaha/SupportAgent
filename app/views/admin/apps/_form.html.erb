@@ -17,6 +17,14 @@
   </div>
 
   <div>
+    <%= f.label :plan_id, "Assigned Plan (Admin Override — No Charge)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+    <%= f.select :plan_id,
+                 options_for_select(@plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, AI: #{p.ai_bot_enabled? ? 'Yes' : 'No'})", p.id] }, @app.plan_id),
+                 { include_blank: "Default (Starter)" },
+                 class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+  </div>
+
+  <div>
     <%= f.label :allowed_domains_text, "Allowed Widget Domains (comma or newline separated)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
     <%= f.text_area :allowed_domains_text, value: Array(@app.allowed_domains).join("\n"), rows: 2, placeholder: "http://localhost:3001\nhttps://app.example.com", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
   </div>

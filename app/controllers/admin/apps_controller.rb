@@ -35,7 +35,7 @@ module Admin
 
     def edit
       @app = App.find(params[:id])
-      @plans = Plan.catalog
+      @plans = Plan.catalog(include_inactive: true)
       @data_tools = @app.data_tools.order(:name)
       @memberships = @app.app_memberships.includes(:agent).order(:created_at)
       @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
@@ -43,20 +43,23 @@ module Admin
 
     def update
       @app = App.find(params[:id])
+      previous_plan_id = @app.plan_id
 
       if @app.update(processed_app_params)
+        action_name = @app.plan_id != previous_plan_id ? "admin.app_plan_changed" : "admin.app_updated"
         AuditLog.create!(
           app: @app,
           actor_type: "PlatformAdmin",
           actor_id: Current.platform_admin.id,
-          action: "admin.app_updated",
+          action: action_name,
           target_type: "App",
           target_id: @app.id,
+          metadata: { plan_id: @app.plan_id.to_s },
           created_at: Time.current
         )
-        redirect_to edit_admin_app_path(@app), notice: "App updated."
+        redirect_to edit_admin_app_path(@app), notice: "App updated (Plan: #{@app.active_plan&.name || 'Default'})."
       else
-        @plans = Plan.catalog
+        @plans = Plan.catalog(include_inactive: true)
         @data_tools = @app.data_tools.order(:name)
         @memberships = @app.app_memberships.includes(:agent).order(:created_at)
         @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)

@@ -134,5 +134,15 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     assert_equal "Growth Pro", growth.name
     assert_equal 1999, growth.price_monthly_inr
     assert_equal 25, growth.max_agents
+
+    # Admin can assign/change an app's plan without charging
+    starter = Plan.find_by!(slug: "starter")
+    @app1.update!(plan: starter)
+    assert_not @app1.ai_bot_allowed?
+
+    patch admin_app_url(@app1), params: { app: { plan_id: growth.id } }
+    assert_redirected_to edit_admin_app_path(@app1)
+    assert_equal growth.id, @app1.reload.plan_id
+    assert @app1.ai_bot_allowed?
   end
 end
