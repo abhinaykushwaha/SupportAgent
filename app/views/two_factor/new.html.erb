@@ -3,46 +3,63 @@
 <% content_for :title, "Two-Factor Authentication — SupportDesk" %>
 
 <main class="mx-auto flex min-h-screen max-w-md items-center justify-center px-4 py-12">
-  <div class="w-full rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
-    <div class="mb-4 inline-flex items-center gap-1.5 rounded border border-[#e5e2dc] bg-[#f3f1ec] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
-      <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5" %>
-      TOTP Verification
+  <div class="w-full overflow-hidden rounded-2xl border border-[#e5e2dc] bg-white shadow-md">
+    <div class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 px-8 py-5">
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-[#e5e2dc] bg-white px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
+          <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 text-[#111318]" %>
+          <span>TOTP Verification</span>
+        </div>
+        <span class="font-mono text-[11px] text-[#525866]"><%= @agent.email %></span>
+      </div>
+
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-[#111318]">Two-Factor Authentication</h1>
+      <p class="mt-1 text-sm text-[#525866]">Enter the 6-digit code from your authenticator app.</p>
     </div>
 
-    <h1 class="text-2xl font-semibold tracking-tight text-[#111318]">Two-Factor Authentication</h1>
-    <p class="mt-1 text-sm text-[#525866]">Enter the 6-digit code from your authenticator app.</p>
-
-    <div class="mt-5">
+    <div class="p-8">
       <%= render "shared/flash", surface: "paper" %>
-    </div>
 
-    <% if @provisioning_uri.present? %>
-      <div class="mb-5 rounded-xl border border-[#e5e2dc] bg-[#f3f1ec] p-4">
-        <p class="text-xs font-medium text-[#111318]">Scan this QR code with your authenticator app:</p>
-        <% if @qr_code %>
-          <% modules = @qr_code.modules %>
-          <div class="my-3 flex justify-center rounded-lg border border-[#e5e2dc] bg-white p-4">
-            <svg viewBox="0 0 <%= modules.size %> <%= modules.size %>" class="h-44 w-44" shape-rendering="crispEdges" role="img" aria-label="2FA QR Code">
-              <rect width="100%" height="100%" fill="#ffffff"/>
-              <% modules.each_with_index do |row, y| %>
-                <% row.each_with_index do |dark, x| %>
-                  <% if dark %><rect x="<%= x %>" y="<%= y %>" width="1" height="1" fill="#111318"/><% end %>
+      <% if @provisioning_uri.present? %>
+        <div class="mb-6 rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-4">
+          <p class="text-xs font-medium text-[#111318]">Scan this QR code with your authenticator app:</p>
+          <% if @qr_code %>
+            <% modules = @qr_code.modules %>
+            <div class="my-3 flex justify-center rounded-lg border border-[#e5e2dc] bg-white p-4">
+              <svg viewBox="0 0 <%= modules.size %> <%= modules.size %>" class="h-44 w-44" shape-rendering="crispEdges" role="img" aria-label="2FA QR Code">
+                <rect width="100%" height="100%" fill="#ffffff"/>
+                <% modules.each_with_index do |row, y| %>
+                  <% row.each_with_index do |dark, x| %>
+                    <% if dark %><rect x="<%= x %>" y="<%= y %>" width="1" height="1" fill="#111318"/><% end %>
+                  <% end %>
                 <% end %>
-              <% end %>
-            </svg>
-          </div>
-        <% end %>
-        <p class="text-[11px] text-[#525866]">Or enter this secret manually:</p>
-        <p class="mt-1 rounded border border-[#e5e2dc] bg-white px-3 py-2 font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
-      </div>
-    <% end %>
+              </svg>
+            </div>
+          <% end %>
+          <p class="text-[11px] text-[#525866]">Or enter this secret manually:</p>
+          <p class="mt-1 rounded border border-[#e5e2dc] bg-white px-3 py-2 text-center font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
+        </div>
+      <% end %>
 
-    <%= form_with url: two_factor_path, method: :post, class: "space-y-4" do |f| %>
-      <div>
-        <%= f.label :code, "6-digit code", class: "block text-xs font-medium uppercase tracking-wider text-[#525866]" %>
-        <%= f.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", inputmode: "numeric", placeholder: "000000", class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2.5 font-mono text-base tracking-[0.25em] text-[#111318] focus:border-[#111318] focus:outline-none" %>
+      <%= form_with url: two_factor_path, method: :post, class: "space-y-4" do |f| %>
+        <div>
+          <%= f.label :code, "6-digit code", class: "block text-center font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
+          <%= f.text_field :code,
+                           required: true,
+                           autofocus: true,
+                           maxlength: 6,
+                           pattern: "[0-9]*",
+                           autocomplete: "one-time-code",
+                           inputmode: "numeric",
+                           placeholder: "000000",
+                           class: "mt-2 block w-full rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-4 py-3 text-center font-mono text-xl font-semibold tracking-[0.45em] text-[#111318] placeholder:tracking-[0.45em] placeholder:text-[#525866]/35 transition focus:border-[#111318] focus:bg-white focus:ring-2 focus:ring-[#111318]/10 focus:outline-none" %>
+        </div>
+        <%= f.submit "Verify", class: "w-full cursor-pointer rounded-xl bg-[#111318] px-4 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
+      <% end %>
+
+      <div class="mt-5 border-t border-[#e5e2dc] pt-4 text-center">
+        <%= button_to "Sign in with a different account", session_path, method: :delete, class: "cursor-pointer font-mono text-xs text-[#525866] transition hover:text-[#111318]" %>
       </div>
-      <%= f.submit "Verify", class: "w-full cursor-pointer rounded-lg bg-[#111318] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
-    <% end %>
+    </div>
   </div>
 </main>
