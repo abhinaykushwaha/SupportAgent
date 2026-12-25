@@ -1,11 +1,37 @@
+<% return if @_flash_rendered %>
+<% @_flash_rendered = true %>
 <% surface = local_assigns[:surface] || (current_agent ? "obsidian" : "paper") %>
-<% if flash[:notice].present? %>
-  <div role="status" class="mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm <%= surface == 'obsidian' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-emerald-600/20 bg-emerald-50 text-emerald-800' %>">
-    <span><%= flash[:notice] %></span>
-  </div>
-<% end %>
-<% if flash[:alert].present? %>
-  <div role="alert" class="mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm <%= surface == 'obsidian' ? 'border-red-500/30 bg-red-500/10 text-red-300' : 'border-red-600/20 bg-red-50 text-red-800' %>">
-    <span><%= flash[:alert] %></span>
+<% items = [] %>
+<% items << { type: :notice, text: flash[:notice] } if flash[:notice].present? %>
+<% items << { type: :alert, text: flash[:alert] } if flash[:alert].present? %>
+
+<% if items.any? %>
+  <div id="toast-container" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
+    <% items.each do |item| %>
+      <% is_alert = item[:type] == :alert %>
+      <%
+        card_classes = if surface == "obsidian"
+          is_alert ? "border-red-500/40 bg-[#171b23] text-red-200 shadow-2xl" : "border-emerald-500/35 bg-[#171b23] text-emerald-200 shadow-2xl"
+        else
+          is_alert ? "border-red-600/25 bg-white text-red-900 shadow-lg" : "border-emerald-600/25 bg-white text-[#111318] shadow-lg"
+        end
+        dot_class = is_alert ? "bg-red-500" : "bg-emerald-500"
+      %>
+      <div role="<%= is_alert ? 'alert' : 'status' %>"
+           data-controller="toast"
+           data-action="mouseenter->toast#pause mouseleave->toast#resume"
+           class="spring-enter pointer-events-auto flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm opacity-0 translate-y-2 <%= card_classes %>">
+        <div class="flex items-start gap-2.5">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full <%= dot_class %>"></span>
+          <span class="leading-snug"><%= item[:text] %></span>
+        </div>
+        <button type="button"
+                data-action="click->toast#dismiss"
+                aria-label="Dismiss notification"
+                class="shrink-0 cursor-pointer rounded p-0.5 opacity-60 transition hover:opacity-100">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    <% end %>
   </div>
 <% end %>
