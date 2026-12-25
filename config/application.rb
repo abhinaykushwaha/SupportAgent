@@ -8,6 +8,11 @@ module SupportAgent
   class Application < Rails::Application
     config.load_defaults 8.1
 
+    config.before_configuration do
+      ENV.delete("DATABASE_URL") if ENV["DATABASE_URL"].to_s.strip.empty?
+      ENV.delete("TEST_DATABASE_URL") if ENV["TEST_DATABASE_URL"].to_s.strip.empty?
+    end
+
     config.autoload_lib(ignore: %w[assets tasks])
 
     # Keep AI, knowledge, and data-tool code in app/services
