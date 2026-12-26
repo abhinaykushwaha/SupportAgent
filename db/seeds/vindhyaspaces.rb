@@ -67,7 +67,7 @@ if Rails.env.development?
       },
       "required" => [ "city" ]
     }
-    t.allowed_fields = %w[city count available_for_rent available_for_sale]
+    t.allowed_fields = %w[city count room_pg flat plot]
     t.active = false # Admin activates once VindhyaSpaces exposes /support/v1/tools/count_properties_by_city
   end
 
