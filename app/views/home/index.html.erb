@@ -3,10 +3,10 @@
 <% content_for :title, "SupportDesk — Refined Customer Support for Modern Applications" %>
 
 <div class="min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/95 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <%= link_to root_path, class: "flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111318]" do %>
-        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[#111318] font-mono text-xs text-white">S</span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111318] font-mono text-xs text-white shadow-xs">S</span>
         <span>SupportDesk</span>
       <% end %>
 
@@ -21,10 +21,10 @@
 
       <div class="flex items-center gap-2.5">
         <% if current_agent %>
-          <%= link_to "Open Inbox →", conversations_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+          <%= link_to "Open Inbox →", conversations_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% else %>
           <%= link_to "Agent Sign In", new_session_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-3.5 py-2 text-xs font-medium text-[#111318] transition hover:border-[#111318]/30" %>
-          <%= link_to "Register App", register_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+          <%= link_to "Register App", register_path, class: "rounded-lg bg-[#111318] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% end %>
       </div>
     </div>
@@ -32,20 +32,20 @@
 
   <main>
     <!-- Hero -->
-    <section class="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:pt-24">
+    <section class="relative overflow-hidden mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 lg:pt-24">
       <div class="grid items-center gap-14 lg:grid-cols-12">
         <div class="lg:col-span-6">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#e5e2dc] bg-white px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">
-            <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 text-[#9A7348]" %>
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#e5e2dc] bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#9A7348] shadow-2xs">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
             <span>Zero-Cookie ES256 • Multi-App Isolation</span>
           </div>
 
-          <h1 class="mt-6 text-4xl font-semibold tracking-tight text-[#111318] sm:text-5xl sm:leading-[1.08]">
+          <h1 class="mt-6 text-4xl font-semibold tracking-[-0.025em] text-[#111318] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
             White-glove customer support, engineered for trust.
           </h1>
 
-          <p class="mt-5 text-base leading-relaxed text-[#525866]">
-            Give every user in your web or mobile app an instant, private support experience. Powered by short-lived ES256 tokens, multilingual <code class="rounded bg-[#f3f1ec] px-1.5 py-0.5 font-mono text-xs text-[#111318]">pgvector</code> knowledge search, and 3-layer AI safety handoff.
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-[#525866]">
+            Give every user in your web or mobile app an instant, private support experience. Powered by short-lived ES256 tokens, multilingual <code class="rounded border border-[#e5e2dc] bg-white px-1.5 py-0.5 font-mono text-xs text-[#111318]">pgvector</code> knowledge search, and 3-layer AI safety handoff.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -56,7 +56,22 @@
             <%= link_to "Live Widget Demo →", widget_sample_path, class: "px-3 py-3 text-sm font-medium text-[#525866] transition hover:text-[#111318]" %>
           </div>
 
-          <dl class="mt-12 grid grid-cols-3 gap-6 border-t border-[#e5e2dc] pt-6">
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#525866]">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Strict app_id isolation
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              No third-party cookies
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Solid Cable real-time
+            </span>
+          </div>
+
+          <dl class="mt-10 grid grid-cols-3 gap-6 border-t border-[#e5e2dc] pt-6">
             <div>
               <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Approved Apps</dt>
               <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]"><%= @apps_count %></dd>
@@ -73,7 +88,7 @@
         </div>
 
         <div class="lg:col-span-6">
-          <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-zinc-100 shadow-2xl">
+          <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-zinc-100 shadow-2xl ring-1 ring-black/5">
             <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div class="flex items-center gap-2 font-mono text-xs text-zinc-300">
                 <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
@@ -84,29 +99,41 @@
 
             <div class="space-y-2.5 text-xs">
               <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a] px-3.5 py-2.5">
-                <div>
-                  <span class="font-mono text-blue-400">#1042</span>
+                <div class="min-w-0 truncate">
+                  <span class="font-mono text-blue-400">VIN-1042</span>
                   <span class="ml-2 font-medium text-white">Seller plan verification</span>
                 </div>
-                <span class="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-400">high</span>
+                <span class="shrink-0 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-400">high</span>
               </div>
               <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a] px-3.5 py-2.5">
-                <div>
-                  <span class="font-mono text-blue-400">#1041</span>
+                <div class="min-w-0 truncate">
+                  <span class="font-mono text-blue-400">VIN-1041</span>
                   <span class="ml-2 font-medium text-white">Urgent safety escalation</span>
                 </div>
-                <span class="rounded border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] text-red-400">critical</span>
+                <span class="shrink-0 rounded border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] text-red-400">critical</span>
               </div>
               <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a] px-3.5 py-2.5">
-                <div>
-                  <span class="font-mono text-blue-400">#1040</span>
+                <div class="min-w-0 truncate">
+                  <span class="font-mono text-blue-400">EXA-1040</span>
                   <span class="ml-2 font-medium text-white">2FA QR setup guide</span>
                 </div>
-                <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400">resolved</span>
+                <span class="shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400">resolved</span>
               </div>
             </div>
 
-            <div class="mt-5 rounded-lg border border-white/10 bg-[#171b23]/80 p-3.5 font-mono text-[11px] text-zinc-400">
+            <div class="mt-4 flex items-center justify-between rounded-lg border border-white/10 bg-[#11141a]/90 px-3.5 py-2.5 font-mono text-[11px] text-zinc-400">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1" aria-hidden="true">
+                  <span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-blue-400/60"></span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-blue-400/30"></span>
+                </span>
+                <span>AI drafting grounded reply...</span>
+              </div>
+              <span class="text-blue-400">pgvector</span>
+            </div>
+
+            <div class="mt-3 rounded-lg border border-white/10 bg-[#171b23]/80 p-3.5 font-mono text-[11px] text-zinc-400">
               <div class="flex items-center justify-between text-zinc-300">
                 <span>WS /cable • ConversationChannel</span>
                 <span class="text-emerald-400">CONNECTED</span>
@@ -124,30 +151,54 @@
         <div class="max-w-2xl">
           <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Capabilities</span>
           <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Built for high-trust apps and fast-moving support teams.</h2>
+          <p class="mt-3 text-sm leading-relaxed text-[#525866]">Every layer is engineered from the ground up in Rails 8.1 with zero third-party helpdesk bloat.</p>
         </div>
 
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">Zero-Cookie ES256 Widget</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Lightweight JS loader + iframe and mobile WebView support authenticated via 5-minute ES256 JWTs.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <%= render "shared/icon", name: "shield", class: "h-4 w-4" %>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">3-Layer Multilingual Safety</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Redaction, English/Hindi/Gujarati/Hinglish keyword rules, and Safeguard classification with instant human handoff.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">Read-Only Support Data API</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Never connects directly to your database. Uses 60s single-use ES256 tokens with strict field allowlists.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">pgvector Knowledge Search</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Published help center articles embedded with multilingual-e5-small and filtered strictly by <code class="font-mono text-xs">app_id</code>.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M14 9h3"/><path d="M14 14h3"/></svg>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">Obsidian Agent Inbox</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Keyboard-first Hotwire workspace with <code class="font-mono text-xs">Cmd+K</code> search, saved replies, private notes, tags, and SLA reports.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+
+          <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 transition hover:border-[#111318]/25 hover:bg-white hover:shadow-sm">
+            <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
             <h3 class="text-sm font-semibold text-[#111318]">Email Threading &amp; Retention</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">HMAC-verified inbound email replies, forged-sender protection, encrypted backups, and automated retention purges.</p>
           </div>
@@ -165,18 +216,28 @@
             <p class="mt-3 text-sm leading-relaxed text-[#525866]">
               Register your app, get Platform Admin approval, and drop our loader into your layout with a 5-minute ES256 token signed by your backend.
             </p>
+            <ol class="mt-5 space-y-2 text-xs text-[#525866]">
+              <li class="flex items-center gap-2"><span class="font-mono font-semibold text-[#111318]">01</span> Register your app &amp; allowed origins</li>
+              <li class="flex items-center gap-2"><span class="font-mono font-semibold text-[#111318]">02</span> Sign a 5-minute ES256 JWT on your server</li>
+              <li class="flex items-center gap-2"><span class="font-mono font-semibold text-[#111318]">03</span> Paste the widget tag &amp; serve customers live</li>
+            </ol>
             <div class="mt-6 flex gap-3">
-              <%= link_to "Register Your App →", register_path, class: "rounded-lg bg-[#111318] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#272a34]" %>
-              <%= link_to "Read Privacy Policy", privacy_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-4 py-2.5 text-xs font-medium text-[#111318]" %>
+              <%= link_to "Register Your App →", register_path, class: "rounded-lg bg-[#111318] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#272a34] active:scale-[0.98]" %>
+              <%= link_to "Read Privacy Policy", privacy_path, class: "rounded-lg border border-[#e5e2dc] bg-white px-4 py-2.5 text-xs font-medium text-[#111318] transition hover:border-[#111318]/30" %>
             </div>
           </div>
           <div class="lg:col-span-7">
-            <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-xs shadow-xl">
-              <div class="mb-3 flex items-center justify-between font-mono text-[11px] text-zinc-400">
-                <span>application.html.erb</span>
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d10] text-xs shadow-xl">
+              <div class="flex items-center justify-between border-b border-white/10 px-5 py-3 font-mono text-[11px] text-zinc-400">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="ml-2 text-zinc-300">application.html.erb</span>
+                </div>
                 <span class="text-emerald-400">ES256 • No 3rd-Party Cookies</span>
               </div>
-              <pre class="overflow-x-auto font-mono leading-relaxed text-blue-300">&lt;script
+              <pre class="overflow-x-auto p-6 font-mono leading-relaxed text-blue-300">&lt;script
   src="<%= request.base_url %>/widget.js"
   data-app="your-app-slug"
   data-host="<%= request.base_url %>"
@@ -197,32 +258,55 @@
           <p class="mx-auto mt-2 max-w-xl text-sm text-[#525866]">Start free with live widget support, or unlock multilingual AI, pgvector search, and Read-Only Data Tools.</p>
         </div>
 
-        <div class="mt-12 grid gap-6 md:grid-cols-3">
+        <div class="mt-12 grid gap-6 md:grid-cols-3 md:items-stretch">
           <% @plans.each do |plan| %>
-            <div class="flex flex-col justify-between rounded-2xl border p-7 <%= plan.popular? ? 'border-[#111318] bg-[#faf9f6] shadow-md' : 'border-[#e5e2dc] bg-white' %>">
-              <div>
-                <div class="flex items-center justify-between">
-                  <h3 class="text-lg font-semibold text-[#111318]"><%= plan.name %></h3>
-                  <% if plan.popular? %>
-                    <span class="rounded-full bg-[#111318] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white">Popular</span>
-                  <% end %>
+            <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border transition <%= plan.popular? ? 'border-[#111318] bg-[#faf9f6] shadow-lg' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/25' %>">
+              <% if plan.popular? %>
+                <div class="bg-[#111318] px-4 py-1.5 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7d4b5]">
+                  Recommended
                 </div>
-                <div class="mt-4 flex items-baseline gap-1">
-                  <span class="font-mono text-3xl font-semibold text-[#111318]">₹<%= plan.price_monthly_inr %></span>
-                  <span class="font-mono text-xs text-[#525866]">/ month</span>
-                </div>
-                <p class="mt-2 text-sm text-[#525866]"><%= plan.tagline %></p>
+              <% end %>
 
-                <ul class="mt-6 space-y-2.5 border-t border-[#e5e2dc] pt-5 text-sm text-[#111318]">
-                  <li class="flex justify-between"><span>Team Agents</span><strong class="font-mono"><%= plan.max_agents %></strong></li>
-                  <li class="flex justify-between"><span>Monthly Chats</span><strong class="font-mono"><%= number_with_delimiter(plan.max_monthly_conversations) %></strong></li>
-                  <li class="flex justify-between"><span>AI Bot &amp; Safety</span><strong class="font-mono"><%= plan.ai_bot_enabled? ? "Included" : "Human only" %></strong></li>
-                  <li class="flex justify-between"><span>Read-Only Data API</span><strong class="font-mono"><%= plan.data_tools_enabled? ? "Included" : "—" %></strong></li>
-                  <li class="flex justify-between"><span>Email Threading</span><strong class="font-mono"><%= plan.email_threading_enabled? ? "Included" : "—" %></strong></li>
-                </ul>
+              <div class="flex flex-1 flex-col justify-between p-7">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-[#111318]"><%= plan.name %></h3>
+                    <% if plan.popular? %>
+                      <span class="rounded-full border border-[#9A7348]/30 bg-[#9A7348]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#9A7348]">Popular</span>
+                    <% end %>
+                  </div>
+                  <div class="mt-4 flex items-baseline gap-1.5">
+                    <span class="font-mono text-3xl font-semibold tracking-tight text-[#111318]">₹<%= plan.price_monthly_inr %></span>
+                    <span class="font-mono text-xs text-[#525866]">/ month</span>
+                  </div>
+                  <p class="mt-2 text-sm text-[#525866]"><%= plan.tagline %></p>
+
+                  <ul class="mt-6 space-y-3 border-t border-[#e5e2dc] pt-5 text-sm text-[#111318]">
+                    <li class="flex items-center justify-between">
+                      <span class="text-[#525866]">Team Agents</span>
+                      <strong class="font-mono"><%= plan.max_agents %></strong>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span class="text-[#525866]">Monthly Chats</span>
+                      <strong class="font-mono"><%= number_with_delimiter(plan.max_monthly_conversations) %></strong>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span class="text-[#525866]">AI Bot &amp; Safety</span>
+                      <strong class="font-mono <%= plan.ai_bot_enabled? ? 'text-emerald-700' : 'text-[#525866]' %>"><%= plan.ai_bot_enabled? ? "Included" : "Human only" %></strong>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span class="text-[#525866]">Read-Only Data API</span>
+                      <strong class="font-mono <%= plan.data_tools_enabled? ? 'text-emerald-700' : 'text-[#525866]/60' %>"><%= plan.data_tools_enabled? ? "Included" : "—" %></strong>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span class="text-[#525866]">Email Threading</span>
+                      <strong class="font-mono <%= plan.email_threading_enabled? ? 'text-emerald-700' : 'text-[#525866]/60' %>"><%= plan.email_threading_enabled? ? "Included" : "—" %></strong>
+                    </li>
+                  </ul>
+                </div>
+
+                <%= link_to "Start with #{plan.name}", register_path(plan: plan.slug), class: "mt-8 block w-full rounded-xl px-4 py-2.5 text-center text-sm font-medium transition active:scale-[0.98] #{plan.popular? ? 'bg-[#111318] text-white shadow-xs hover:bg-[#272a34]' : 'border border-[#e5e2dc] bg-white text-[#111318] hover:border-[#111318]/40'}" %>
               </div>
-
-              <%= link_to "Start with #{plan.name}", register_path(plan: plan.slug), class: "mt-8 block w-full rounded-xl px-4 py-2.5 text-center text-sm font-medium transition active:scale-[0.98] #{plan.popular? ? 'bg-[#111318] text-white hover:bg-[#272a34]' : 'border border-[#e5e2dc] bg-white text-[#111318] hover:border-[#111318]/40'}" %>
             </div>
           <% end %>
         </div>
