@@ -79,7 +79,7 @@
           <% @categories.each do |cat| %>
             <% is_active = @active_category && @active_category[:slug] == cat[:slug] %>
             <%= link_to help_center_path(app_slug: @app.slug, category: cat[:slug], locale: params[:locale]),
-                        class: "group rounded-2xl border p-5 transition #{is_active ? 'border-[#111318] bg-white shadow-sm' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/30 hover:shadow-xs'}" do %>
+                        class: "glow-card-paper group rounded-2xl border p-5 transition #{is_active ? 'border-[#111318] bg-white shadow-sm' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/30 hover:shadow-xs'}" do %>
               <div class="flex items-center justify-between">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e2dc] bg-[#faf9f6] text-[#111318] transition group-hover:bg-[#111318] group-hover:text-white">
                   <%= render "shared/icon", name: "book", class: "h-4 w-4" %>

@@ -264,27 +264,27 @@
         </div>
 
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">In-App &amp; Mobile Support Chat</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Works seamlessly inside web apps, iOS, and Android with file attachments, chat history, and live updates.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">Multilingual AI Assistant</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Answers customer questions accurately in English, Hindi, Gujarati, and Hinglish using only your published guides.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">Automatic Safety &amp; Crisis Care</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Detects emergencies, hacked accounts, and abuse immediately—showing verified helplines and alerting your team.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">Organized 3-Pane Team Inbox</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Filter by Unassigned, Urgent, or Bot Active queues, collaborate with private notes, and respond with saved replies.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">Public Help Center &amp; Status Page</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Give users a searchable knowledge base, locked-out recovery form, and live system status &amp; safety center.</p>
           </div>
-          <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
             <h3 class="text-sm font-semibold text-[#111318]">Email Continuity &amp; SLA Reports</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#525866]">Continue locked-out tickets over email and track first-response and resolution times from one clean dashboard.</p>
           </div>
@@ -307,7 +307,7 @@
             ["Our sellers and buyers love chatting in Hindi or English without leaving the app. Setup took minutes and our team finally has one calm inbox.", "Rohan Tiwari", "Founder, VindhyaSpaces"],
             ["The strict per-app isolation and built-in crisis helpline handoff gave our leadership complete confidence to launch AI support.", "Meera Nair", "Operations Lead, CreatorHub"]
           ].each do |quote, author, role| %>
-            <figure class="flex flex-col justify-between rounded-2xl border border-[#e5e2dc] bg-white p-6 shadow-xs">
+            <figure class="glow-card-paper flex flex-col justify-between rounded-2xl border border-[#e5e2dc] bg-white p-6 shadow-xs">
               <div>
                 <div class="flex gap-1 text-[#9A7348]" aria-label="5 out of 5 stars">
                   <% 5.times do %>
@@ -337,7 +337,7 @@
 
         <div class="mt-12 grid gap-6 md:grid-cols-3 md:items-stretch">
           <% @plans.each do |plan| %>
-            <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border transition <%= plan.popular? ? 'border-[#111318] bg-[#faf9f6] shadow-lg' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/25' %>">
+            <div class="glow-card-paper relative flex flex-col justify-between overflow-hidden rounded-2xl border transition <%= plan.popular? ? 'border-[#111318] bg-[#faf9f6] shadow-lg' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/25' %>">
               <% if plan.popular? %>
                 <div class="bg-[#111318] px-4 py-1.5 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7d4b5]">
                   Recommended

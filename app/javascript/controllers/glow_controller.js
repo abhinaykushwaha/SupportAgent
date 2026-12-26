@@ -1,0 +1,62 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  connect() {
+    this.rafId = null
+    this.activeCards = new Set()
+
+    this.moveHandler = (event) => {
+      if (this.rafId) cancelAnimationFrame(this.rafId)
+      this.rafId = requestAnimationFrame(() => this.updateGlow(event.clientX, event.clientY, event.target))
+    }
+
+    this.leaveHandler = () => this.clearAll()
+
+    this.element.addEventListener("pointermove", this.moveHandler, { passive: true })
+    this.element.addEventListener("pointerleave", this.leaveHandler)
+  }
+
+  disconnect() {
+    if (this.rafId) cancelAnimationFrame(this.rafId)
+    this.element.removeEventListener("pointermove", this.moveHandler)
+    this.element.removeEventListener("pointerleave", this.leaveHandler)
+    this.clearAll()
+  }
+
+  updateGlow(clientX, clientY, target) {
+    const hoveredCard = target?.closest?.(".hairline-card, .glow-card, .glow-card-paper")
+    if (!hoveredCard) {
+      this.clearAll()
+      return
+    }
+
+    const group = hoveredCard.parentElement
+    const candidates = group
+      ? Array.from(group.querySelectorAll(":scope > .hairline-card, :scope > .glow-card, :scope > .glow-card-paper"))
+      : [hoveredCard]
+
+    const nextSet = new Set(candidates.length > 0 ? candidates : [hoveredCard])
+
+    this.activeCards.forEach((card) => {
+      if (!nextSet.has(card)) {
+        card.style.setProperty("--glow-opacity", "0")
+      }
+    })
+
+    nextSet.forEach((card) => {
+      const rect = card.getBoundingClientRect()
+      card.style.setProperty("--glow-x", `${clientX - rect.left}px`)
+      card.style.setProperty("--glow-y", `${clientY - rect.top}px`)
+      card.style.setProperty("--glow-opacity", "1")
+    })
+
+    this.activeCards = nextSet
+  }
+
+  clearAll() {
+    this.activeCards.forEach((card) => {
+      card.style.setProperty("--glow-opacity", "0")
+    })
+    this.activeCards.clear()
+  }
+}

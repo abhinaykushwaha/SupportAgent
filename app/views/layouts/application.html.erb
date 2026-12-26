@@ -11,7 +11,7 @@
     <%= javascript_importmap_tags %>
   </head>
   <% surface = content_for(:surface).presence || (current_agent ? "obsidian" : "paper") %>
-  <body class="min-h-full antialiased <%= surface == 'obsidian' ? 'surface-obsidian bg-obsidian-grid' : 'surface-paper bg-dot-grid' %>">
+  <body data-controller="glow" class="min-h-full antialiased <%= surface == 'obsidian' ? 'surface-obsidian bg-obsidian-grid' : 'surface-paper bg-dot-grid' %>">
     <% if current_agent && content_for?(:hide_navbar).blank? %>
       <%= render "shared/navbar" %>
     <% end %>
