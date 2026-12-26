@@ -87,9 +87,15 @@
       </label>
     </div>
 
-    <form class="flex items-center gap-2 p-3 pt-1.5" data-action="submit->widget#sendMessage">
-      <input type="text" data-widget-target="input" data-action="input->widget#handleTyping" placeholder="Type a message..." maxlength="4000" autocomplete="off" class="flex-1 rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#525866]/60 transition focus:border-[#0f172a] focus:bg-white focus:outline-none">
-      <button type="submit" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0f172a] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 active:scale-[0.98]">
+    <form class="flex items-end gap-2 p-3 pt-1.5" data-action="submit->widget#sendMessage">
+      <textarea rows="1"
+                data-widget-target="input"
+                data-action="input->widget#handleTyping keydown->widget#handleComposerKeydown"
+                placeholder="Type a message..."
+                maxlength="4000"
+                autocomplete="off"
+                class="max-h-28 min-h-[40px] flex-1 resize-none overflow-y-auto rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm leading-snug text-[#111318] placeholder-[#525866]/60 transition focus:border-[#0f172a] focus:bg-white focus:outline-none"></textarea>
+      <button type="submit" class="inline-flex h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0f172a] px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 active:scale-[0.98]">
         <span>Send</span>
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
       </button>

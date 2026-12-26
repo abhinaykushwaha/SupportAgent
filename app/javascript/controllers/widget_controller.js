@@ -14,6 +14,7 @@ export default class extends Controller {
     this.conversationId = null
     this.conversationStatus = null
     this.lastMessageId = 0
+    this.userIsTyping = false
 
     window.addEventListener("message", (event) => {
       if (event.data && event.data.type === "support:auth" && event.data.token) {
@@ -194,10 +195,10 @@ export default class extends Controller {
       } else if (msg.type === "catch_up" && Array.isArray(msg.messages)) {
         msg.messages.forEach((m) => this.appendMessage(m, false))
       } else if (msg.type === "typing" && msg.sender_type !== "contact") {
-        if (msg.typing) {
+        if (msg.typing && !this.userIsTyping) {
           const label = msg.sender_type === "bot" ? "Thinking..." : "Agent is typing..."
           this.showTyping(label)
-        } else {
+        } else if (!msg.typing) {
           this.hideTyping()
         }
       }
@@ -258,6 +259,8 @@ export default class extends Controller {
     if (!body || !this.widgetToken) return
 
     this.inputTarget.value = ""
+    this.resizeComposer()
+    this.userIsTyping = false
     const clientMessageId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
 
     const res = await fetch("/api/v1/messages", {
@@ -343,8 +346,8 @@ export default class extends Controller {
 
     const div = document.createElement("div")
     div.className = msg.sender_type === "contact"
-      ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#0f172a] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs break-words"
-      : "mr-auto max-w-[85%] rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111318] shadow-2xs break-words"
+      ? "ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#0f172a] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs break-words"
+      : "mr-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111318] shadow-2xs break-words"
 
     const fullText = msg.body || ""
     this.messagesTarget.appendChild(div)
@@ -370,23 +373,36 @@ export default class extends Controller {
   }
 
   renderSafeTextWithHttpsLinks(container, text) {
-    const urlRegex = /(https:\/\/[^\s<>"']+)/g
+    const tokenRegex = /(\*\*[^*]+\*\*|https:\/\/[^\s<>"']+|\/help\/[a-zA-Z0-9\-_\/]+)/g
     let lastIndex = 0
     let match
 
-    while ((match = urlRegex.exec(text)) !== null) {
+    while ((match = tokenRegex.exec(text)) !== null) {
       if (match.index > lastIndex) {
         container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)))
       }
-      const link = document.createElement("a")
-      link.href = match[1]
-      link.target = "_blank"
-      link.rel = "noopener noreferrer nofollow"
-      link.style.color = "inherit"
-      link.style.textDecoration = "underline"
-      link.textContent = match[1]
-      container.appendChild(link)
-      lastIndex = urlRegex.lastIndex
+
+      const token = match[1]
+      if (token.startsWith("**") && token.endsWith("**")) {
+        const strong = document.createElement("strong")
+        strong.className = "font-semibold"
+        strong.textContent = token.slice(2, -2)
+        container.appendChild(strong)
+      } else {
+        const cleanHref = token.replace(/[.,;:!?)]+$/, "")
+        const trailing = token.slice(cleanHref.length)
+        const link = document.createElement("a")
+        link.href = cleanHref
+        link.target = "_blank"
+        link.rel = "noopener noreferrer nofollow"
+        link.className = "underline font-medium text-blue-600 hover:text-blue-800"
+        link.textContent = cleanHref.startsWith("/help/") ? "Open Help Article →" : cleanHref
+        container.appendChild(link)
+        if (trailing) {
+          container.appendChild(document.createTextNode(trailing))
+        }
+      }
+      lastIndex = tokenRegex.lastIndex
     }
 
     if (lastIndex < text.length) {
@@ -394,11 +410,27 @@ export default class extends Controller {
     }
   }
 
+  handleComposerKeydown(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault()
+      this.sendMessage(new Event("submit"))
+    }
+  }
+
+  resizeComposer() {
+    if (!this.hasInputTarget) return
+    this.inputTarget.style.height = "auto"
+    this.inputTarget.style.height = `${Math.min(this.inputTarget.scrollHeight, 112)}px`
+  }
+
   handleTyping() {
+    this.userIsTyping = this.inputTarget.value.trim().length > 0
+    this.resizeComposer()
     this.hideTyping()
-    this.sendTypingState(true)
+    this.sendTypingState(this.userIsTyping)
     if (this.typingDebounceTimer) clearTimeout(this.typingDebounceTimer)
     this.typingDebounceTimer = setTimeout(() => {
+      this.userIsTyping = false
       this.sendTypingState(false)
     }, 2000)
   }
