@@ -13,11 +13,11 @@
   end
   has_critical = notif_items.any? { |c| c.priority == "critical" }
 %>
-<header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d10]/90 backdrop-blur-md">
+<header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#07080a]/90 backdrop-blur-md">
   <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
     <div class="flex items-center gap-6">
       <%= link_to conversations_path, class: "flex items-center gap-2 text-sm font-semibold tracking-tight text-white" do %>
-        <span class="flex h-6 w-6 items-center justify-center rounded border border-white/15 bg-[#171b23] text-xs font-mono text-blue-400">S</span>
+        <span class="flex h-6 w-6 items-center justify-center rounded border border-white/15 bg-[#0f1115] text-xs font-mono text-cyan-400">S</span>
         <span>SupportDesk</span>
       <% end %>
 
@@ -76,7 +76,7 @@
       <span class="hidden sm:inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#11141a] px-2 py-1 text-[11px] font-mono text-zinc-400">
         <%= current_agent.name %>
         <span class="text-zinc-600">/</span>
-        <span class="text-blue-400"><%= current_agent.role %></span>
+        <span class="text-cyan-400"><%= current_agent.role %></span>
       </span>
       <%= button_to "Sign Out", session_path, method: :delete, class: "rounded-md border border-white/10 bg-[#171b23] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white active:scale-[0.98]" %>
     </div>
