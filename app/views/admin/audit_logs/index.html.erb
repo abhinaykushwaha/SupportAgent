@@ -12,7 +12,7 @@
   </header>
 
   <%= form_with url: admin_audit_logs_path, method: :get, local: true, class: "hairline-card flex flex-wrap items-end gap-3 rounded-xl p-4" do |f| %>
-    <div class="w-56">
+    <div class="w-full sm:w-56">
       <%= render "shared/ui/select",
                  name: "app_id",
                  id: "app_id",

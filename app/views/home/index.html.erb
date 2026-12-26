@@ -18,12 +18,24 @@
         <%= link_to "Contact Us", contact_path, class: "transition hover:text-[#111318]" %>
       </nav>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
+        <details class="relative md:hidden">
+          <summary aria-label="Open menu" class="flex cursor-pointer list-none items-center justify-center rounded-xl border border-[#e5e2dc] bg-white p-2 text-[#111318]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </summary>
+          <div class="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-[#e5e2dc] bg-white p-1.5 shadow-xl">
+            <a href="#showcase" class="block rounded-lg px-3 py-2 text-xs font-medium text-[#111318] hover:bg-[#faf9f6]">Product</a>
+            <a href="#reviews" class="block rounded-lg px-3 py-2 text-xs font-medium text-[#111318] hover:bg-[#faf9f6]">Reviews</a>
+            <a href="#plans" class="block rounded-lg px-3 py-2 text-xs font-medium text-[#111318] hover:bg-[#faf9f6]">Plans</a>
+            <%= link_to "Status & Safety", status_path, class: "block rounded-lg px-3 py-2 text-xs font-medium text-[#111318] hover:bg-[#faf9f6]" %>
+            <%= link_to "Contact Us", contact_path, class: "block rounded-lg px-3 py-2 text-xs font-medium text-[#111318] hover:bg-[#faf9f6]" %>
+          </div>
+        </details>
         <% if current_agent %>
           <%= link_to "Open Inbox →", conversations_path, class: "rounded-xl bg-[#111318] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% else %>
           <%= link_to "Sign In", new_session_path, class: "rounded-xl border border-[#e5e2dc] bg-white px-3.5 py-2 text-xs font-medium text-[#111318] transition hover:border-[#111318]/30" %>
-          <%= link_to "Get Started", register_path, class: "rounded-xl bg-[#111318] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
+          <%= link_to "Get Started", register_path, class: "hidden sm:inline-flex rounded-xl bg-[#111318] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
         <% end %>
       </div>
     </div>
@@ -70,7 +82,7 @@
             </span>
           </div>
 
-          <dl class="mt-10 grid grid-cols-3 gap-6 border-t border-[#e5e2dc] pt-6">
+          <dl class="mt-10 grid grid-cols-3 gap-3 border-t border-[#e5e2dc] pt-6 sm:gap-6">
             <div>
               <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Active Brands</dt>
               <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]"><%= @apps_count %></dd>

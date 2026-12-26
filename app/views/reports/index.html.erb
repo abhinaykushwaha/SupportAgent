@@ -12,7 +12,7 @@
   </header>
 
   <%= form_with url: reports_path, method: :get, local: true, class: "hairline-card flex flex-wrap items-end gap-3 rounded-2xl p-4" do |f| %>
-    <div class="w-60">
+    <div class="w-full sm:w-60">
       <%= render "shared/ui/select",
                  name: "app_id",
                  id: "app_id",

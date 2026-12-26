@@ -8,7 +8,7 @@
       <p class="text-xs text-zinc-400">Configure your app's identity, branding, notifications, feature toggles, and team permissions.</p>
     </div>
     <% if @apps.size > 1 %>
-      <%= form_with url: app_settings_path, method: :get, local: true, class: "w-56" do |f| %>
+      <%= form_with url: app_settings_path, method: :get, local: true, class: "w-full sm:w-56" do |f| %>
         <%= render "shared/ui/select",
                    name: "app_id",
                    id: "app_id",
