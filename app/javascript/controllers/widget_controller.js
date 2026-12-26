@@ -190,9 +190,9 @@ export default class extends Controller {
       const msg = payload.message
       if (!msg) return
       if (msg.type === "message" && msg.message) {
-        this.appendMessage(msg.message)
+        this.appendMessage(msg.message, true)
       } else if (msg.type === "catch_up" && Array.isArray(msg.messages)) {
-        msg.messages.forEach((m) => this.appendMessage(m))
+        msg.messages.forEach((m) => this.appendMessage(m, false))
       } else if (msg.type === "typing" && msg.sender_type !== "contact") {
         if (msg.typing) {
           const label = msg.sender_type === "bot" ? "Thinking..." : "Agent is typing..."
@@ -333,7 +333,7 @@ export default class extends Controller {
     }
   }
 
-  appendMessage(msg) {
+  appendMessage(msg, animate = false) {
     if (!msg || msg.id <= this.lastMessageId) return
     this.lastMessageId = msg.id
 
@@ -345,9 +345,28 @@ export default class extends Controller {
     div.className = msg.sender_type === "contact"
       ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#0f172a] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs break-words"
       : "mr-auto max-w-[85%] rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111318] shadow-2xs break-words"
-    this.renderSafeTextWithHttpsLinks(div, msg.body || "")
+
+    const fullText = msg.body || ""
     this.messagesTarget.appendChild(div)
-    this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+
+    if (animate && (msg.sender_type === "bot" || msg.sender_type === "agent") && fullText.length > 0) {
+      let idx = 0
+      const step = 2
+      const timer = setInterval(() => {
+        idx = Math.min(idx + step, fullText.length)
+        div.textContent = fullText.slice(0, idx)
+        this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+        if (idx >= fullText.length) {
+          clearInterval(timer)
+          div.replaceChildren()
+          this.renderSafeTextWithHttpsLinks(div, fullText)
+          this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+        }
+      }, 14)
+    } else {
+      this.renderSafeTextWithHttpsLinks(div, fullText)
+      this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+    }
   }
 
   renderSafeTextWithHttpsLinks(container, text) {
@@ -376,6 +395,7 @@ export default class extends Controller {
   }
 
   handleTyping() {
+    this.hideTyping()
     this.sendTypingState(true)
     if (this.typingDebounceTimer) clearTimeout(this.typingDebounceTimer)
     this.typingDebounceTimer = setTimeout(() => {

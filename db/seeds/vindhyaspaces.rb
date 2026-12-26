@@ -54,7 +54,7 @@ if Rails.env.development?
     t.active = true
   end
 
-  embedder = Knowledge::EmbedderService.new(backend: ENV.fetch("EMBEDDING_BACKEND", "deterministic"))
+  embedder = Knowledge::EmbedderService.new
 
   vs_articles = [
     {
