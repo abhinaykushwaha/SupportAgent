@@ -8,87 +8,150 @@
         <h1 class="text-xl font-semibold tracking-tight text-white">Agent Inbox</h1>
         <span class="rounded-full border border-white/10 bg-[#171b23] px-2.5 py-0.5 font-mono text-[11px] text-zinc-300"><%= @conversations.size %> shown</span>
       </div>
-      <p class="mt-0.5 text-xs text-zinc-400">Keyboard-first queue • Press <kbd class="rounded border border-white/15 bg-[#171b23] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">Cmd+K</kbd> to search</p>
+      <p class="mt-0.5 text-xs text-zinc-400">Keyboard-first workspace • Press <kbd class="rounded border border-white/15 bg-[#171b23] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">Cmd+K</kbd> to jump or search</p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1.5">
-      <%= link_to "All", conversations_path(app_id: params[:app_id], q: params[:q]), class: "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition #{params[:status].blank? && params[:priority].blank? ? 'border-blue-500/40 bg-blue-500/15 text-blue-300' : 'border-white/10 bg-[#11141a] text-zinc-400 hover:border-white/20 hover:text-white'}" %>
-      <%= link_to "Open", conversations_path(status: "open", app_id: params[:app_id], q: params[:q]), class: "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition #{params[:status] == 'open' ? 'border-blue-500/40 bg-blue-500/15 text-blue-300' : 'border-white/10 bg-[#11141a] text-zinc-400 hover:border-white/20 hover:text-white'}" %>
-      <%= link_to "Bot", conversations_path(status: "bot", app_id: params[:app_id], q: params[:q]), class: "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition #{params[:status] == 'bot' ? 'border-blue-500/40 bg-blue-500/15 text-blue-300' : 'border-white/10 bg-[#11141a] text-zinc-400 hover:border-white/20 hover:text-white'}" %>
-      <%= link_to "Critical", conversations_path(priority: "critical", app_id: params[:app_id], q: params[:q]), class: "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition #{params[:priority] == 'critical' ? 'border-red-500/40 bg-red-500/15 text-red-300' : 'border-white/10 bg-[#11141a] text-zinc-400 hover:border-white/20 hover:text-white'}" %>
-      <%= link_to "Resolved", conversations_path(status: "resolved", app_id: params[:app_id], q: params[:q]), class: "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition #{params[:status] == 'resolved' ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-white/10 bg-[#11141a] text-zinc-400 hover:border-white/20 hover:text-white'}" %>
+    <div class="flex items-center gap-2">
+      <%= link_to "Help Articles", articles_path, class: "rounded-lg border border-white/10 bg-[#11141a] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white" %>
+      <%= link_to "Reports", reports_path, class: "rounded-lg border border-white/10 bg-[#11141a] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white" %>
     </div>
   </div>
 
   <%= render "shared/flash", surface: "obsidian" %>
 
-  <%= form_with url: conversations_path, method: :get, local: true, class: "hairline-card mb-5 grid gap-3 rounded-xl p-4 sm:grid-cols-5 sm:items-end" do |f| %>
-    <div class="sm:col-span-2">
-      <%= f.label :q, "Search", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.search_field :q, value: params[:q], placeholder: "Name, email, or message...", data: { inbox_target: "searchInput" }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none" %>
-    </div>
-    <div>
-      <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" %>
-    </div>
-    <div>
-      <%= f.label :status, "Status", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :status, Conversation::STATUSES, { include_blank: "All", selected: params[:status] }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" %>
-    </div>
-    <div class="flex gap-2">
-      <div class="flex-1">
-        <%= f.label :priority, "Priority", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-        <%= f.select :priority, Conversation::PRIORITIES, { include_blank: "All", selected: params[:priority] }, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" %>
-      </div>
-      <%= f.submit "Filter", class: "btn-obsidian-primary self-end cursor-pointer rounded-lg px-3.5 py-2 text-sm" %>
-    </div>
-  <% end %>
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+    <!-- Left Queue Sidebar -->
+    <aside aria-label="Queues" class="hairline-card space-y-1 rounded-xl p-3 lg:col-span-3">
+      <div class="px-2.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">Queues</div>
+      <% [
+        ["All Conversations", nil, @queue_counts[:all]],
+        ["Unassigned", "unassigned", @queue_counts[:unassigned]],
+        ["Assigned to Me", "mine", @queue_counts[:mine]],
+        ["Urgent & Safety", "urgent", @queue_counts[:urgent]],
+        ["AI Bot Active", "bot", @queue_counts[:bot]],
+        ["Resolved", "resolved", @queue_counts[:resolved]]
+      ].each do |label, qkey, count| %>
+        <% active = params[:queue].to_s == qkey.to_s && params[:status].blank? && params[:priority].blank? %>
+        <%= link_to conversations_path(queue: qkey, app_id: params[:app_id], q: params[:q]),
+                    class: "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition #{active ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30' : 'text-zinc-300 hover:bg-white/5 hover:text-white border border-transparent'}" do %>
+          <span><%= label %></span>
+          <span class="rounded bg-[#0b0d10] px-1.5 py-0.5 font-mono text-[10px] <%= active ? 'text-blue-300' : 'text-zinc-400' %>"><%= count %></span>
+        <% end %>
+      <% end %>
+    </aside>
 
-  <div class="hairline-card overflow-hidden rounded-xl">
-    <div class="overflow-x-auto">
-      <table class="w-full border-collapse text-left text-sm">
-        <thead>
-          <tr class="border-b border-white/10 bg-[#171b23]/60 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-            <th class="px-4 py-3">ID</th>
-            <th class="px-4 py-3">App</th>
-            <th class="px-4 py-3">Contact</th>
-            <th class="px-4 py-3">Status</th>
-            <th class="px-4 py-3">Priority</th>
-            <th class="px-4 py-3">Assigned</th>
-            <th class="px-4 py-3">Tags</th>
-            <th class="px-4 py-3">Updated</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-white/5">
-          <% @conversations.each do |conv| %>
-            <tr class="transition hover:bg-white/[0.03]">
-              <td class="px-4 py-3 font-mono text-xs">
-                <%= link_to conv.chat_number, conversation_path(conv), class: "font-medium text-blue-400 hover:text-blue-300 hover:underline" %>
-              </td>
-              <td class="px-4 py-3 text-zinc-300"><%= conv.app.name %></td>
-              <td class="px-4 py-3 font-medium text-white"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></td>
-              <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.status %></td>
-              <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.priority %></td>
-              <td class="px-4 py-3 text-xs text-zinc-400"><%= conv.assigned_agent&.name || "Unassigned" %></td>
-              <td class="px-4 py-3 font-mono text-xs text-zinc-400"><%= conv.tags.map(&:name).join(", ") %></td>
-              <td class="px-4 py-3 font-mono text-xs text-zinc-500"><%= conv.last_message_at&.strftime("%Y-%m-%d %H:%M") || conv.updated_at.strftime("%Y-%m-%d %H:%M") %></td>
-            </tr>
-          <% end %>
-          <% if @conversations.empty? %>
-            <tr>
-              <td colspan="8" class="px-4 py-14 text-center">
-                <div class="mx-auto max-w-xs">
-                  <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#171b23] text-zinc-400">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-                  </div>
-                  <p class="text-sm font-medium text-zinc-200">No conversations found</p>
-                  <p class="mt-1 text-xs text-zinc-500">Try clearing your search or status filter.</p>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <!-- Main Queue List & Filters -->
+    <section class="space-y-4 lg:col-span-9">
+      <%= form_with url: conversations_path, method: :get, local: true, class: "hairline-card grid gap-3 rounded-xl p-4 sm:grid-cols-12 sm:items-end" do |f| %>
+        <% if params[:queue].present? %>
+          <input type="hidden" name="queue" value="<%= params[:queue] %>">
+        <% end %>
+        <div class="sm:col-span-4">
+          <%= render "shared/ui/input",
+                     name: "q",
+                     id: "q",
+                     type: "search",
+                     label: "Search",
+                     value: params[:q],
+                     placeholder: "Name, email, or message...",
+                     icon: "search",
+                     data: { inbox_target: "searchInput" },
+                     surface: "obsidian" %>
+        </div>
+        <div class="sm:col-span-3">
+          <%= render "shared/ui/select",
+                     name: "app_id",
+                     id: "app_id",
+                     label: "App",
+                     value: params[:app_id],
+                     include_blank: "All Apps",
+                     options: @apps.map { |a| [a.name, a.id] },
+                     surface: "obsidian" %>
+        </div>
+        <div class="sm:col-span-2">
+          <%= render "shared/ui/select",
+                     name: "status",
+                     id: "status",
+                     label: "Status",
+                     value: params[:status],
+                     include_blank: "All",
+                     options: Conversation::STATUSES,
+                     surface: "obsidian" %>
+        </div>
+        <div class="sm:col-span-2">
+          <%= render "shared/ui/select",
+                     name: "priority",
+                     id: "priority",
+                     label: "Priority",
+                     value: params[:priority],
+                     include_blank: "All",
+                     options: Conversation::PRIORITIES,
+                     surface: "obsidian" %>
+        </div>
+        <div class="sm:col-span-1">
+          <%= f.submit "Filter", class: "btn-obsidian-primary h-[42px] w-full cursor-pointer rounded-xl px-3 text-xs" %>
+        </div>
+      <% end %>
+
+      <div class="hairline-card overflow-hidden rounded-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-white/10 bg-[#171b23]/60 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                <th class="px-4 py-3">Chat</th>
+                <th class="px-4 py-3">App</th>
+                <th class="px-4 py-3">Contact</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Priority</th>
+                <th class="px-4 py-3">Assigned</th>
+                <th class="px-4 py-3">Updated</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <% @conversations.each do |conv| %>
+                <% dot_cls = case conv.priority
+                   when "critical" then "bg-red-500"
+                   when "high" then "bg-amber-400"
+                   when "normal" then "bg-blue-400"
+                   else "bg-zinc-500"
+                   end %>
+                <tr class="transition hover:bg-white/[0.03]">
+                  <td class="px-4 py-3 font-mono text-xs">
+                    <div class="flex items-center gap-2">
+                      <span class="h-2 w-2 shrink-0 rounded-full <%= dot_cls %>"></span>
+                      <%= link_to conv.chat_number, conversation_path(conv), class: "font-medium text-blue-400 hover:text-blue-300 hover:underline" %>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-xs text-zinc-300"><%= conv.app.name %></td>
+                  <td class="px-4 py-3">
+                    <div class="font-medium text-white"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></div>
+                    <% if conv.tags.any? %>
+                      <div class="mt-0.5 font-mono text-[10px] text-zinc-500"><%= conv.tags.map(&:name).join(" • ") %></div>
+                    <% end %>
+                  </td>
+                  <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.status %></td>
+                  <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.priority %></td>
+                  <td class="px-4 py-3 text-xs text-zinc-400"><%= conv.assigned_agent&.name || "Unassigned" %></td>
+                  <td class="px-4 py-3 font-mono text-xs text-zinc-500"><%= time_ago_in_words(conv.last_message_at || conv.updated_at) %> ago</td>
+                </tr>
+              <% end %>
+              <% if @conversations.empty? %>
+                <tr>
+                  <td colspan="7" class="px-4 py-14 text-center">
+                    <div class="mx-auto max-w-xs">
+                      <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#171b23] text-zinc-400">
+                        <%= render "shared/icon", name: "inbox", class: "h-5 w-5" %>
+                      </div>
+                      <p class="text-sm font-medium text-zinc-200">No conversations in this view</p>
+                      <p class="mt-1 text-xs text-zinc-500">Try another queue or clear your active filters.</p>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
 </main>

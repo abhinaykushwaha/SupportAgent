@@ -8,8 +8,14 @@
       <p class="text-xs text-zinc-400">Manage your own app's widget domains, branding, and ES256 verification key.</p>
     </div>
     <% if @apps.size > 1 %>
-      <%= form_with url: app_settings_path, method: :get, local: true do |f| %>
-        <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, @app&.id), {}, onchange: "this.form.submit()", class: "rounded-lg border border-white/10 bg-[#11141a] px-3 py-1.5 text-sm text-white" %>
+      <%= form_with url: app_settings_path, method: :get, local: true, class: "w-56" do |f| %>
+        <%= render "shared/ui/select",
+                   name: "app_id",
+                   id: "app_id",
+                   value: @app&.id,
+                   options: @apps.map { |a| [a.name, a.id] },
+                   submit_on_change: true,
+                   surface: "obsidian" %>
       <% end %>
     <% end %>
   </header>

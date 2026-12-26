@@ -47,13 +47,13 @@
       <%= render "shared/flash", surface: "paper" %>
 
       <%= form_with url: register_path, method: :post, local: true, class: "space-y-4" do |f| %>
-        <div>
-          <%= f.label :plan_id, "Select Plan", class: "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]" %>
-          <%= f.select :plan_id,
-                       options_for_select(@plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, #{p.max_monthly_conversations} chats/mo)", p.id] }, @selected_plan&.id),
-                       {},
-                       class: "mt-1.5 block w-full rounded-lg border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#111318] focus:bg-white focus:outline-none" %>
-        </div>
+        <%= render "shared/ui/select",
+                   name: "plan_id",
+                   id: "plan_id",
+                   label: "Select Plan",
+                   value: @selected_plan&.id,
+                   options: @plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, #{p.max_monthly_conversations} chats/mo)", p.id] },
+                   surface: "paper" %>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>

@@ -10,10 +10,18 @@
     <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
   </header>
 
-  <%= form_with url: reports_path, method: :get, local: true, class: "hairline-card mb-6 flex flex-wrap items-center gap-3 rounded-xl p-4" do |f| %>
-    <%= f.label :app_id, "Filter by App:", class: "font-mono text-xs text-zinc-400" %>
-    <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, class: "rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 text-sm text-white" %>
-    <%= f.submit "Apply", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-1.5 text-xs" %>
+  <%= form_with url: reports_path, method: :get, local: true, class: "hairline-card mb-6 flex flex-wrap items-end gap-3 rounded-xl p-4" do |f| %>
+    <div class="w-56">
+      <%= render "shared/ui/select",
+                 name: "app_id",
+                 id: "app_id",
+                 label: "Filter by App",
+                 value: params[:app_id],
+                 include_blank: "All Apps",
+                 options: @apps.map { |a| [a.name, a.id] },
+                 surface: "obsidian" %>
+    </div>
+    <%= f.submit "Apply", class: "btn-obsidian-primary h-[42px] cursor-pointer rounded-xl px-4 text-xs" %>
   <% end %>
 
   <div class="grid gap-4 sm:grid-cols-3">

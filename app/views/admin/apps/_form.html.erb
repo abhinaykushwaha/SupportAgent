@@ -16,13 +16,14 @@
     </div>
   </div>
 
-  <div>
-    <%= f.label :plan_id, "Assigned Plan (Admin Override — No Charge)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-    <%= f.select :plan_id,
-                 options_for_select(@plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, AI: #{p.ai_bot_enabled? ? 'Yes' : 'No'})", p.id] }, @app.plan_id),
-                 { include_blank: "Default (Starter)" },
-                 class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-  </div>
+  <%= render "shared/ui/select",
+             name: "app[plan_id]",
+             id: "app_plan_id",
+             label: "Assigned Plan (Admin Override — No Charge)",
+             value: @app.plan_id,
+             include_blank: "Default (Starter)",
+             options: @plans.map { |p| ["#{p.name} — ₹#{p.price_monthly_inr}/mo (#{p.max_agents} agents, AI: #{p.ai_bot_enabled? ? 'Yes' : 'No'})", p.id] },
+             surface: "obsidian" %>
 
   <div>
     <%= f.label :allowed_domains_text, "Allowed Widget Domains (comma or newline separated)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>

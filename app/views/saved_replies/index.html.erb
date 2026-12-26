@@ -15,10 +15,13 @@
   <%= form_with url: saved_replies_path, method: :post, local: true, class: "hairline-card mb-6 space-y-3 rounded-xl p-5" do |f| %>
     <h2 class="text-sm font-semibold text-white">New Saved Reply</h2>
     <div class="grid gap-3 sm:grid-cols-3">
-      <div>
-        <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-        <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name), {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-      </div>
+      <%= render "shared/ui/select",
+                 name: "app_id",
+                 id: "app_id",
+                 label: "App",
+                 value: @apps.first&.id,
+                 options: @apps.map { |a| [a.name, a.id] },
+                 surface: "obsidian" %>
       <div>
         <%= f.label :title, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
         <%= f.text_field :title, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>

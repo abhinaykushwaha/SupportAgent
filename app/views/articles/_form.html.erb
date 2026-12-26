@@ -6,10 +6,13 @@
   <% end %>
 
   <% if @article.new_record? %>
-    <div>
-      <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, @article.app_id), {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-    </div>
+    <%= render "shared/ui/select",
+               name: "article[app_id]",
+               id: "article_app_id",
+               label: "App",
+               value: @article.app_id || @apps.first&.id,
+               options: @apps.map { |a| [a.name, a.id] },
+               surface: "obsidian" %>
   <% end %>
 
   <div>
@@ -22,14 +25,20 @@
       <%= f.label :slug, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
       <%= f.text_field :slug, required: true, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
     </div>
-    <div>
-      <%= f.label :locale, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :locale, %w[en hi gu hi-Latn], {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-    </div>
-    <div>
-      <%= f.label :status, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :status, Article::STATUSES, {}, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-    </div>
+    <%= render "shared/ui/select",
+               name: "article[locale]",
+               id: "article_locale",
+               label: "Locale",
+               value: @article.locale.presence || "en",
+               options: %w[en hi gu hi-Latn],
+               surface: "obsidian" %>
+    <%= render "shared/ui/select",
+               name: "article[status]",
+               id: "article_status",
+               label: "Status",
+               value: @article.status.presence || "draft",
+               options: Article::STATUSES,
+               surface: "obsidian" %>
   </div>
 
   <div>

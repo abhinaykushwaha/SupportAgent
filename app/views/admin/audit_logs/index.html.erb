@@ -12,15 +12,21 @@
   </header>
 
   <%= form_with url: admin_audit_logs_path, method: :get, local: true, class: "hairline-card flex flex-wrap items-end gap-3 rounded-xl p-4" do |f| %>
-    <div>
-      <%= f.label :app_id, "App", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: "All Apps" }, class: "mt-1 rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 text-sm text-white" %>
+    <div class="w-56">
+      <%= render "shared/ui/select",
+                 name: "app_id",
+                 id: "app_id",
+                 label: "App",
+                 value: params[:app_id],
+                 include_blank: "All Apps",
+                 options: @apps.map { |a| [a.name, a.id] },
+                 surface: "obsidian" %>
     </div>
     <div>
       <%= f.label :action_name, "Action", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.text_field :action_name, value: params[:action_name], placeholder: "e.g. agent.login", class: "mt-1 rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-1.5 font-mono text-sm text-white" %>
+      <%= f.text_field :action_name, value: params[:action_name], placeholder: "e.g. agent.login", class: "mt-1.5 rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" %>
     </div>
-    <%= f.submit "Filter", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-1.5 text-xs" %>
+    <%= f.submit "Filter", class: "btn-obsidian-primary h-[42px] cursor-pointer rounded-xl px-4 text-xs" %>
   <% end %>
 
   <div class="hairline-card overflow-hidden rounded-xl">

@@ -2,7 +2,31 @@ class ConversationsController < ApplicationController
   def index
     authorize Conversation
     @apps = policy_scope(App).order(:name)
-    scope = policy_scope(Conversation).includes(:app, :contact, :assigned_agent, :tags)
+    base_scope = policy_scope(Conversation)
+
+    @queue_counts = {
+      all: base_scope.count,
+      unassigned: base_scope.where(assigned_agent_id: nil).where.not(status: "resolved").count,
+      mine: base_scope.where(assigned_agent_id: Current.agent.id).where.not(status: "resolved").count,
+      urgent: base_scope.where(priority: %w[high critical]).where.not(status: "resolved").count,
+      bot: base_scope.where(status: "bot").count,
+      resolved: base_scope.where(status: "resolved").count
+    }
+
+    scope = base_scope.includes(:app, :contact, :assigned_agent, :tags)
+
+    case params[:queue]
+    when "unassigned"
+      scope = scope.where(assigned_agent_id: nil).where.not(status: "resolved")
+    when "mine"
+      scope = scope.where(assigned_agent_id: Current.agent.id).where.not(status: "resolved")
+    when "urgent"
+      scope = scope.where(priority: %w[high critical]).where.not(status: "resolved")
+    when "bot"
+      scope = scope.where(status: "bot")
+    when "resolved"
+      scope = scope.where(status: "resolved")
+    end
 
     scope = scope.where(app_id: params[:app_id]) if params[:app_id].present?
     scope = scope.where(status: params[:status]) if Conversation::STATUSES.include?(params[:status])
