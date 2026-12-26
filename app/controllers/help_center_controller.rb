@@ -29,9 +29,9 @@ class HelpCenterController < ApplicationController
       @articles = results.map { |r| r[:article] }
     elsif @active_category
       pattern = @active_category[:keywords].join("|")
-      @articles = scope.where("title ~* ? OR body ~* ?", pattern, pattern).order(:title)
+      @articles, @pagination = paginate(scope.where("title ~* ? OR body ~* ?", pattern, pattern).order(:title), per_page: 20)
     else
-      @articles = scope.order(:title)
+      @articles, @pagination = paginate(scope.order(:title), per_page: 20)
     end
   end
 

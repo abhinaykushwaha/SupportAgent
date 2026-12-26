@@ -126,6 +126,7 @@
             </article>
           <% end %>
         </div>
+        <%= render "shared/pagination", pagination: @pagination, surface: "paper" %>
       <% else %>
         <div class="rounded-2xl border border-[#e5e2dc] bg-white p-12 text-center">
           <p class="text-sm font-medium text-[#111318]">No matching help articles found.</p>

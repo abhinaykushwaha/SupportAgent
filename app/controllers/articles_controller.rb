@@ -5,7 +5,7 @@ class ArticlesController < ApplicationController
     scope = policy_scope(Article).includes(:app).order(updated_at: :desc)
     scope = scope.where(app_id: params[:app_id]) if params[:app_id].present?
     scope = scope.where(status: params[:status]) if Article::STATUSES.include?(params[:status])
-    @articles = scope
+    @articles, @pagination = paginate(scope, per_page: 25)
   end
 
   def new

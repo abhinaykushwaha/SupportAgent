@@ -4,13 +4,22 @@ class ConversationsController < ApplicationController
     @apps = policy_scope(App).order(:name)
     base_scope = policy_scope(Conversation)
 
+    counts_row = base_scope.pick(
+      Arel.sql("COUNT(*)"),
+      Arel.sql("COUNT(*) FILTER (WHERE assigned_agent_id IS NULL AND status <> 'resolved')"),
+      Arel.sql("COUNT(*) FILTER (WHERE assigned_agent_id = #{ActiveRecord::Base.connection.quote(Current.agent.id)} AND status <> 'resolved')"),
+      Arel.sql("COUNT(*) FILTER (WHERE priority IN ('high', 'critical') AND status <> 'resolved')"),
+      Arel.sql("COUNT(*) FILTER (WHERE status = 'bot')"),
+      Arel.sql("COUNT(*) FILTER (WHERE status = 'resolved')")
+    )
+
     @queue_counts = {
-      all: base_scope.count,
-      unassigned: base_scope.where(assigned_agent_id: nil).where.not(status: "resolved").count,
-      mine: base_scope.where(assigned_agent_id: Current.agent.id).where.not(status: "resolved").count,
-      urgent: base_scope.where(priority: %w[high critical]).where.not(status: "resolved").count,
-      bot: base_scope.where(status: "bot").count,
-      resolved: base_scope.where(status: "resolved").count
+      all: counts_row[0].to_i,
+      unassigned: counts_row[1].to_i,
+      mine: counts_row[2].to_i,
+      urgent: counts_row[3].to_i,
+      bot: counts_row[4].to_i,
+      resolved: counts_row[5].to_i
     }
 
     scope = base_scope.includes(:app, :contact, :assigned_agent, :tags)
@@ -44,9 +53,7 @@ class ConversationsController < ApplicationController
                    .distinct
     end
 
-    @page = [ params[:page].to_i, 1 ].max
-    per_page = 50
-    @conversations = scope.order(last_message_at: :desc, id: :desc).limit(per_page).offset((@page - 1) * per_page)
+    @conversations, @pagination = paginate(scope.order(last_message_at: :desc, id: :desc), per_page: 25)
   end
 
   def show

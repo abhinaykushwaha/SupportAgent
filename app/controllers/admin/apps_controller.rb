@@ -1,7 +1,7 @@
 module Admin
   class AppsController < Admin::BaseController
     def index
-      @apps = App.includes(:plan).order(:name)
+      @apps, @pagination = paginate(App.includes(:plan).order(:name), per_page: 25)
     end
 
     def new

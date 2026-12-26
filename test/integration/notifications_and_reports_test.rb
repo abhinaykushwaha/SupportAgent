@@ -54,6 +54,21 @@ class NotificationsAndReportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, @conv.chat_number
   end
 
+  test "notifications index paginates results at 25 per page" do
+    27.times do |i|
+      AgentNotification.create!(app: @support_app, agent: @agent, conversation: @conv, kind: "handoff", title: "Alert #{i + 1}")
+    end
+
+    get notifications_url
+    assert_response :success
+    assert_includes response.body, "Page"
+    assert_includes response.body, "27 total"
+
+    get notifications_url(page: 2)
+    assert_response :success
+    assert_includes response.body, "Alert 1"
+  end
+
   private
 
   def sign_in_agent(agent)

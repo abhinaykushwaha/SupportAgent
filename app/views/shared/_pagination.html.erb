@@ -1,0 +1,32 @@
+<% pagination = local_assigns[:pagination] %>
+<% return if pagination.blank? || pagination[:total_pages] <= 1 %>
+<% surface = local_assigns[:surface] || (current_agent ? "obsidian" : "paper") %>
+<% is_obsidian = surface == "obsidian" %>
+<% query_base = request.query_parameters.except("page") %>
+
+<nav aria-label="Pagination" class="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono text-xs <%= is_obsidian ? 'text-zinc-400' : 'text-[#525866]' %>">
+  <span>
+    Page <strong class="<%= is_obsidian ? 'text-white' : 'text-[#111318]' %>"><%= pagination[:page] %></strong>
+    of <strong class="<%= is_obsidian ? 'text-white' : 'text-[#111318]' %>"><%= pagination[:total_pages] %></strong>
+    <span class="mx-1.5 opacity-50">•</span>
+    <%= pagination[:total_count] %> total
+  </span>
+
+  <div class="flex items-center gap-2">
+    <% if pagination[:has_prev] %>
+      <%= link_to "← Previous",
+                  url_for(query_base.merge("page" => pagination[:page] - 1)),
+                  class: "rounded-lg border px-3 py-1.5 transition #{is_obsidian ? 'border-white/10 bg-[#0f1115] text-zinc-200 hover:border-white/25 hover:text-white' : 'border-[#e5e2dc] bg-white text-[#111318] hover:border-[#111318]/30'}" %>
+    <% else %>
+      <span class="rounded-lg border px-3 py-1.5 opacity-40 <%= is_obsidian ? 'border-white/10 bg-[#090a0c]' : 'border-[#e5e2dc] bg-[#faf9f6]' %>">← Previous</span>
+    <% end %>
+
+    <% if pagination[:has_next] %>
+      <%= link_to "Next →",
+                  url_for(query_base.merge("page" => pagination[:page] + 1)),
+                  class: "rounded-lg border px-3 py-1.5 transition #{is_obsidian ? 'border-white/10 bg-[#0f1115] text-zinc-200 hover:border-white/25 hover:text-white' : 'border-[#e5e2dc] bg-white text-[#111318] hover:border-[#111318]/30'}" %>
+    <% else %>
+      <span class="rounded-lg border px-3 py-1.5 opacity-40 <%= is_obsidian ? 'border-white/10 bg-[#090a0c]' : 'border-[#e5e2dc] bg-[#faf9f6]' %>">Next →</span>
+    <% end %>
+  </div>
+</nav>

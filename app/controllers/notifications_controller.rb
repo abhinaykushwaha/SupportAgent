@@ -1,15 +1,21 @@
 class NotificationsController < ApplicationController
   def index
     @filter = params[:filter].presence || "all"
-    scope = Current.agent.agent_notifications.includes(:app, :conversation).order(created_at: :desc)
+    base_scope = Current.agent.agent_notifications
+    counts_row = base_scope.pick(
+      Arel.sql("COUNT(*) FILTER (WHERE read_at IS NULL)"),
+      Arel.sql("COUNT(*) FILTER (WHERE read_at IS NOT NULL)")
+    )
+    @unread_count = counts_row[0].to_i
+    @read_count = counts_row[1].to_i
+
+    scope = base_scope.includes(:app, :conversation).order(created_at: :desc)
     scope = case @filter
             when "unread" then scope.unread
             when "read" then scope.read
             else scope
             end
-    @notifications = scope.limit(100)
-    @unread_count = Current.agent.agent_notifications.unread.count
-    @read_count = Current.agent.agent_notifications.read.count
+    @notifications, @pagination = paginate(scope, per_page: 25)
   end
 
   def toggle_read
