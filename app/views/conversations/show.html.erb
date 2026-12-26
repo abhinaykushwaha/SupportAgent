@@ -12,10 +12,13 @@
         Chat <span class="font-mono text-blue-400"><%= @conversation.chat_number %></span> — <%= @conversation.app.name %>
       </h1>
     </div>
-    <div class="flex items-center gap-2 text-xs text-zinc-300">
-      <span>Status: <strong><%= @conversation.status %></strong></span>
-      <span class="text-zinc-600">|</span>
-      <span>Priority: <strong><%= @conversation.priority %></strong></span>
+    <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        LIVE
+      </span>
+      <%= render "shared/status_badge", value: @conversation.status %>
+      <%= render "shared/status_badge", value: @conversation.priority %>
     </div>
   </header>
 
