@@ -40,6 +40,7 @@ export default class extends Controller {
     this.activeCards.forEach((card) => {
       if (!nextSet.has(card)) {
         card.style.setProperty("--glow-opacity", "0")
+        card.removeAttribute("data-glow-hovered")
       }
     })
 
@@ -48,6 +49,11 @@ export default class extends Controller {
       card.style.setProperty("--glow-x", `${clientX - rect.left}px`)
       card.style.setProperty("--glow-y", `${clientY - rect.top}px`)
       card.style.setProperty("--glow-opacity", "1")
+      if (card === hoveredCard) {
+        card.setAttribute("data-glow-hovered", "true")
+      } else {
+        card.removeAttribute("data-glow-hovered")
+      }
     })
 
     this.activeCards = nextSet
@@ -56,6 +62,7 @@ export default class extends Controller {
   clearAll() {
     this.activeCards.forEach((card) => {
       card.style.setProperty("--glow-opacity", "0")
+      card.removeAttribute("data-glow-hovered")
     })
     this.activeCards.clear()
   }
