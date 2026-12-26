@@ -1,0 +1,75 @@
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "System Status & Safety Center — #{@app&.name || 'SupportDesk'}" %>
+
+<main class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+  <div class="mb-6 flex items-center justify-between">
+    <% if @app %>
+      <%= link_to "← #{@app.name} Help Center", help_center_path(app_slug: @app.slug), class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+      <%= link_to "Contact Support", public_help_path(app_slug: @app.slug), class: "rounded-lg bg-[#111318] px-3.5 py-2 text-xs font-medium text-white" %>
+    <% else %>
+      <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+    <% end %>
+  </div>
+
+  <!-- Service Status -->
+  <section class="mb-8 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e2dc] pb-5">
+      <div>
+        <span class="font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">System Status</span>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-[#111318]">All Systems Operational</h1>
+      </div>
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-50 px-3.5 py-1.5 font-mono text-xs font-medium text-emerald-700">
+        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        100% Operational
+      </span>
+    </div>
+
+    <div class="mt-5 divide-y divide-[#e5e2dc]">
+      <% [
+        ["Core App & Timeline", "Feed, posts, replies, and search", "Operational"],
+        ["Sign-In & 2FA Verification", "Password login, authenticator codes, and recovery", "Operational"],
+        ["Direct Messaging & Support Chat", "Real-time conversations and notifications", "Operational"],
+        ["Media & Image Uploads", "Profile photos, attachments, and video previews", "Operational"]
+      ].each do |name, desc, state| %>
+        <div class="flex items-center justify-between py-3.5">
+          <div>
+            <strong class="block text-sm font-medium text-[#111318]"><%= name %></strong>
+            <span class="text-xs text-[#525866]"><%= desc %></span>
+          </div>
+          <span class="font-mono text-xs font-medium text-emerald-700"><%= state %></span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Safety & Crisis Helplines -->
+  <section class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm">
+    <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-red-700">
+      <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5" %>
+      Safety &amp; Crisis Helplines
+    </span>
+    <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318]">Immediate Support &amp; Safety Resources</h2>
+    <p class="mt-2 text-sm leading-relaxed text-[#525866]">
+      If you or someone you know is in immediate danger, experiencing severe harassment, or facing a mental health crisis, please contact emergency services right away. You are not alone.
+    </p>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Emergency (India)</span>
+        <div class="mt-1.5 font-mono text-2xl font-semibold text-[#111318]">112</div>
+        <p class="mt-1 text-xs text-[#525866]">24/7 national emergency response for immediate physical danger.</p>
+      </div>
+      <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Tele-MANAS Helpline</span>
+        <div class="mt-1.5 font-mono text-2xl font-semibold text-[#111318]">14416</div>
+        <p class="mt-1 text-xs text-[#525866]">Free, confidential 24/7 mental health support across India.</p>
+      </div>
+      <div class="rounded-xl border border-[#e5e2dc] bg-[#faf9f6] p-5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Cyber Crime Portal</span>
+        <div class="mt-1.5 font-mono text-sm font-semibold text-[#111318]">cybercrime.gov.in</div>
+        <p class="mt-2 text-xs text-[#525866]">Report online harassment, impersonation, financial fraud, or blackmail.</p>
+      </div>
+    </div>
+  </section>
+</main>

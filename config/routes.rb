@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   get "register" => "registrations#new", as: :register
   post "register" => "registrations#create"
   get "privacy" => "pages#privacy", as: :privacy
+  get "status" => "pages#status", as: :status
 
   # Customer Agent / App Owner auth
   resource :session, only: %i[new create destroy]
@@ -53,6 +54,7 @@ Rails.application.routes.draw do
   end
 
   get "help/:app_slug" => "help_center#index", as: :help_center
+  get "help/:app_slug/status" => "pages#status", as: :app_status
   get "help/:app_slug/:slug" => "help_center#show", as: :help_article
   get "support/:app_slug" => "public_help#new", as: :public_help
   post "support/:app_slug" => "public_help#create"
