@@ -50,8 +50,25 @@ if Rails.env.development?
 
   DataTool.find_or_create_by!(app: vs_app, name: "get_account_status") do |t|
     t.description = "Read buyer/seller account status and plan state"
+    t.access_level = "user_verified"
+    t.protocol = "rest_v1"
     t.allowed_fields = %w[status reason_code since]
     t.active = true
+  end
+
+  DataTool.find_or_create_by!(app: vs_app, name: "count_properties_by_city") do |t|
+    t.description = "Get the live count of available properties in a city (e.g. Rewa, Satna, Sidhi, Singrauli)"
+    t.access_level = "public_catalog"
+    t.protocol = "rest_v1"
+    t.input_schema = {
+      "type" => "object",
+      "properties" => {
+        "city" => { "type" => "string", "description" => "City name such as Rewa, Satna, Sidhi, or Singrauli" }
+      },
+      "required" => [ "city" ]
+    }
+    t.allowed_fields = %w[city count available_for_rent available_for_sale]
+    t.active = false # Admin activates once VindhyaSpaces exposes /support/v1/tools/count_properties_by_city
   end
 
   embedder = Knowledge::EmbedderService.new

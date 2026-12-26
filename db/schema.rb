@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000018) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000019) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -262,6 +262,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000018) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "access_level", default: "user_verified", null: false
+    t.string "protocol", default: "rest_v1", null: false
+    t.jsonb "input_schema", default: {}, null: false
+    t.string "endpoint_path"
+    t.index ["app_id", "access_level", "active"], name: "index_data_tools_on_app_access_active"
     t.index ["app_id", "name"], name: "index_data_tools_on_app_id_and_name", unique: true
     t.index ["app_id"], name: "index_data_tools_on_app_id"
   end

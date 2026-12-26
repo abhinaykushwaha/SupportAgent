@@ -43,5 +43,5 @@ If they conflict: security rules here win, then PLAN.md, then the guides. Tell m
 - Use maintained libraries for login, password hashing and 2FA. Never write your own cryptography.
 - Every API route and socket event checks who is asking and what they may access.
 - Escape all message content and allow only safe links, in both widget and dashboard.
-- App data is read only through each app's registered Support Data API. No direct database access and no AI-written SQL or URLs.
-- The user ID for a data read comes only from the verified session. Unverified users get no data reads.
+- App data is read only through each app's registered Support Data API (REST v1 or MCP HTTP). No direct database access and no AI-written SQL or URLs.
+- For `user_verified` tools (default), the user ID comes only from the verified session and unverified users get no access. Only explicitly admin-approved `public_catalog` aggregate tools (no user ID, no PII) may run for unverified widget visitors.

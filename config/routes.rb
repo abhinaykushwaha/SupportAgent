@@ -59,7 +59,10 @@ Rails.application.routes.draw do
         post :reject
         post :rotate_signing_key
       end
-      resources :data_tools, only: %i[create destroy]
+      resources :data_tools, only: %i[create update destroy] do
+        collection { post :discover }
+        member { post :test }
+      end
       resources :memberships, only: %i[create destroy]
     end
   end
