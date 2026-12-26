@@ -2,7 +2,7 @@ class MessagesController < ApplicationController
   rate_limit to: 60, within: 1.minute, only: :create, with: -> { render json: { error: "Rate limit exceeded" }, status: :too_many_requests }
 
   def create
-    @conversation = Conversation.find(params[:conversation_id])
+    @conversation = Conversation.find_param!(params[:conversation_id])
     authorize @conversation, :update?
 
     result = Messages::CreateService.new(

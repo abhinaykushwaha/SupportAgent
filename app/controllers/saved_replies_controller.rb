@@ -23,7 +23,7 @@ class SavedRepliesController < ApplicationController
   end
 
   def destroy
-    saved_reply = SavedReply.find(params[:id])
+    saved_reply = SavedReply.find_param!(params[:id])
     authorize saved_reply
     saved_reply.destroy!
     redirect_to saved_replies_path, notice: "Saved reply deleted."

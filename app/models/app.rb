@@ -1,5 +1,10 @@
 class App < ApplicationRecord
+  include PublicUid
+
   APPROVAL_STATUSES = %w[pending approved rejected].freeze
+
+  has_public_uid prefix: "app"
+  before_validation :assign_default_slug, on: :create
 
   belongs_to :plan, optional: true
   belongs_to :approved_by_admin, class_name: "PlatformAdmin", optional: true
@@ -61,5 +66,14 @@ class App < ApplicationRecord
   def chat_prefix
     cleaned = name.to_s.gsub(/[^a-zA-Z0-9]/, "")
     cleaned.first(3).upcase.presence || "SUP"
+  end
+
+  private
+
+  def assign_default_slug
+    return if slug.present? || name.blank?
+
+    base = name.to_s.parameterize.presence || "app"
+    self.slug = "#{base}-#{SecureRandom.hex(3)}"
   end
 end

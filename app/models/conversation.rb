@@ -1,7 +1,11 @@
 class Conversation < ApplicationRecord
+  include PublicUid
+
   STATUSES = %w[bot open pending resolved].freeze
   PRIORITIES = %w[low normal high critical].freeze
   CHANNELS = %w[widget email web_form].freeze
+
+  has_public_uid prefix: "conv"
 
   belongs_to :app
   belongs_to :contact

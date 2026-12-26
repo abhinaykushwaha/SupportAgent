@@ -1,5 +1,9 @@
 class SavedReply < ApplicationRecord
+  include PublicUid
+
   belongs_to :app
+
+  has_public_uid prefix: "sr"
 
   validates :app_id, presence: true
   validates :title, presence: true

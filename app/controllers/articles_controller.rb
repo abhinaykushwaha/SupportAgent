@@ -39,13 +39,13 @@ class ArticlesController < ApplicationController
   end
 
   def edit
-    @article = Article.find(params[:id])
+    @article = Article.find_param!(params[:id])
     authorize @article
     @apps = policy_scope(App).order(:name)
   end
 
   def update
-    @article = Article.find(params[:id])
+    @article = Article.find_param!(params[:id])
     authorize @article
 
     attrs = article_params.except(:app_id)
@@ -70,7 +70,7 @@ class ArticlesController < ApplicationController
   end
 
   def destroy
-    @article = Article.find(params[:id])
+    @article = Article.find_param!(params[:id])
     authorize @article
     @article.destroy!
     redirect_to articles_path, notice: "Article deleted."

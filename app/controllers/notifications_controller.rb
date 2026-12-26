@@ -19,7 +19,7 @@ class NotificationsController < ApplicationController
   end
 
   def toggle_read
-    notification = Current.agent.agent_notifications.find(params[:id])
+    notification = Current.agent.agent_notifications.find_param!(params[:id])
     if notification.read?
       notification.mark_unread!
     else

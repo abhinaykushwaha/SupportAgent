@@ -1,7 +1,7 @@
 module Admin
   class MembershipsController < Admin::BaseController
     def create
-      @app = App.find(params[:app_id])
+      @app = App.find_param!(params[:app_id])
       agent = Agent.find(params[:agent_id])
       membership = AppMembership.find_or_initialize_by(app: @app, agent: agent)
       membership.role = params[:role].presence || "agent"
@@ -21,7 +21,7 @@ module Admin
     end
 
     def destroy
-      @app = App.find(params[:app_id])
+      @app = App.find_param!(params[:app_id])
       membership = @app.app_memberships.find(params[:id])
       membership.destroy!
 

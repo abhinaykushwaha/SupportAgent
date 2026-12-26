@@ -1,6 +1,6 @@
 class TagsController < ApplicationController
   def create
-    @conversation = Conversation.find(params[:conversation_id])
+    @conversation = Conversation.find_param!(params[:conversation_id])
     authorize @conversation, :update?
 
     name = params[:name].to_s.strip.downcase
@@ -17,7 +17,7 @@ class TagsController < ApplicationController
   end
 
   def destroy
-    @conversation = Conversation.find(params[:conversation_id])
+    @conversation = Conversation.find_param!(params[:conversation_id])
     authorize @conversation, :update?
 
     @conversation.conversation_tags.for_app(@conversation.app_id).where(tag_id: params[:id]).destroy_all

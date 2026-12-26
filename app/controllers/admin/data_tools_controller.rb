@@ -1,7 +1,7 @@
 module Admin
   class DataToolsController < Admin::BaseController
     def create
-      @app = App.find(params[:app_id])
+      @app = App.find_param!(params[:app_id])
       fields = params[:allowed_fields].to_s.split(",").map(&:strip).reject(&:blank?)
 
       tool = @app.data_tools.build(
@@ -19,7 +19,7 @@ module Admin
     end
 
     def destroy
-      @app = App.find(params[:app_id])
+      @app = App.find_param!(params[:app_id])
       tool = @app.data_tools.find(params[:id])
       tool.destroy!
       redirect_to edit_admin_app_path(@app), notice: "Data tool removed."

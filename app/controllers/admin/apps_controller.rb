@@ -34,7 +34,7 @@ module Admin
     end
 
     def edit
-      @app = App.find(params[:id])
+      @app = App.find_param!(params[:id])
       @plans = Plan.catalog(include_inactive: true)
       @data_tools = @app.data_tools.order(:name)
       @memberships = @app.app_memberships.includes(:agent).order(:created_at)
@@ -42,7 +42,7 @@ module Admin
     end
 
     def update
-      @app = App.find(params[:id])
+      @app = App.find_param!(params[:id])
       previous_plan_id = @app.plan_id
 
       if @app.update(processed_app_params)
@@ -68,7 +68,7 @@ module Admin
     end
 
     def approve
-      @app = App.find(params[:id])
+      @app = App.find_param!(params[:id])
       @app.update!(
         approval_status: "approved",
         active: true,
@@ -91,7 +91,7 @@ module Admin
     end
 
     def reject
-      @app = App.find(params[:id])
+      @app = App.find_param!(params[:id])
       @app.update!(
         approval_status: "rejected",
         active: false,
@@ -112,7 +112,7 @@ module Admin
     end
 
     def rotate_signing_key
-      @app = App.find(params[:id])
+      @app = App.find_param!(params[:id])
       ec = OpenSSL::PKey::EC.generate("prime256v1")
       @app.update!(
         data_api_private_key_pem: ec.to_pem,

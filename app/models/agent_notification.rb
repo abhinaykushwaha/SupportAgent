@@ -1,7 +1,11 @@
 class AgentNotification < ApplicationRecord
+  include PublicUid
+
   belongs_to :app
   belongs_to :agent
   belongs_to :conversation
+
+  has_public_uid prefix: "ntf"
 
   validates :app_id, presence: true
   validates :title, presence: true

@@ -1,6 +1,6 @@
 class NotesController < ApplicationController
   def create
-    @conversation = Conversation.find(params[:conversation_id])
+    @conversation = Conversation.find_param!(params[:conversation_id])
     note = @conversation.notes.build(
       app_id: @conversation.app_id,
       agent: Current.agent,

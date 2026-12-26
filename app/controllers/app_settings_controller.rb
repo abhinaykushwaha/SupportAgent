@@ -14,7 +14,7 @@ class AppSettingsController < ApplicationController
   end
 
   def update
-    @app = policy_scope(App).find(params[:id])
+    @app = policy_scope(App).find_param!(params[:id])
     authorize @app, :update?
 
     domains = params[:allowed_domains_text].to_s.split(/[\n,]+/).map(&:strip).reject(&:blank?).uniq
@@ -59,7 +59,7 @@ class AppSettingsController < ApplicationController
   end
 
   def update_agent
-    @app = policy_scope(App).find(params[:id])
+    @app = policy_scope(App).find_param!(params[:id])
     authorize @app, :update?
 
     agent = Agent.joins(:app_memberships)

@@ -51,4 +51,17 @@ class AppIsolationTest < ActiveSupport::TestCase
     assert_equal "VIN", app.chat_prefix
     assert_equal format("VIN-%04d", conv.id), conv.chat_number
   end
+
+  test "assigns unique random hex public_uid and auto-generates hex slug when blank" do
+    app = App.create!(name: "Pulse Social")
+    assert_match(/\Aapp_[0-9a-f]{12}\z/, app.public_uid)
+    assert_equal app.public_uid, app.to_param
+    assert_match(/\Apulse-social-[0-9a-f]{6}\z/, app.slug)
+    assert_equal app, App.find_param!(app.public_uid)
+
+    contact = Contact.create!(app: app, external_user_id: "u-uid")
+    conv = Conversation.create!(app: app, contact: contact, status: "bot", priority: "normal", channel: "widget")
+    assert_match(/\Aconv_[0-9a-f]{12}\z/, conv.public_uid)
+    assert_equal conv, Conversation.find_param!(conv.public_uid)
+  end
 end

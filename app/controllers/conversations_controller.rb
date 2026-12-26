@@ -57,7 +57,7 @@ class ConversationsController < ApplicationController
   end
 
   def show
-    @conversation = Conversation.find(params[:id])
+    @conversation = Conversation.find_param!(params[:id])
     authorize @conversation
 
     @messages = @conversation.messages.for_app(@conversation.app_id).order(id: :asc)
@@ -83,7 +83,7 @@ class ConversationsController < ApplicationController
   end
 
   def update
-    @conversation = Conversation.find(params[:id])
+    @conversation = Conversation.find_param!(params[:id])
     authorize @conversation
 
     attrs = {}

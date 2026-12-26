@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000018) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -70,11 +70,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.datetime "read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_uid", null: false
     t.index ["agent_id", "read_at", "created_at"], name: "index_agent_notifs_on_agent_read_created"
     t.index ["agent_id"], name: "index_agent_notifications_on_agent_id"
     t.index ["app_id", "agent_id", "conversation_id"], name: "index_agent_notifs_on_app_agent_conv"
     t.index ["app_id"], name: "index_agent_notifications_on_app_id"
     t.index ["conversation_id"], name: "index_agent_notifications_on_conversation_id"
+    t.index ["public_uid"], name: "index_agent_notifications_on_public_uid", unique: true
   end
 
   create_table "agent_sessions", force: :cascade do |t|
@@ -139,9 +141,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.string "rejection_reason"
     t.string "owner_email"
     t.jsonb "feature_flags", default: {}, null: false
+    t.string "public_uid", null: false
     t.index ["approval_status"], name: "index_apps_on_approval_status"
     t.index ["approved_by_admin_id"], name: "index_apps_on_approved_by_admin_id"
     t.index ["plan_id"], name: "index_apps_on_plan_id"
+    t.index ["public_uid"], name: "index_apps_on_public_uid", unique: true
     t.index ["slug"], name: "index_apps_on_slug", unique: true
   end
 
@@ -156,10 +160,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.datetime "published_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_uid", null: false
     t.index ["app_id", "locale", "slug"], name: "index_articles_on_app_id_and_locale_and_slug", unique: true
     t.index ["app_id", "status", "locale"], name: "index_articles_on_app_id_and_status_and_locale"
     t.index ["app_id"], name: "index_articles_on_app_id"
     t.index ["author_id"], name: "index_articles_on_author_id"
+    t.index ["public_uid"], name: "index_articles_on_public_uid", unique: true
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -234,6 +240,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.datetime "updated_at", null: false
     t.datetime "first_response_at"
     t.string "email_thread_token"
+    t.string "public_uid", null: false
     t.index ["app_id", "assigned_agent_id"], name: "index_conversations_on_app_id_and_assigned_agent_id"
     t.index ["app_id", "contact_id"], name: "index_conversations_on_app_id_and_contact_id"
     t.index ["app_id", "first_response_at"], name: "index_conversations_on_app_id_and_first_response_at"
@@ -244,6 +251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.index ["assigned_agent_id"], name: "index_conversations_on_assigned_agent_id"
     t.index ["contact_id"], name: "index_conversations_on_contact_id"
     t.index ["email_thread_token"], name: "index_conversations_on_email_thread_token", unique: true
+    t.index ["public_uid"], name: "index_conversations_on_public_uid", unique: true
   end
 
   create_table "data_tools", force: :cascade do |t|
@@ -339,8 +347,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
     t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_uid", null: false
     t.index ["app_id", "shortcut"], name: "index_saved_replies_on_app_id_and_shortcut", unique: true
     t.index ["app_id"], name: "index_saved_replies_on_app_id"
+    t.index ["public_uid"], name: "index_saved_replies_on_public_uid", unique: true
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
