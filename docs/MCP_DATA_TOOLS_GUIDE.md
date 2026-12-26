@@ -151,7 +151,9 @@ end
 Create `app/controllers/support/v1/tools_controller.rb`:
 ```ruby
 class Support::V1::ToolsController < ActionController::API
-  PUBLIC_KEY = OpenSSL::PKey.read(ENV.fetch("SUPPORT_DATA_API_PUBLIC_KEY"))
+  # Copy from Admin -> Apps -> Configure -> "Data API ES256 Signing Key"
+  # (NOT the "Widget Signing Public Key" — they are two separate keypairs).
+  PUBLIC_KEY = OpenSSL::PKey.read(ENV.fetch("SUPPORT_DATA_API_PUBLIC_KEY").gsub('\n', "\n"))
   APP_SLUG   = ENV.fetch("SUPPORT_APP_SLUG", "vindhyaspaces")
 
   before_action :verify_support_jwt!
@@ -216,6 +218,11 @@ class Support::V1::ToolsController < ActionController::API
 
   def verify_support_jwt!
     token = request.authorization.to_s.delete_prefix("Bearer ").strip
+    if token.blank?
+      Rails.logger.warn("[SupportJWT] Missing Bearer Authorization header")
+      return render_forbidden
+    end
+
     @claims, = JWT.decode(
       token,
       PUBLIC_KEY,
@@ -229,9 +236,11 @@ class Support::V1::ToolsController < ActionController::API
     )
 
     unless Rails.cache.write("support_jti:#{@claims['jti']}", 1, unless_exist: true, expires_in: 2.minutes)
+      Rails.logger.warn("[SupportJWT] jti replay rejected for #{@claims['scope']}")
       render_forbidden
     end
-  rescue JWT::DecodeError, OpenSSL::PKey::PKeyError
+  rescue JWT::DecodeError, OpenSSL::PKey::PKeyError => e
+    Rails.logger.warn("[SupportJWT] #{e.class}: #{e.message}")
     render_forbidden
   end
 
