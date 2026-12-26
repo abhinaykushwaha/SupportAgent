@@ -1,5 +1,7 @@
 module Admin
   class BaseController < ActionController::Base
+    include Paginatable
+
     allow_browser versions: :modern
 
     before_action :resume_platform_admin_session

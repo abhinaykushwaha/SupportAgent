@@ -144,5 +144,12 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_admin_app_path(@app1)
     assert_equal growth.id, @app1.reload.plan_id
     assert @app1.ai_bot_allowed?
+
+    get admin_apps_url
+    assert_response :success
+    assert_includes response.body, "App One"
+
+    get admin_audit_logs_url
+    assert_response :success
   end
 end
