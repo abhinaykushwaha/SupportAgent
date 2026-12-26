@@ -1,27 +1,30 @@
-<div class="flex h-full flex-col bg-[#f8fafc]"
+<div class="flex h-full flex-col bg-[#faf9f6]"
      data-controller="widget"
      data-widget-app-slug-value="<%= @app.slug %>"
      data-widget-webview-value="<%= @webview %>">
-  <header class="flex items-center justify-between border-b border-slate-900/10 bg-[#0f172a] px-3.5 py-3 text-white shadow-sm">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/10 font-mono text-xs font-semibold">
+  <header class="flex items-center justify-between border-b border-white/10 bg-[#0f172a] px-4 py-3.5 text-white shadow-sm">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 font-mono text-xs font-semibold shadow-inner">
         <%= @app.name.first.upcase %>
       </span>
       <div class="min-w-0">
-        <strong class="block truncate text-sm font-semibold tracking-tight"><%= @app.name %> Support</strong>
+        <div class="flex items-center gap-1.5">
+          <strong class="truncate text-sm font-semibold tracking-tight"><%= @app.name %> Support</strong>
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" title="Online"></span>
+        </div>
         <div class="truncate text-[11px] text-slate-300"><%= @app.branding["welcome_text"].presence || "How can we help?" %></div>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" data-action="click->widget#toggleHistory" data-widget-target="historyBtn" class="cursor-pointer rounded-md border border-white/15 bg-white/10 px-2 py-1 text-[11px] font-medium text-white transition hover:bg-white/20">
+      <button type="button" data-action="click->widget#toggleHistory" data-widget-target="historyBtn" class="cursor-pointer rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-white/20 active:scale-[0.98]">
         Chats
       </button>
-      <button type="button" data-action="click->widget#startNewChat" class="cursor-pointer rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-slate-900 transition hover:bg-slate-100 active:scale-[0.98]">
+      <button type="button" data-action="click->widget#startNewChat" class="cursor-pointer rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f172a] transition hover:bg-slate-100 active:scale-[0.98]">
         + New
       </button>
       <% unless @webview %>
-        <button type="button" data-action="click->widget#close" aria-label="Close" class="cursor-pointer rounded-md p-1 text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-[0.98]">
+        <button type="button" data-action="click->widget#close" aria-label="Close" class="cursor-pointer rounded-lg p-1 text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-[0.98]">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       <% end %>
@@ -29,63 +32,67 @@
   </header>
 
   <!-- Previous Conversations List -->
-  <div class="hidden flex-1 overflow-y-auto bg-white p-3.5" data-widget-target="historyPanel">
+  <div class="hidden flex-1 overflow-y-auto bg-[#faf9f6] p-4" data-widget-target="historyPanel">
     <div class="mb-3 flex items-center justify-between">
-      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Your Conversations</h2>
-      <button type="button" data-action="click->widget#startNewChat" class="cursor-pointer text-xs font-medium text-slate-900 hover:underline">+ Start New Chat</button>
+      <h2 class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525866]">Your Conversations</h2>
+      <button type="button" data-action="click->widget#startNewChat" class="cursor-pointer font-mono text-xs font-medium text-[#111318] hover:underline">+ Start New Chat</button>
     </div>
-    <div class="space-y-2" data-widget-target="historyList">
-      <p class="text-xs text-slate-500">Loading conversations...</p>
+    <div class="space-y-2.5" data-widget-target="historyList">
+      <p class="text-xs text-[#525866]">Loading conversations...</p>
     </div>
   </div>
 
   <!-- Active Chat Thread -->
-  <div class="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3.5" data-widget-target="messages">
-    <div class="mr-auto max-w-[84%] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 shadow-xs">
+  <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-4" data-widget-target="messages">
+    <div class="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm text-[#525866] shadow-2xs">
       Connecting to support...
     </div>
   </div>
 
   <!-- Agent / AI Thinking & Typing Indicator -->
-  <div class="hidden px-3.5 pb-1.5" data-widget-target="typingIndicator" aria-live="polite">
-    <div class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500 shadow-xs">
+  <div class="hidden px-4 pb-1.5" data-widget-target="typingIndicator" aria-live="polite">
+    <div class="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2 text-xs text-[#525866] shadow-2xs">
       <span class="inline-flex items-center gap-1" aria-hidden="true">
-        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"></span>
-        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:150ms]"></span>
-        <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:300ms]"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-[#9A7348] animate-bounce"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-[#9A7348] animate-bounce [animation-delay:150ms]"></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-[#9A7348] animate-bounce [animation-delay:300ms]"></span>
       </span>
       <span data-widget-target="typingLabel">Thinking...</span>
     </div>
   </div>
 
-  <div class="min-h-5 px-3.5 py-1 font-mono text-[11px] text-slate-500" data-widget-target="status"></div>
+  <div class="min-h-5 px-4 py-1 font-mono text-[11px] text-[#525866]" data-widget-target="status"></div>
 
   <!-- Closed Conversation Banner -->
-  <div class="hidden border-t border-slate-200 bg-slate-100 px-3.5 py-3 text-center" data-widget-target="closedBanner">
-    <p class="text-xs text-slate-600">This conversation is closed.</p>
-    <button type="button" data-action="click->widget#startNewChat" class="mt-2 cursor-pointer rounded-lg bg-[#0f172a] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800">
+  <div class="hidden border-t border-[#e5e2dc] bg-white px-4 py-3.5 text-center" data-widget-target="closedBanner">
+    <p class="text-xs text-[#525866]">This conversation is closed.</p>
+    <button type="button" data-action="click->widget#startNewChat" class="mt-2 cursor-pointer rounded-xl bg-[#0f172a] px-4 py-2 text-xs font-medium text-white transition hover:bg-slate-800 active:scale-[0.98]">
       Start New Chat
     </button>
   </div>
 
   <!-- Composer & Quick Actions -->
-  <div data-widget-target="composer">
-    <div class="flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-white px-3 py-2">
-      <button type="button" data-action="click->widget#requestHuman" class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 active:scale-[0.98]">
+  <div class="border-t border-[#e5e2dc] bg-white" data-widget-target="composer">
+    <div class="flex flex-wrap items-center gap-1.5 px-3.5 pt-2.5 pb-1.5">
+      <button type="button" data-action="click->widget#requestHuman" class="cursor-pointer rounded-full border border-[#e5e2dc] bg-[#faf9f6] px-2.5 py-1 text-[11px] font-medium text-[#111318] transition hover:border-[#111318]/30 hover:bg-white active:scale-[0.98]">
         Talk to a human
       </button>
-      <button type="button" data-action="click->widget#reportUrgent" class="cursor-pointer rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 transition hover:bg-amber-100 active:scale-[0.98]">
+      <button type="button" data-action="click->widget#reportUrgent" class="cursor-pointer rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900 transition hover:bg-amber-100 active:scale-[0.98]">
         Report urgent issue
       </button>
-      <label class="ml-auto cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 active:scale-[0.98]">
-        Attach
+      <label class="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e5e2dc] bg-[#faf9f6] px-2.5 py-1 text-[11px] font-medium text-[#525866] transition hover:border-[#111318]/30 hover:text-[#111318] active:scale-[0.98]">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <span>Attach</span>
         <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" data-action="change->widget#uploadFile" class="hidden">
       </label>
     </div>
 
-    <form class="flex gap-2 border-t border-slate-200 bg-white p-3" data-action="submit->widget#sendMessage">
-      <input type="text" data-widget-target="input" data-action="input->widget#handleTyping" placeholder="Type a message..." maxlength="4000" autocomplete="off" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none">
-      <button type="submit" class="cursor-pointer rounded-lg bg-[#0f172a] px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98]">Send</button>
+    <form class="flex items-center gap-2 p-3 pt-1.5" data-action="submit->widget#sendMessage">
+      <input type="text" data-widget-target="input" data-action="input->widget#handleTyping" placeholder="Type a message..." maxlength="4000" autocomplete="off" class="flex-1 rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#525866]/60 transition focus:border-[#0f172a] focus:bg-white focus:outline-none">
+      <button type="submit" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0f172a] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 active:scale-[0.98]">
+        <span>Send</span>
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
     </form>
   </div>
 </div>

@@ -98,7 +98,7 @@ export default class extends Controller {
     list.forEach((conv) => {
       const btn = document.createElement("button")
       btn.type = "button"
-      btn.className = "w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-slate-300 hover:bg-white"
+      btn.className = "w-full cursor-pointer rounded-xl border border-[#e5e2dc] bg-white p-3.5 text-left shadow-2xs transition hover:border-[#111318]/30 hover:shadow-sm"
       btn.addEventListener("click", () => this.selectConversation(conv.id))
 
       const top = document.createElement("div")
@@ -343,8 +343,8 @@ export default class extends Controller {
 
     const div = document.createElement("div")
     div.className = msg.sender_type === "contact"
-      ? "ml-auto max-w-[84%] rounded-xl bg-[#0f172a] px-3.5 py-2 text-sm text-white shadow-xs break-words"
-      : "mr-auto max-w-[84%] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs break-words"
+      ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#0f172a] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs break-words"
+      : "mr-auto max-w-[85%] rounded-2xl rounded-bl-sm border border-[#e5e2dc] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111318] shadow-2xs break-words"
     this.renderSafeTextWithHttpsLinks(div, msg.body || "")
     this.messagesTarget.appendChild(div)
     this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
