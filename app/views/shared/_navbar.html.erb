@@ -39,7 +39,6 @@
         <% if current_agent.feature_enabled?(:can_manage_articles) %>
           <%= link_to "Help Articles", articles_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'articles' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
         <% end %>
-      </div>
         <%= link_to "Saved Replies", saved_replies_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'saved_replies' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
         <% if current_agent.feature_enabled?(:can_view_reports) %>
           <%= link_to "Reports", reports_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'reports' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
