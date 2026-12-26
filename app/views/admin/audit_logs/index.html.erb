@@ -47,6 +47,13 @@
               <td class="px-4 py-2.5 text-zinc-500"><%= log.ip_address.presence || "—" %></td>
             </tr>
           <% end %>
+          <% if @audit_logs.empty? %>
+            <tr>
+              <td colspan="6" class="px-4 py-12 text-center font-sans text-sm text-zinc-500">
+                No audit log entries match the current filter.
+              </td>
+            </tr>
+          <% end %>
         </tbody>
       </table>
     </div>

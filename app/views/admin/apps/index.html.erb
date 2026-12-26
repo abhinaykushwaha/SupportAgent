@@ -3,10 +3,11 @@
 <% content_for :title, "Admin: Registered Apps — SupportDesk" %>
 
 <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-  <header class="mb-5 flex items-center justify-between">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
     <div>
-      <h1 class="text-xl font-semibold tracking-tight text-white">Admin: Registered Apps</h1>
-      <p class="text-xs text-zinc-400">Manage app domains, ES256 keys, and read-only Support Data API tools.</p>
+      <%= link_to "← Platform Admin Console", admin_root_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+      <h1 class="mt-1 text-xl font-semibold tracking-tight text-white">Admin: Registered Apps</h1>
+      <p class="text-xs text-zinc-400">Manage app domains, ES256 keys, plans, and read-only Support Data API tools.</p>
     </div>
     <%= link_to "New App", new_admin_app_path, class: "btn-obsidian-primary rounded-lg px-3.5 py-2 text-xs" %>
   </header>
@@ -20,6 +21,8 @@
           <tr class="border-b border-white/10 bg-[#171b23]/60 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
             <th class="px-4 py-3">Name</th>
             <th class="px-4 py-3">Slug</th>
+            <th class="px-4 py-3">Plan</th>
+            <th class="px-4 py-3">Approval</th>
             <th class="px-4 py-3">Data API URL</th>
             <th class="px-4 py-3">Active</th>
             <th class="px-4 py-3">Actions</th>
@@ -30,6 +33,8 @@
             <tr class="transition hover:bg-white/[0.03]">
               <td class="px-4 py-3 font-medium text-white"><%= app.name %></td>
               <td class="px-4 py-3 font-mono text-xs text-blue-400"><code><%= app.slug %></code></td>
+              <td class="px-4 py-3 font-mono text-xs text-zinc-300"><%= app.active_plan&.name || "Starter" %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= render "shared/status_badge", value: app.approval_status %></td>
               <td class="px-4 py-3 font-mono text-xs text-zinc-400"><%= app.data_api_base_url.presence || "—" %></td>
               <td class="px-4 py-3 font-mono text-xs <%= app.active? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= app.active? ? "Yes" : "No" %></td>
               <td class="px-4 py-3 font-mono text-xs"><%= link_to "Configure", edit_admin_app_path(app), class: "text-blue-400 hover:underline" %></td>

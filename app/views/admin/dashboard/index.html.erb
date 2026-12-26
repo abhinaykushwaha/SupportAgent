@@ -19,21 +19,33 @@
   <%= render "shared/flash", surface: "obsidian" %>
 
   <div class="grid gap-4 sm:grid-cols-4">
-    <div class="hairline-card rounded-xl p-4">
-      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Apps</div>
-      <div class="mt-1.5 font-mono text-2xl font-semibold text-white"><%= @stats[:apps_count] %></div>
+    <div class="hairline-card rounded-xl border-t-white/15 p-4">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+        <span>Total Apps</span>
+        <span class="text-blue-400">APPS</span>
+      </div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @stats[:apps_count] %></div>
     </div>
-    <div class="hairline-card rounded-xl p-4">
-      <div class="font-mono text-[11px] uppercase tracking-wider text-amber-400">Pending Approval</div>
-      <div class="mt-1.5 font-mono text-2xl font-semibold text-amber-300"><%= @stats[:pending_count] %></div>
+    <div class="hairline-card rounded-xl border-t-amber-500/30 p-4">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-amber-400">
+        <span>Pending Approval</span>
+        <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+      </div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-amber-300"><%= @stats[:pending_count] %></div>
     </div>
-    <div class="hairline-card rounded-xl p-4">
-      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Customer Agents</div>
-      <div class="mt-1.5 font-mono text-2xl font-semibold text-white"><%= @stats[:agents_count] %></div>
+    <div class="hairline-card rounded-xl border-t-white/15 p-4">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+        <span>Customer Agents</span>
+        <span class="text-zinc-500">TEAM</span>
+      </div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @stats[:agents_count] %></div>
     </div>
-    <div class="hairline-card rounded-xl p-4">
-      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Conversations</div>
-      <div class="mt-1.5 font-mono text-2xl font-semibold text-white"><%= @stats[:conversations_count] %></div>
+    <div class="hairline-card rounded-xl border-t-white/15 p-4">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+        <span>Total Conversations</span>
+        <span class="text-emerald-400">VOLUME</span>
+      </div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @stats[:conversations_count] %></div>
     </div>
   </div>
 

@@ -18,26 +18,31 @@
 
   <div class="grid gap-4 md:grid-cols-3">
     <% @plans.each do |plan| %>
-      <div class="hairline-card flex flex-col justify-between rounded-xl p-5">
+      <div class="hairline-card flex flex-col justify-between rounded-xl border-t-white/15 p-5">
         <div>
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-semibold text-white"><%= plan.name %></h2>
-            <span class="font-mono text-xs <%= plan.active? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.active? ? "active" : "inactive" %></span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-semibold text-white"><%= plan.name %></h2>
+              <% if plan.popular? %>
+                <span class="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-blue-400">Popular</span>
+              <% end %>
+            </div>
+            <span class="rounded-full border px-2 py-0.5 font-mono text-[10px] <%= plan.active? ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-white/10 bg-white/5 text-zinc-500' %>"><%= plan.active? ? "active" : "inactive" %></span>
           </div>
-          <div class="mt-2 font-mono text-2xl font-semibold text-white">₹<%= plan.price_monthly_inr %><span class="text-xs text-zinc-400">/mo</span></div>
+          <div class="mt-3 font-mono text-2xl font-semibold text-white">₹<%= plan.price_monthly_inr %><span class="text-xs text-zinc-400">/mo</span></div>
           <p class="mt-1 text-xs text-zinc-400"><%= plan.tagline %></p>
-          <ul class="mt-4 space-y-1.5 font-mono text-xs text-zinc-300">
-            <li>Slug: <%= plan.slug %></li>
-            <li>Max Agents: <%= plan.max_agents %></li>
-            <li>Monthly Chats: <%= plan.max_monthly_conversations %></li>
-            <li>AI Bot: <%= plan.ai_bot_enabled? ? "Yes" : "No" %></li>
-            <li>Data Tools: <%= plan.data_tools_enabled? ? "Yes" : "No" %></li>
-            <li>Email Threading: <%= plan.email_threading_enabled? ? "Yes" : "No" %></li>
+          <ul class="mt-4 space-y-2 border-t border-white/10 pt-4 font-mono text-xs text-zinc-300">
+            <li class="flex justify-between"><span class="text-zinc-500">Slug</span><span><%= plan.slug %></span></li>
+            <li class="flex justify-between"><span class="text-zinc-500">Max Agents</span><span><%= plan.max_agents %></span></li>
+            <li class="flex justify-between"><span class="text-zinc-500">Monthly Chats</span><span><%= number_with_delimiter(plan.max_monthly_conversations) %></span></li>
+            <li class="flex justify-between"><span class="text-zinc-500">AI Bot</span><span class="<%= plan.ai_bot_enabled? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.ai_bot_enabled? ? "Yes" : "No" %></span></li>
+            <li class="flex justify-between"><span class="text-zinc-500">Data Tools</span><span class="<%= plan.data_tools_enabled? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.data_tools_enabled? ? "Yes" : "No" %></span></li>
+            <li class="flex justify-between"><span class="text-zinc-500">Email Threading</span><span class="<%= plan.email_threading_enabled? ? 'text-emerald-400' : 'text-zinc-500' %>"><%= plan.email_threading_enabled? ? "Yes" : "No" %></span></li>
           </ul>
         </div>
-        <div class="mt-5 flex items-center gap-2">
+        <div class="mt-5 flex items-center gap-2 border-t border-white/10 pt-4">
           <%= link_to "Edit", edit_admin_plan_path(plan), class: "btn-obsidian-primary rounded-lg px-3 py-1.5 text-xs" %>
-          <%= button_to(plan.active? ? "Disable" : "Enable", toggle_active_admin_plan_path(plan), method: :patch, class: "cursor-pointer rounded-lg border border-white/15 bg-[#0b0d10] px-3 py-1.5 text-xs text-zinc-200 hover:border-white/30") %>
+          <%= button_to(plan.active? ? "Disable" : "Enable", toggle_active_admin_plan_path(plan), method: :patch, class: "cursor-pointer rounded-lg border border-white/15 bg-[#0b0d10] px-3 py-1.5 text-xs text-zinc-200 transition hover:border-white/30") %>
         </div>
       </div>
     <% end %>
