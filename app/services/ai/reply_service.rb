@@ -59,13 +59,22 @@ module Ai
         )
       end
 
-      # Knowledge search filtered by app_id and published status
+      # Knowledge search filtered by app_id and published status (with locale fallback)
+      redacted_query = Ai::Redactor.redact(latest_contact_msg.body)
       results = @search_service.call(
         app_id: conversation.app_id,
-        query: Ai::Redactor.redact(latest_contact_msg.body),
+        query: redacted_query,
         locale: conversation.contact.locale,
         limit: 3
       )
+      if results.empty? && conversation.contact.locale.present?
+        results = @search_service.call(
+          app_id: conversation.app_id,
+          query: redacted_query,
+          locale: nil,
+          limit: 3
+        )
+      end
 
       if results.empty?
         return handoff!(conversation, category: "no_kb_match", priority: "normal", reason: "No matching published article")

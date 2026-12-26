@@ -81,6 +81,11 @@ if Rails.env.development?
       slug: "chat-with-sellers",
       title: "Messaging property sellers safely",
       body: "Click Start Chat on any property page to message the verified seller directly inside VindhyaSpaces. Never share OTPs or advance payments outside verified channels."
+    },
+    {
+      slug: "browse-properties-by-city",
+      title: "How to check available properties by city (Rewa, Satna, Sidhi, Singrauli)",
+      body: "Open the Properties page and filter by City (such as Rewa, Satna, Sidhi, or Singrauli), locality, budget, or property type to see the live count and all currently available listings."
     }
   ]
 
