@@ -1,0 +1,65 @@
+<%
+  surface = local_assigns[:surface] || "paper"
+  is_obsidian = surface == "obsidian"
+  field_name = local_assigns.fetch(:name)
+  field_id = local_assigns[:id] || field_name.to_s.gsub(/[\[\]]+/, "_").chomp("_")
+  field_type = local_assigns[:type] || "text"
+  label_text = local_assigns[:label]
+  value = local_assigns[:value]
+  placeholder = local_assigns[:placeholder]
+  required = local_assigns.fetch(:required, false)
+  autofocus = local_assigns.fetch(:autofocus, false)
+  autocomplete = local_assigns[:autocomplete]
+  icon = local_assigns[:icon]
+  hint = local_assigns[:hint]
+  error = local_assigns[:error]
+  extra_class = local_assigns[:class]
+  data_attrs = local_assigns[:data] || {}
+
+  label_cls = is_obsidian ? "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" : "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]"
+  border_cls = if error.present?
+    is_obsidian ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/20" : "border-red-500/60 focus:border-red-600 focus:ring-red-500/15"
+  else
+    is_obsidian ? "border-white/10 focus:border-blue-500 focus:ring-blue-500/20" : "border-[#e5e2dc] focus:border-[#111318] focus:ring-[#111318]/10"
+  end
+  input_cls = is_obsidian ?
+    "block w-full rounded-xl border bg-[#0b0d10] py-2.5 text-sm text-white placeholder-zinc-500 transition focus:ring-2 focus:outline-none #{icon.present? ? 'pl-10 pr-3.5' : 'px-3.5'} #{border_cls} #{extra_class}" :
+    "block w-full rounded-xl border bg-[#faf9f6] py-2.5 text-sm text-[#111318] placeholder-[#525866]/55 transition focus:bg-white focus:ring-2 focus:outline-none #{icon.present? ? 'pl-10 pr-3.5' : 'px-3.5'} #{border_cls} #{extra_class}"
+%>
+
+<div>
+  <% if label_text.present? %>
+    <label for="<%= field_id %>" class="<%= label_cls %>"><%= label_text %></label>
+  <% end %>
+
+  <div class="relative <%= label_text.present? ? 'mt-1.5' : '' %>">
+    <% if icon.present? %>
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center <%= is_obsidian ? 'text-zinc-500' : 'text-[#525866]' %>">
+        <%= render "shared/icon", name: icon, class: "h-4 w-4" %>
+      </span>
+    <% end %>
+
+    <%= tag.input(
+          type: field_type,
+          name: field_name,
+          id: field_id,
+          value: value,
+          placeholder: placeholder,
+          required: required,
+          autofocus: autofocus,
+          autocomplete: autocomplete,
+          maxlength: local_assigns[:maxlength],
+          minlength: local_assigns[:minlength],
+          inputmode: local_assigns[:inputmode],
+          pattern: local_assigns[:pattern],
+          data: data_attrs,
+          class: input_cls
+        ) %>
+  </div>
+
+  <% if error.present? %>
+    <p class="mt-1 text-xs <%= is_obsidian ? 'text-red-400' : 'text-red-600' %>"><%= error %></p>
+  <% elsif hint.present? %>
+    <p class="mt-1 text-xs <%= is_obsidian ? 'text-zinc-500' : 'text-[#525866]' %>"><%= hint %></p>
+  <% end %>
+</div>

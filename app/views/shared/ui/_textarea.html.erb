@@ -1,0 +1,52 @@
+<%
+  surface = local_assigns[:surface] || "paper"
+  is_obsidian = surface == "obsidian"
+  field_name = local_assigns.fetch(:name)
+  field_id = local_assigns[:id] || field_name.to_s.gsub(/[\[\]]+/, "_").chomp("_")
+  label_text = local_assigns[:label]
+  value = local_assigns[:value]
+  rows = local_assigns[:rows] || 4
+  placeholder = local_assigns[:placeholder]
+  required = local_assigns.fetch(:required, false)
+  maxlength = local_assigns[:maxlength]
+  hint = local_assigns[:hint]
+  error = local_assigns[:error]
+  data_attrs = (local_assigns[:data] || {}).dup
+  data_attrs[:textarea_target] = "field" if maxlength.present?
+
+  label_cls = is_obsidian ? "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" : "block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525866]"
+  field_cls = is_obsidian ?
+    "mt-1.5 block w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none" :
+    "mt-1.5 block w-full rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#525866]/55 transition focus:border-[#111318] focus:bg-white focus:ring-2 focus:ring-[#111318]/10 focus:outline-none"
+%>
+
+<div <% if maxlength.present? %>data-controller="textarea" data-textarea-max-value="<%= maxlength.to_i %>"<% end %>>
+  <% if label_text.present? || maxlength.present? %>
+    <div class="flex items-center justify-between gap-2">
+      <% if label_text.present? %>
+        <label for="<%= field_id %>" class="<%= label_cls %>"><%= label_text %></label>
+      <% end %>
+      <% if maxlength.present? %>
+        <span class="font-mono text-[11px] <%= is_obsidian ? 'text-zinc-500' : 'text-[#525866]' %>" data-textarea-target="counter">0 / <%= maxlength %></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= tag.textarea(
+        value.to_s,
+        name: field_name,
+        id: field_id,
+        rows: rows,
+        placeholder: placeholder,
+        required: required,
+        maxlength: maxlength,
+        data: data_attrs.merge(maxlength.present? ? { action: [data_attrs[:action], "input->textarea#update"].compact.join(" ") } : {}),
+        class: field_cls
+      ) %>
+
+  <% if error.present? %>
+    <p class="mt-1 text-xs <%= is_obsidian ? 'text-red-400' : 'text-red-600' %>"><%= error %></p>
+  <% elsif hint.present? %>
+    <p class="mt-1 text-xs <%= is_obsidian ? 'text-zinc-500' : 'text-[#525866]' %>"><%= hint %></p>
+  <% end %>
+</div>

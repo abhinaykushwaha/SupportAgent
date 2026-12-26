@@ -1,0 +1,33 @@
+<%
+  surface = local_assigns[:surface] || "obsidian"
+  is_obsidian = surface == "obsidian"
+  field_name = local_assigns.fetch(:name)
+  field_id = local_assigns[:id] || field_name.to_s.gsub(/[\[\]]+/, "_").chomp("_")
+  checked = ActiveModel::Type::Boolean.new.cast(local_assigns[:checked])
+  label_text = local_assigns.fetch(:label)
+  description = local_assigns[:description]
+  include_hidden = local_assigns.fetch(:include_hidden, true)
+%>
+
+<label for="<%= field_id %>" class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 transition <%= is_obsidian ? 'border-white/10 bg-[#0b0d10] hover:border-white/20' : 'border-[#e5e2dc] bg-[#faf9f6] hover:border-[#111318]/25' %>">
+  <div class="min-w-0">
+    <span class="block text-sm font-medium <%= is_obsidian ? 'text-white' : 'text-[#111318]' %>"><%= label_text %></span>
+    <% if description.present? %>
+      <span class="mt-0.5 block text-xs <%= is_obsidian ? 'text-zinc-400' : 'text-[#525866]' %>"><%= description %></span>
+    <% end %>
+  </div>
+
+  <span class="relative inline-flex shrink-0 items-center">
+    <% if include_hidden %>
+      <input type="hidden" name="<%= field_name %>" value="0">
+    <% end %>
+    <input type="checkbox"
+           name="<%= field_name %>"
+           id="<%= field_id %>"
+           value="1"
+           <%= "checked" if checked %>
+           class="peer sr-only">
+    <span class="h-6 w-11 rounded-full transition-colors <%= is_obsidian ? 'bg-white/15 peer-checked:bg-blue-500' : 'bg-[#e5e2dc] peer-checked:bg-[#111318]' %>"></span>
+    <span class="pointer-events-none absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-5"></span>
+  </span>
+</label>

@@ -1,0 +1,33 @@
+<%
+  surface = local_assigns[:surface] || "paper"
+  is_obsidian = surface == "obsidian"
+  field_name = local_assigns.fetch(:name)
+  value = local_assigns.fetch(:value)
+  field_id = local_assigns[:id] || "#{field_name.to_s.gsub(/[\[\]]+/, '_').chomp('_')}_#{value.to_s.parameterize}"
+  checked = local_assigns.fetch(:checked, false)
+  title = local_assigns.fetch(:title)
+  description = local_assigns[:description]
+  badge = local_assigns[:badge]
+%>
+
+<label for="<%= field_id %>" class="relative block cursor-pointer">
+  <input type="radio"
+         name="<%= field_name %>"
+         id="<%= field_id %>"
+         value="<%= value %>"
+         <%= "checked" if checked %>
+         class="peer sr-only">
+  <div class="rounded-xl border p-3.5 transition <%= is_obsidian ?
+    'border-white/10 bg-[#0b0d10] hover:border-white/25 peer-checked:border-blue-500 peer-checked:bg-blue-500/10' :
+    'border-[#e5e2dc] bg-[#faf9f6] hover:border-[#111318]/30 peer-checked:border-[#111318] peer-checked:bg-white peer-checked:shadow-xs' %>">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-sm font-semibold <%= is_obsidian ? 'text-white' : 'text-[#111318]' %>"><%= title %></span>
+      <% if badge.present? %>
+        <span class="rounded-full border px-2 py-0.5 font-mono text-[10px] <%= is_obsidian ? 'border-white/10 bg-white/5 text-zinc-300' : 'border-[#e5e2dc] bg-white text-[#525866]' %>"><%= badge %></span>
+      <% end %>
+    </div>
+    <% if description.present? %>
+      <p class="mt-1 text-xs leading-relaxed <%= is_obsidian ? 'text-zinc-400' : 'text-[#525866]' %>"><%= description %></p>
+    <% end %>
+  </div>
+</label>

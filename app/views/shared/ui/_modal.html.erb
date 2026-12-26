@@ -1,0 +1,35 @@
+<%
+  surface = local_assigns[:surface] || "obsidian"
+  is_obsidian = surface == "obsidian"
+  modal_id = local_assigns.fetch(:id)
+  title = local_assigns[:title]
+  shortcut = local_assigns[:shortcut]
+%>
+
+<div id="<%= modal_id %>"
+     data-controller="modal"
+     data-modal-shortcut-value="<%= shortcut %>"
+     data-modal-target="dialog"
+     data-action="click->modal#backdropClose"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="<%= "#{modal_id}_title" %>"
+     class="fixed inset-0 z-50 hidden items-start justify-center bg-black/60 px-4 pt-20 backdrop-blur-xs">
+  <div class="w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl <%= is_obsidian ? 'border-white/15 bg-[#11141a] text-white' : 'border-[#e5e2dc] bg-white text-[#111318]' %>">
+    <% if title.present? %>
+      <div class="flex items-center justify-between border-b px-5 py-3.5 <%= is_obsidian ? 'border-white/10' : 'border-[#e5e2dc]' %>">
+        <h2 id="<%= "#{modal_id}_title" %>" class="text-sm font-semibold tracking-tight"><%= title %></h2>
+        <button type="button"
+                data-action="click->modal#close"
+                aria-label="Close modal"
+                class="cursor-pointer rounded-md p-1 opacity-60 transition hover:opacity-100">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    <% end %>
+
+    <div class="p-5">
+      <%= yield %>
+    </div>
+  </div>
+</div>
