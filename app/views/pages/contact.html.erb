@@ -1,0 +1,94 @@
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Contact Us — SupportDesk" %>
+
+<main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+  <div class="mb-6 flex items-center justify-between">
+    <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+    <%= link_to "Register Your App →", register_path, class: "font-mono text-xs font-medium text-[#111318] hover:underline" %>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-12">
+    <section class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm lg:col-span-7">
+      <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Contact Us</span>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318]">Talk with our team</h1>
+      <p class="mt-1.5 text-sm text-[#525866]">Questions about plans, onboarding your social or marketplace app, or custom security requirements? Send us a note below.</p>
+
+      <div class="mt-5">
+        <%= render "shared/flash", surface: "paper" %>
+      </div>
+
+      <%= form_with url: contact_path, method: :post, local: true, class: "space-y-4" do |f| %>
+        <div class="hidden" aria-hidden="true">
+          <%= f.label :website, "Leave blank" %>
+          <%= f.text_field :website, tabindex: "-1", autocomplete: "off" %>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <%= render "shared/ui/input",
+                     name: "name",
+                     id: "name",
+                     label: "Full Name",
+                     value: params[:name],
+                     required: true,
+                     placeholder: "Priya Sharma",
+                     surface: "paper" %>
+
+          <%= render "shared/ui/input",
+                     name: "email",
+                     id: "email",
+                     type: "email",
+                     label: "Work Email",
+                     value: params[:email],
+                     required: true,
+                     placeholder: "priya@yourapp.com",
+                     surface: "paper" %>
+        </div>
+
+        <%= render "shared/ui/select",
+                   name: "topic",
+                   id: "topic",
+                   label: "Inquiry Topic",
+                   value: params[:topic] || "Product Demo",
+                   options: ["Product Demo", "Enterprise / Custom Plan", "Onboarding Help", "Security & Compliance", "Partnership"],
+                   surface: "paper" %>
+
+        <%= render "shared/ui/textarea",
+                   name: "message",
+                   id: "message",
+                   label: "How can we help?",
+                   value: params[:message],
+                   rows: 5,
+                   required: true,
+                   maxlength: 2000,
+                   placeholder: "Tell us about your app, monthly support volume, and timeline...",
+                   surface: "paper" %>
+
+        <%= f.submit "Send Message", class: "w-full cursor-pointer rounded-xl bg-[#111318] px-4 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
+      <% end %>
+    </section>
+
+    <aside class="space-y-4 lg:col-span-5">
+      <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 shadow-xs">
+        <h2 class="text-sm font-semibold text-[#111318]">Response Times</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-[#525866]">We typically respond to onboarding and plan inquiries within 4 business hours.</p>
+        <dl class="mt-4 space-y-2 border-t border-[#e5e2dc] pt-4 text-xs">
+          <div class="flex justify-between">
+            <dt class="text-[#525866]">Onboarding &amp; Sales</dt>
+            <dd class="font-mono text-[#111318]">hello@supportdesk.local</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-[#525866]">Trust &amp; Security</dt>
+            <dd class="font-mono text-[#111318]">security@supportdesk.local</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
+        <h2 class="text-sm font-semibold text-[#111318]">Looking for help with a specific app?</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-[#525866]">If you are an end-user trying to recover an account on a partner app, please open the Support button directly inside that app or visit their Help Center link.</p>
+        <%= link_to "View System Status & Safety →", status_path, class: "mt-3 inline-block font-mono text-xs font-medium text-[#111318] hover:underline" %>
+      </div>
+    </aside>
+  </div>
+</main>

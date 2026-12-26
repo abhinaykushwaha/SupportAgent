@@ -7,8 +7,9 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
     assert_includes response.body, "SupportDesk"
-    assert_includes response.body, "Agent Sign In"
-    assert_includes response.body, "/help/example-social"
-    assert_includes response.body, "/support/example-social"
+    assert_includes response.body, "Sign In"
+    assert_includes response.body, "Contact Us"
+    assert_not_includes response.body, "/help/example-social"
+    assert_not_includes response.body, "/support/example-social"
   end
 end

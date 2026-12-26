@@ -1,3 +1,18 @@
+<%
+  show_notifications = current_agent.feature_enabled?(:notifications_enabled)
+  notif_items = if show_notifications
+    ConversationPolicy::Scope.new(current_agent, Conversation)
+      .resolve
+      .includes(:app, :contact)
+      .where(status: %w[open bot])
+      .where("priority IN ('high', 'critical') OR assigned_agent_id IS NULL")
+      .order(last_message_at: :desc, id: :desc)
+      .limit(6)
+  else
+    []
+  end
+  has_critical = notif_items.any? { |c| c.priority == "critical" }
+%>
 <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d10]/90 backdrop-blur-md">
   <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
     <div class="flex items-center gap-6">
@@ -8,9 +23,13 @@
 
       <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-xs font-medium">
         <%= link_to "Inbox", conversations_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'conversations' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
-        <%= link_to "Help Articles", articles_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'articles' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% if current_agent.feature_enabled?(:can_manage_articles) %>
+          <%= link_to "Help Articles", articles_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'articles' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% end %>
         <%= link_to "Saved Replies", saved_replies_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'saved_replies' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
-        <%= link_to "Reports", reports_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'reports' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% if current_agent.feature_enabled?(:can_view_reports) %>
+          <%= link_to "Reports", reports_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'reports' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
+        <% end %>
         <% if current_agent.admin? %>
           <%= link_to "App Settings", app_settings_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'app_settings' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
           <%= link_to "Invite Agent", new_invite_path, class: "rounded-md px-2.5 py-1.5 transition #{controller_name == 'invites' ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'}" %>
@@ -19,6 +38,41 @@
     </div>
 
     <div class="flex items-center gap-3">
+      <% if show_notifications %>
+        <details class="relative">
+          <summary aria-label="Notifications" class="relative flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/10 bg-[#11141a] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25 hover:text-white">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <% if notif_items.any? %>
+              <span class="flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold text-white <%= has_critical ? 'bg-red-500' : 'bg-amber-500 text-black' %>">
+                <%= notif_items.size %>
+              </span>
+            <% end %>
+          </summary>
+
+          <div class="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-white/15 bg-[#11141a] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Inbox Alerts</span>
+              <%= link_to "View Queue", conversations_path(queue: "urgent"), class: "font-mono text-[11px] text-blue-400 hover:underline" %>
+            </div>
+            <% if notif_items.any? %>
+              <div class="divide-y divide-white/5">
+                <% notif_items.each do |conv| %>
+                  <%= link_to conversation_path(conv), class: "block px-4 py-3 transition hover:bg-white/5" do %>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-medium text-blue-400"><%= conv.chat_number %></span>
+                      <%= render "shared/status_badge", value: conv.priority %>
+                    </div>
+                    <p class="mt-1 truncate text-xs text-zinc-200"><%= conv.contact.name.presence || conv.contact.email || "Customer" %> • <%= conv.app.name %></p>
+                  <% end %>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="px-4 py-6 text-center text-xs text-zinc-500">All caught up — no urgent alerts.</div>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+
       <span class="hidden sm:inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#11141a] px-2 py-1 text-[11px] font-mono text-zinc-400">
         <%= current_agent.name %>
         <span class="text-zinc-600">/</span>

@@ -5,6 +5,9 @@ Rails.application.routes.draw do
   get "register" => "registrations#new", as: :register
   post "register" => "registrations#create"
   get "privacy" => "pages#privacy", as: :privacy
+  get "terms" => "pages#terms", as: :terms
+  get "contact" => "pages#contact", as: :contact
+  post "contact" => "pages#create_contact"
   get "status" => "pages#status", as: :status
 
   # Customer Agent / App Owner auth
@@ -28,6 +31,7 @@ Rails.application.routes.draw do
   resources :reports, only: :index
   get "app_settings" => "app_settings#index", as: :app_settings
   patch "app_settings/:id" => "app_settings#update", as: :update_app_setting
+  patch "app_settings/:id/agents/:agent_id" => "app_settings#update_agent", as: :update_app_agent_setting
 
   # Platform Owner / Super Admin Portal (separate PlatformAdmin auth)
   namespace :admin do

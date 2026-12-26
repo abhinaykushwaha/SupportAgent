@@ -32,15 +32,29 @@ class App < ApplicationRecord
   end
 
   def ai_bot_allowed?
-    return true if active_plan.nil?
-
-    active_plan.ai_bot_enabled?
+    plan_ok = active_plan.nil? || active_plan.ai_bot_enabled?
+    plan_ok && feature_enabled?(:ai_bot_enabled)
   end
 
   def data_tools_allowed?
     return true if active_plan.nil?
 
     active_plan.data_tools_enabled?
+  end
+
+  FEATURES = %w[
+    ai_bot_enabled
+    widget_enabled
+    help_center_enabled
+    email_notifications_enabled
+    urgent_handoff_alerts_enabled
+  ].freeze
+
+  def feature_enabled?(key)
+    flags = feature_flags || {}
+    return true unless flags.key?(key.to_s)
+
+    ActiveModel::Type::Boolean.new.cast(flags[key.to_s])
   end
 
   def chat_prefix

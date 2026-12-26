@@ -1,11 +1,11 @@
 <% content_for :surface, "obsidian" %>
 <% content_for :title, "App Settings — SupportDesk" %>
 
-<main class="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
-  <header class="flex flex-wrap items-center justify-between gap-3">
+<main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+  <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
     <div>
-      <h1 class="text-xl font-semibold tracking-tight text-white">App Settings</h1>
-      <p class="text-xs text-zinc-400">Manage your own app's widget domains, branding, and ES256 verification key.</p>
+      <h1 class="text-xl font-semibold tracking-tight text-white">App Settings &amp; Features</h1>
+      <p class="text-xs text-zinc-400">Configure your app's identity, branding, notifications, feature toggles, and team permissions.</p>
     </div>
     <% if @apps.size > 1 %>
       <%= form_with url: app_settings_path, method: :get, local: true, class: "w-56" do |f| %>
@@ -24,52 +24,204 @@
 
   <% if @app %>
     <div class="hairline-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <strong class="text-base text-white"><%= @app.name %></strong>
         <code class="rounded bg-[#0b0d10] px-2 py-0.5 font-mono text-xs text-blue-400"><%= @app.slug %></code>
         <%= render "shared/status_badge", value: @app.approval_status %>
       </div>
-      <div class="font-mono text-xs text-zinc-400">
-        Plan: <strong class="text-amber-300"><%= @app.active_plan&.name || "Starter" %></strong>
-        • Max Agents: <%= @app.active_plan&.max_agents || 2 %>
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-400">
+        <span>Plan: <strong class="text-amber-300"><%= @app.active_plan&.name || "Starter" %></strong></span>
+        <span>• Max Agents: <%= @app.active_plan&.max_agents || 2 %></span>
+        <%= link_to "Public Help Center ↗", help_center_path(app_slug: @app.slug), target: "_blank", rel: "noopener", class: "text-blue-400 hover:underline" %>
       </div>
     </div>
 
+    <!-- App Identity, Branding & Per-App Feature Toggles -->
     <section class="hairline-card rounded-xl p-6">
-      <%= form_with url: update_app_setting_path(@app), method: :patch, local: true, class: "space-y-4" do |f| %>
-        <div>
-          <%= f.label :allowed_domains_text, "Allowed Widget Domains", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-          <%= f.text_area :allowed_domains_text, value: Array(@app.allowed_domains).join("\n"), rows: 2, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
-        </div>
+      <h2 class="mb-4 text-base font-semibold text-white">General, Branding &amp; Feature Toggles</h2>
+      <%= form_with url: update_app_setting_path(@app), method: :patch, local: true, class: "space-y-5" do |f| %>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <%= f.label :welcome_text, "Widget Welcome Text", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-            <%= f.text_field :welcome_text, value: @app.branding&.dig("welcome_text"), class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
+          <%= render "shared/ui/input",
+                     name: "name",
+                     id: "name",
+                     label: "App Name",
+                     value: @app.name,
+                     required: true,
+                     surface: "obsidian" %>
+          <%= render "shared/ui/input",
+                     name: "primary_color",
+                     id: "primary_color",
+                     label: "Widget Accent Color (Hex)",
+                     value: @app.branding&.dig("primary_color") || "#0f172a",
+                     surface: "obsidian" %>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <%= render "shared/ui/input",
+                     name: "welcome_text",
+                     id: "welcome_text",
+                     label: "Widget Welcome Text",
+                     value: @app.branding&.dig("welcome_text"),
+                     placeholder: "How can we help you today?",
+                     surface: "obsidian" %>
+          <%= render "shared/ui/input",
+                     name: "data_api_base_url",
+                     id: "data_api_base_url",
+                     type: "url",
+                     label: "Account Lookup API URL (Optional)",
+                     value: @app.data_api_base_url,
+                     placeholder: "https://yourapp.com/support/v1",
+                     surface: "obsidian" %>
+        </div>
+
+        <%= render "shared/ui/textarea",
+                   name: "allowed_domains_text",
+                   id: "allowed_domains_text",
+                   label: "Allowed Website Domains (one per line)",
+                   value: Array(@app.allowed_domains).join("\n"),
+                   rows: 2,
+                   surface: "obsidian" %>
+
+        <%= render "shared/ui/textarea",
+                   name: "ai_instructions",
+                   id: "ai_instructions",
+                   label: "AI Assistant Guidelines",
+                   value: @app.ai_instructions,
+                   rows: 3,
+                   surface: "obsidian" %>
+
+        <%= render "shared/ui/textarea",
+                   name: "signing_public_key",
+                   id: "signing_public_key",
+                   label: "Widget Signing Public Key (ES256 PEM)",
+                   value: @app.signing_public_key,
+                   rows: 3,
+                   surface: "obsidian" %>
+
+        <div class="border-t border-white/10 pt-5">
+          <h3 class="mb-3 font-mono text-[11px] uppercase tracking-wider text-zinc-400">Per-App Feature Controls</h3>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <%= render "shared/ui/toggle",
+                       name: "feature_flags[ai_bot_enabled]",
+                       id: "app_feat_ai_bot",
+                       label: "AI Support Assistant",
+                       description: "Allow AI replies grounded in your Help Center.",
+                       checked: @app.feature_enabled?(:ai_bot_enabled),
+                       surface: "obsidian" %>
+            <%= render "shared/ui/toggle",
+                       name: "feature_flags[widget_enabled]",
+                       id: "app_feat_widget",
+                       label: "In-App Chat Widget",
+                       description: "Enable live chat widget for your users.",
+                       checked: @app.feature_enabled?(:widget_enabled),
+                       surface: "obsidian" %>
+            <%= render "shared/ui/toggle",
+                       name: "feature_flags[help_center_enabled]",
+                       id: "app_feat_help_center",
+                       label: "Public Help Center",
+                       description: "Serve searchable guides at /help/#{@app.slug}.",
+                       checked: @app.feature_enabled?(:help_center_enabled),
+                       surface: "obsidian" %>
+            <%= render "shared/ui/toggle",
+                       name: "feature_flags[email_notifications_enabled]",
+                       id: "app_feat_email_notif",
+                       label: "Email Notifications",
+                       description: "Send ticket confirmations and reply alerts.",
+                       checked: @app.feature_enabled?(:email_notifications_enabled),
+                       surface: "obsidian" %>
+            <%= render "shared/ui/toggle",
+                       name: "feature_flags[urgent_handoff_alerts_enabled]",
+                       id: "app_feat_urgent_alerts",
+                       label: "Urgent Handoff Alerts",
+                       description: "Immediately alert agents on critical escalations.",
+                       checked: @app.feature_enabled?(:urgent_handoff_alerts_enabled),
+                       surface: "obsidian" %>
           </div>
-          <div>
-            <%= f.label :primary_color, "Accent Color", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-            <%= f.text_field :primary_color, value: @app.branding&.dig("primary_color") || "#0f172a", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
-          </div>
         </div>
-        <div>
-          <%= f.label :signing_public_key, "Widget ES256 Public Key (PEM)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-          <%= f.text_area :signing_public_key, value: @app.signing_public_key, rows: 4, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
-        </div>
-        <div>
-          <%= f.label :ai_instructions, class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-          <%= f.text_area :ai_instructions, value: @app.ai_instructions, rows: 3, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-        </div>
-        <%= f.submit "Save Settings", class: "btn-obsidian-primary cursor-pointer rounded-lg px-4 py-2 text-sm" %>
+
+        <%= f.submit "Save Settings", class: "btn-obsidian-primary cursor-pointer rounded-xl px-5 py-2.5 text-sm" %>
       <% end %>
     </section>
 
+    <!-- Per-Agent Feature Controls -->
     <section class="hairline-card rounded-xl p-6">
-      <h2 class="text-base font-semibold text-white">Widget Embed Snippet</h2>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold text-white">Team Agents &amp; Per-Agent Features</h2>
+          <p class="text-xs text-zinc-400">Enable or disable individual agents and their capabilities for <%= @app.name %>.</p>
+        </div>
+        <%= link_to "Invite Agent", new_invite_path, class: "rounded-lg border border-white/15 bg-[#171b23] px-3 py-1.5 text-xs font-medium text-white hover:border-white/25" %>
+      </div>
+
+      <% if @team_agents.any? %>
+        <div class="space-y-4">
+          <% @team_agents.each do |agent| %>
+            <%= form_with url: update_app_agent_setting_path(@app, agent), method: :patch, local: true, class: "rounded-xl border border-white/10 bg-[#0b0d10] p-4 space-y-3" do |af| %>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm text-white"><%= agent.name %></strong>
+                    <span class="rounded border border-white/10 px-2 py-0.5 font-mono text-[10px] text-blue-400"><%= agent.role %></span>
+                    <span class="rounded-full px-2 py-0.5 font-mono text-[10px] <%= agent.active? ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400' %>">
+                      <%= agent.active? ? "active" : "disabled" %>
+                    </span>
+                  </div>
+                  <p class="mt-0.5 font-mono text-xs text-zinc-400"><%= agent.email %></p>
+                </div>
+                <%= af.submit "Save Agent", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-1.5 text-xs" %>
+              </div>
+
+              <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <% unless agent.id == current_agent.id %>
+                  <%= render "shared/ui/toggle",
+                             name: "active",
+                             id: "agent_#{agent.id}_active",
+                             label: "Account Active",
+                             checked: agent.active?,
+                             surface: "obsidian" %>
+                <% end %>
+                <%= render "shared/ui/toggle",
+                           name: "feature_flags[can_reply]",
+                           id: "agent_#{agent.id}_can_reply",
+                           label: "Reply to Chats",
+                           checked: agent.feature_enabled?(:can_reply),
+                           surface: "obsidian" %>
+                <%= render "shared/ui/toggle",
+                           name: "feature_flags[can_manage_articles]",
+                           id: "agent_#{agent.id}_can_manage_articles",
+                           label: "Manage Articles",
+                           checked: agent.feature_enabled?(:can_manage_articles),
+                           surface: "obsidian" %>
+                <%= render "shared/ui/toggle",
+                           name: "feature_flags[can_view_reports]",
+                           id: "agent_#{agent.id}_can_view_reports",
+                           label: "View Reports",
+                           checked: agent.feature_enabled?(:can_view_reports),
+                           surface: "obsidian" %>
+                <%= render "shared/ui/toggle",
+                           name: "feature_flags[notifications_enabled]",
+                           id: "agent_#{agent.id}_notifications",
+                           label: "Inbox Alerts",
+                           checked: agent.feature_enabled?(:notifications_enabled),
+                           surface: "obsidian" %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-xs text-zinc-500">No agents assigned directly to this app yet.</p>
+      <% end %>
+    </section>
+
+    <!-- Widget Embed Snippet -->
+    <section class="hairline-card rounded-xl p-6">
+      <h2 class="text-base font-semibold text-white">Embed on Your Website</h2>
+      <p class="mt-1 text-xs text-zinc-400">Add this snippet to your app layout so your users can open Support Chat and access your Help Center (<code class="font-mono text-zinc-200">/help/<%= @app.slug %></code>).</p>
       <pre class="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#0b0d10] p-4 font-mono text-xs text-blue-300">&lt;script
   src="<%= request.base_url %>/widget.js"
   data-app="<%= @app.slug %>"
   data-host="<%= request.base_url %>"
-  data-token="&lt;SHORT_LIVED_ES256_JWT&gt;"&gt;
+  data-token="&lt;SHORT_LIVED_SIGNED_TOKEN&gt;"&gt;
 &lt;/script&gt;</pre>
     </section>
   <% else %>

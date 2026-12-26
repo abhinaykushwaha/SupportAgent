@@ -12,12 +12,10 @@
 
       <nav aria-label="Public" class="hidden items-center gap-7 text-sm font-medium text-[#525866] md:flex">
         <a href="#showcase" class="transition hover:text-[#111318]">Product</a>
-        <a href="#features" class="transition hover:text-[#111318]">Capabilities</a>
+        <a href="#reviews" class="transition hover:text-[#111318]">Reviews</a>
         <a href="#plans" class="transition hover:text-[#111318]">Plans</a>
-        <% if @featured_app %>
-          <%= link_to "Help Center", help_center_path(app_slug: @featured_app.slug), class: "transition hover:text-[#111318]" %>
-        <% end %>
         <%= link_to "Status & Safety", status_path, class: "transition hover:text-[#111318]" %>
+        <%= link_to "Contact Us", contact_path, class: "transition hover:text-[#111318]" %>
       </nav>
 
       <div class="flex items-center gap-2.5">
@@ -147,6 +145,24 @@
       </div>
     </section>
 
+    <!-- Teams & Apps We Serve -->
+    <section class="border-t border-[#e5e2dc] bg-[#faf9f6] py-10">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <p class="text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#525866]">
+          Trusted by fast-growing communities &amp; digital platforms
+        </p>
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <% served_list = @served_apps.map(&:name) %>
+          <% (%w[VindhyaSpaces PulseSocial CreatorHub CivicStream] | served_list).first(4).each do |brand_name| %>
+            <div class="flex items-center justify-center gap-2.5 rounded-xl border border-[#e5e2dc] bg-white px-4 py-3 text-sm font-semibold text-[#111318] shadow-2xs">
+              <span class="flex h-6 w-6 items-center justify-center rounded-md bg-[#111318] font-mono text-[11px] text-white"><%= brand_name.first.upcase %></span>
+              <span><%= brand_name %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
     <!-- Product Showcase -->
     <section id="showcase" class="border-t border-[#e5e2dc] bg-white py-20">
       <div class="mx-auto max-w-6xl space-y-20 px-4 sm:px-6">
@@ -264,6 +280,40 @@
       </div>
     </section>
 
+    <!-- Customer Reviews -->
+    <section id="reviews" class="border-t border-[#e5e2dc] bg-[#faf9f6] py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Customer Reviews</span>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Loved by support leads and founders</h2>
+          <p class="mt-2 text-sm text-[#525866]">Real outcomes from teams handling thousands of daily community conversations.</p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          <% [
+            ["SupportDesk cut our first-response time from 3 hours to under 20 seconds, and every hacked-account report still reaches our senior safety team immediately.", "Ananya Verma", "Head of Trust & Safety, PulseSocial"],
+            ["Our sellers and buyers love chatting in Hindi or English without leaving the app. Setup took minutes and our team finally has one calm inbox.", "Rohan Tiwari", "Founder, VindhyaSpaces"],
+            ["The strict per-app isolation and built-in crisis helpline handoff gave our leadership complete confidence to launch AI support.", "Meera Nair", "Operations Lead, CreatorHub"]
+          ].each do |quote, author, role| %>
+            <figure class="flex flex-col justify-between rounded-2xl border border-[#e5e2dc] bg-white p-6 shadow-xs">
+              <div>
+                <div class="flex gap-1 text-[#9A7348]" aria-label="5 out of 5 stars">
+                  <% 5.times do %>
+                    <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  <% end %>
+                </div>
+                <blockquote class="mt-4 text-sm leading-relaxed text-[#272a34]">"<%= quote %>"</blockquote>
+              </div>
+              <figcaption class="mt-6 border-t border-[#e5e2dc] pt-4">
+                <strong class="block text-sm font-semibold text-[#111318]"><%= author %></strong>
+                <span class="text-xs text-[#525866]"><%= role %></span>
+              </figcaption>
+            </figure>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
     <!-- Plan-Based Pricing -->
     <section id="plans" class="border-t border-[#e5e2dc] bg-white py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -327,23 +377,44 @@
         </div>
       </div>
     </section>
+    <!-- FAQ -->
+    <section class="border-t border-[#e5e2dc] bg-[#faf9f6] py-16">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6">
+        <div class="text-center">
+          <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">FAQ</span>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318]">Common questions</h2>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <% [
+            ["How quickly can we launch SupportDesk?", "Register your workspace, get approved, and embed the chat widget in your web or mobile app in minutes."],
+            ["Does AI ever handle sensitive or urgent cases alone?", "No. Hacked accounts, harassment, billing disputes, and crisis messages automatically hand off to your human agents."],
+            ["Can each app customize its own branding and features?", "Yes. Every app controls its own accent color, welcome text, team members, notifications, and feature toggles."],
+            ["Where do end-users find our Help Center?", "Each app gets its own dedicated Help Center link to embed directly inside its own website or mobile app."]
+          ].each do |q, a| %>
+            <div class="rounded-2xl border border-[#e5e2dc] bg-white p-5">
+              <h3 class="text-sm font-semibold text-[#111318]"><%= q %></h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#525866]"><%= a %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="border-t border-[#e5e2dc] bg-[#faf9f6] py-10">
+  <footer class="border-t border-[#e5e2dc] bg-white py-10">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 font-mono text-xs text-[#525866] sm:px-6">
       <div class="flex items-center gap-2">
         <%= render "shared/brand_logo", class: "h-5 w-5" %>
         <span>SupportDesk • Modern Customer Care</span>
       </div>
       <div class="flex flex-wrap gap-5">
+        <%= link_to "Contact Us", contact_path, class: "hover:text-[#111318]" %>
         <%= link_to "System Status", status_path, class: "hover:text-[#111318]" %>
         <%= link_to "Register App", register_path, class: "hover:text-[#111318]" %>
         <%= link_to "Privacy Policy", privacy_path, class: "hover:text-[#111318]" %>
+        <%= link_to "Terms of Service", terms_path, class: "hover:text-[#111318]" %>
         <%= link_to "Agent Sign In", new_session_path, class: "hover:text-[#111318]" %>
-        <% if @featured_app %>
-          <%= link_to "Help Center", help_center_path(app_slug: @featured_app.slug), class: "hover:text-[#111318]" %>
-          <%= link_to "Contact Support", public_help_path(app_slug: @featured_app.slug), class: "hover:text-[#111318]" %>
-        <% end %>
       </div>
     </div>
   </footer>

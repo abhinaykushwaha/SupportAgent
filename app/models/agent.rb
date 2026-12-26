@@ -16,8 +16,22 @@ class Agent < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
+  FEATURES = %w[
+    can_reply
+    can_manage_articles
+    can_view_reports
+    notifications_enabled
+  ].freeze
+
   def admin?
     role == "admin"
+  end
+
+  def feature_enabled?(key)
+    flags = feature_flags || {}
+    return true unless flags.key?(key.to_s)
+
+    ActiveModel::Type::Boolean.new.cast(flags[key.to_s])
   end
 
   def ensure_otp_secret!

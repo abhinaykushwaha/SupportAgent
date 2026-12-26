@@ -1,0 +1,38 @@
+<% content_for :surface, "paper" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Terms of Service — SupportDesk" %>
+
+<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <div class="mb-6 flex items-center justify-between">
+    <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+    <%= link_to "Privacy Policy", privacy_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
+  </div>
+
+  <article class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10">
+    <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Legal</span>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Terms of Service</h1>
+    <p class="mt-2 font-mono text-xs text-[#525866]">Effective December 2026 • Applies to all registered SupportDesk workspaces</p>
+
+    <div class="mt-8 space-y-6 text-sm leading-relaxed text-[#272a34]">
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">1. Workspace Isolation &amp; Account Responsibility</h2>
+        <p class="mt-1.5">Each registered application operates in an isolated workspace. Workspace owners are responsible for maintaining accurate domain allowlists, managing team member access, and protecting their signing keys.</p>
+      </section>
+
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">2. Acceptable Use &amp; Community Safety</h2>
+        <p class="mt-1.5">SupportDesk is built for legitimate customer care, account recovery, and community safety triage. Automated abuse, spam, or attempts to access another workspace's data are strictly prohibited and result in immediate suspension.</p>
+      </section>
+
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">3. AI Assistance &amp; Human Escalation</h2>
+        <p class="mt-1.5">AI replies are grounded strictly in your published Help Center guides. Sensitive topics—including hacked accounts, harassment, billing disputes, and emergency safety alerts—are automatically routed to human agents.</p>
+      </section>
+
+      <section>
+        <h2 class="text-base font-semibold text-[#111318]">4. Plan Quotas &amp; Billing</h2>
+        <p class="mt-1.5">Workspace limits (team seats, monthly conversations, AI assistance, and email threading) follow your active plan. Plans can be upgraded or adjusted at any time through Platform Support.</p>
+      </section>
+    </div>
+  </article>
+</main>
