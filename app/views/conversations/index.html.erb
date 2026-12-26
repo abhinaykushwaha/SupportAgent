@@ -21,7 +21,7 @@
 
   <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
     <!-- Left Queue Sidebar -->
-    <aside aria-label="Queues" class="hairline-card space-y-1 rounded-xl p-3 lg:col-span-3">
+    <aside aria-label="Queues" class="space-y-1 rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-3 lg:col-span-3">
       <div class="px-2.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">Queues</div>
       <% [
         ["All Conversations", nil, @queue_counts[:all]],
@@ -33,9 +33,9 @@
       ].each do |label, qkey, count| %>
         <% active = params[:queue].to_s == qkey.to_s && params[:status].blank? && params[:priority].blank? %>
         <%= link_to conversations_path(queue: qkey, app_id: params[:app_id], q: params[:q]),
-                    class: "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition #{active ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30' : 'text-zinc-300 hover:bg-white/5 hover:text-white border border-transparent'}" do %>
+                    class: "flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition #{active ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/25' : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white border border-transparent'}" do %>
           <span><%= label %></span>
-          <span class="rounded bg-[#0b0d10] px-1.5 py-0.5 font-mono text-[10px] <%= active ? 'text-blue-300' : 'text-zinc-400' %>"><%= count %></span>
+          <span class="rounded-md bg-[#11141a] px-1.5 py-0.5 font-mono text-[10px] <%= active ? 'text-cyan-300' : 'text-zinc-400' %>"><%= count %></span>
         <% end %>
       <% end %>
     </aside>
@@ -93,7 +93,7 @@
         </div>
       <% end %>
 
-      <div class="hairline-card overflow-hidden rounded-xl">
+      <div class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.02] to-transparent">
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-left text-sm">
             <thead>

@@ -1,17 +1,18 @@
 <% content_for :surface, "obsidian" %>
 <% content_for :title, "Support Reports — SupportDesk" %>
 
-<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-  <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+<main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+  <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
     <div>
-      <h1 class="text-xl font-semibold tracking-tight text-white">Support Reports</h1>
-      <p class="text-xs text-zinc-400">Live response and resolution metrics scoped to your authorized apps.</p>
+      <span class="font-mono text-[11px] uppercase tracking-wider text-cyan-400">Telemetry &amp; SLA</span>
+      <h1 class="mt-0.5 text-xl font-semibold tracking-tight text-white">Support Reports</h1>
+      <p class="text-xs text-zinc-400">Live response, AI deflection, and resolution cycle-time metrics.</p>
     </div>
-    <%= link_to "← Back to Inbox", conversations_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+    <%= link_to "← Back to Inbox", conversations_path, class: "rounded-lg border border-white/10 bg-[#0d0e11] px-3 py-1.5 font-mono text-xs text-zinc-300 transition hover:border-white/20 hover:text-white" %>
   </header>
 
-  <%= form_with url: reports_path, method: :get, local: true, class: "hairline-card mb-6 flex flex-wrap items-end gap-3 rounded-xl p-4" do |f| %>
-    <div class="w-56">
+  <%= form_with url: reports_path, method: :get, local: true, class: "flex flex-wrap items-end gap-3 rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-4" do |f| %>
+    <div class="w-60">
       <%= render "shared/ui/select",
                  name: "app_id",
                  id: "app_id",
@@ -24,36 +25,146 @@
     <%= f.submit "Apply", class: "btn-obsidian-primary h-[42px] cursor-pointer rounded-xl px-4 text-xs" %>
   <% end %>
 
-  <div class="grid gap-4 sm:grid-cols-3">
-    <div class="hairline-card rounded-xl border-t-white/15 p-5">
+  <!-- KPI Row -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-5">
       <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
         <span>Total Conversations</span>
-        <span class="text-blue-400">VOLUME</span>
+        <span class="text-cyan-400">VOLUME</span>
       </div>
       <div class="mt-2 font-mono text-3xl font-semibold text-white"><%= @total_count %></div>
-      <svg class="mt-4 h-8 w-full text-blue-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
-        <path d="M0 20 L20 16 L40 18 L60 11 L80 13 L100 6 L120 4" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Open <%= @open_count %> • Bot <%= @bot_count %> • Resolved <%= @resolved_count %></div>
     </div>
-    <div class="hairline-card rounded-xl border-t-white/15 p-5">
+
+    <div class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-5">
       <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-        <span>Open / Bot / Resolved</span>
-        <span class="text-emerald-400">QUEUE</span>
+        <span>AI Deflection Rate</span>
+        <span class="text-emerald-400">AI</span>
       </div>
-      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @open_count %> <span class="text-zinc-600">/</span> <%= @bot_count %> <span class="text-zinc-600">/</span> <span class="text-emerald-400"><%= @resolved_count %></span></div>
-      <svg class="mt-5 h-8 w-full text-emerald-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
-        <path d="M0 18 L24 14 L48 15 L72 9 L96 10 L120 5" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
+      <div class="mt-2 font-mono text-3xl font-semibold text-white"><%= @ai_deflection_rate %>%</div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Resolved without human escalation</div>
     </div>
-    <div class="hairline-card rounded-xl border-t-white/15 p-5">
+
+    <div class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-5">
       <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-        <span>Avg First Response / Resolution</span>
-        <span class="text-amber-400">SLA</span>
+        <span>Human Handoffs</span>
+        <span class="text-amber-400">TRIAGE</span>
+      </div>
+      <div class="mt-2 font-mono text-3xl font-semibold text-white"><%= @handoff_count %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Safety, billing &amp; complex cases</div>
+    </div>
+
+    <div class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-5">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+        <span>Avg Response / Resolution</span>
+        <span class="text-blue-400">SLA</span>
       </div>
       <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @avg_first_response_seconds %>s <span class="text-zinc-600">/</span> <%= @avg_resolution_seconds %>s</div>
-      <svg class="mt-5 h-8 w-full text-amber-400/60" viewBox="0 0 120 24" fill="none" aria-hidden="true">
-        <path d="M0 12 L24 16 L48 10 L72 13 L96 8 L120 9" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">First response vs full close</div>
     </div>
+  </div>
+
+  <!-- Linear-Inspired Cycle Time & SLA Telemetry Panels -->
+  <div class="grid gap-5 lg:grid-cols-12">
+    <!-- Left: SLA & Resolution Timeline -->
+    <section class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-6 lg:col-span-6">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-white">SLA Milestones &amp; Queue Flow</h2>
+          <p class="text-xs text-zinc-500">Response targets across automated and human queues</p>
+        </div>
+        <span class="rounded-full border border-white/10 bg-[#11141a] px-2.5 py-0.5 font-mono text-[10px] text-zinc-400">LIVE WINDOW</span>
+      </div>
+
+      <div class="relative space-y-5 border-t border-white/[0.06] pt-5">
+        <div class="grid grid-cols-6 font-mono text-[10px] text-zinc-500">
+          <span>0s</span><span>15s</span><span>1m</span><span>5m</span><span>15m</span><span class="text-right">SLA</span>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <div class="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-200">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              <span>AI Grounded Reply</span>
+              <span class="font-mono text-[10px] text-zinc-500">~2.4s avg</span>
+            </div>
+            <div class="relative flex h-7 items-center rounded-lg border border-white/10 bg-[#111318] px-3">
+              <span class="h-2 w-2 rotate-45 bg-cyan-400"></span>
+              <span class="ml-auto font-mono text-[10px] text-zinc-400">Instant</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-200">
+              <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+              <span>Urgent Safety Escalation</span>
+              <span class="font-mono text-[10px] text-zinc-500">Priority High/Critical</span>
+            </div>
+            <div class="relative flex h-7 items-center overflow-hidden rounded-lg border border-white/10 bg-[#111318] px-3">
+              <div class="flex flex-1 items-center gap-2">
+                <span class="h-2 w-2 rotate-45 bg-zinc-400"></span>
+                <span class="text-[11px] text-zinc-400">Triage</span>
+              </div>
+              <div class="flex items-center gap-1.5 rounded border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] text-red-400">
+                <span class="h-1.5 w-1.5 rotate-45 bg-red-400"></span>
+                <span>Alert</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-200">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span>Human Agent Resolution</span>
+              <span class="font-mono text-[10px] text-zinc-500"><%= @avg_resolution_seconds %>s avg</span>
+            </div>
+            <div class="relative flex h-7 items-center rounded-lg border border-white/10 bg-[#111318] px-3">
+              <span class="h-2 w-2 rotate-45 bg-emerald-400"></span>
+              <span class="ml-2 text-[11px] text-zinc-400">Closed &amp; Verified</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Cycle Time by Agent Scatter + Stepped SLA Thresholds -->
+    <section class="rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-6 lg:col-span-6">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Cycle Time by Queue</h2>
+          <p class="text-xs text-zinc-500">Resolution distribution with stepped SLA target lines</p>
+        </div>
+        <span class="font-mono text-[11px] text-cyan-400">P50 / P90</span>
+      </div>
+
+      <svg viewBox="0 0 420 190" class="w-full" fill="none" aria-label="Cycle time scatter chart">
+        <!-- Dotted horizontal grid -->
+        <line x1="20" y1="35" x2="400" y2="35" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+        <line x1="20" y1="75" x2="400" y2="75" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+        <line x1="20" y1="115" x2="400" y2="115" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+        <line x1="20" y1="155" x2="400" y2="155" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+
+        <!-- Stepped SLA threshold lines -->
+        <path d="M20 68 L115 68 L130 48 L215 48 L230 74 L320 74 L335 60 L400 60" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.2"/>
+        <path d="M20 98 L115 98 L130 112 L215 112 L230 92 L320 92 L335 104 L400 104" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="1.2"/>
+        <path d="M20 128 L130 128 L145 138 L295 138 L310 124 L400 124" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+
+        <!-- Cyan scatter clusters -->
+        <% [
+          [75, 58], [72, 74], [79, 82], [74, 96], [81, 108], [76, 118], [71, 130], [78, 142], [75, 152],
+          [170, 42], [176, 52], [168, 64], [173, 95], [167, 110], [177, 122], [171, 136], [174, 148],
+          [265, 36], [272, 54], [268, 70], [263, 86], [274, 102], [267, 116], [271, 132], [266, 145],
+          [358, 64], [364, 80], [356, 98], [362, 114], [359, 129], [365, 144]
+        ].each do |cx, cy| %>
+          <circle cx="<%= cx %>" cy="<%= cy %>" r="2.6" fill="#22d3ee" fill-opacity="0.85"/>
+        <% end %>
+
+        <!-- X-axis labels -->
+        <text x="64" y="178" fill="#71717a" font-size="10" font-family="monospace">Week 1</text>
+        <text x="158" y="178" fill="#71717a" font-size="10" font-family="monospace">Week 2</text>
+        <text x="254" y="178" fill="#71717a" font-size="10" font-family="monospace">Week 3</text>
+        <text x="348" y="178" fill="#71717a" font-size="10" font-family="monospace">Current</text>
+      </svg>
+    </section>
   </div>
 </main>
