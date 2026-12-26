@@ -166,6 +166,13 @@ module Ai
         body: notice_body
       ).call
 
+      Notifications::DispatchService.notify_conversation!(
+        conversation: conversation,
+        kind: "handoff",
+        title: "#{conversation.chat_number} escalated (#{priority})",
+        body: reason
+      )
+
       if %w[critical high].include?(priority)
         recipients = if conversation.assigned_agent
           [ conversation.assigned_agent ]

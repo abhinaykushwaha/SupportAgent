@@ -1,17 +1,8 @@
 <%
   show_notifications = current_agent.feature_enabled?(:notifications_enabled)
-  notif_items = if show_notifications
-    ConversationPolicy::Scope.new(current_agent, Conversation)
-      .resolve
-      .includes(:app, :contact)
-      .where(status: %w[open bot])
-      .where("priority IN ('high', 'critical') OR assigned_agent_id IS NULL")
-      .order(last_message_at: :desc, id: :desc)
-      .limit(6)
-  else
-    []
-  end
-  has_critical = notif_items.any? { |c| c.priority == "critical" }
+  notif_scope = show_notifications ? current_agent.agent_notifications.includes(:app, :conversation).order(created_at: :desc) : AgentNotification.none
+  unread_count = show_notifications ? current_agent.agent_notifications.unread.count : 0
+  notif_items = show_notifications ? notif_scope.limit(6) : []
 %>
 <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#07080a]/90 backdrop-blur-md">
   <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -40,34 +31,52 @@
     <div class="flex items-center gap-3">
       <% if show_notifications %>
         <details class="relative">
-          <summary aria-label="Notifications" class="relative flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/10 bg-[#11141a] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25 hover:text-white">
+          <summary aria-label="Notifications" class="relative flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/10 bg-[#0f1115] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25 hover:text-white">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <% if notif_items.any? %>
-              <span class="flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold text-white <%= has_critical ? 'bg-red-500' : 'bg-amber-500 text-black' %>">
-                <%= notif_items.size %>
+            <% if unread_count.positive? %>
+              <span class="flex h-4 min-w-4 items-center justify-center rounded-full bg-cyan-400 px-1 font-mono text-[10px] font-semibold text-black">
+                <%= unread_count %>
               </span>
             <% end %>
           </summary>
 
-          <div class="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-white/15 bg-[#11141a] shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Inbox Alerts</span>
-              <%= link_to "View Queue", conversations_path(queue: "urgent"), class: "font-mono text-[11px] text-blue-400 hover:underline" %>
+          <div class="absolute right-0 z-50 mt-2 w-96 overflow-hidden rounded-xl border border-white/15 bg-[#0f1115] shadow-2xl">
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                Alerts (<%= unread_count %> unread)
+              </span>
+              <div class="flex items-center gap-2">
+                <%= button_to "Read all", mark_all_read_notifications_path, method: :post, form: { class: "inline" }, class: "cursor-pointer font-mono text-[10px] text-cyan-400 hover:underline" %>
+                <span class="text-zinc-700">•</span>
+                <%= button_to "Unread all", mark_all_unread_notifications_path, method: :post, form: { class: "inline" }, class: "cursor-pointer font-mono text-[10px] text-zinc-400 hover:text-white hover:underline" %>
+              </div>
             </div>
+
             <% if notif_items.any? %>
-              <div class="divide-y divide-white/5">
-                <% notif_items.each do |conv| %>
-                  <%= link_to conversation_path(conv), class: "block px-4 py-3 transition hover:bg-white/5" do %>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-xs font-medium text-blue-400"><%= conv.chat_number %></span>
-                      <%= render "shared/status_badge", value: conv.priority %>
-                    </div>
-                    <p class="mt-1 truncate text-xs text-zinc-200"><%= conv.contact.name.presence || conv.contact.email || "Customer" %> • <%= conv.app.name %></p>
-                  <% end %>
+              <div class="max-h-80 divide-y divide-white/5 overflow-y-auto">
+                <% notif_items.each do |notif| %>
+                  <div class="flex items-start justify-between gap-2 px-4 py-3 transition hover:bg-white/5 <%= notif.read? ? 'opacity-60' : '' %>">
+                    <%= link_to conversation_path(notif.conversation), class: "min-w-0 flex-1" do %>
+                      <div class="flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full <%= notif.read? ? 'bg-zinc-600' : 'bg-cyan-400' %>"></span>
+                        <span class="truncate text-xs font-medium text-white"><%= notif.title %></span>
+                      </div>
+                      <p class="mt-0.5 truncate pl-3.5 font-mono text-[10px] text-zinc-400"><%= notif.app.name %> • <%= time_ago_in_words(notif.created_at) %> ago</p>
+                    <% end %>
+
+                    <%= button_to(notif.read? ? "Unread" : "Read",
+                                  toggle_read_notification_path(notif),
+                                  method: :patch,
+                                  form: { class: "shrink-0" },
+                                  class: "cursor-pointer rounded border border-white/10 bg-[#07080a] px-2 py-0.5 font-mono text-[10px] text-zinc-300 hover:border-white/25 hover:text-white") %>
+                  </div>
                 <% end %>
               </div>
+              <div class="border-t border-white/10 px-4 py-2 text-center">
+                <%= link_to "View all notifications →", notifications_path, class: "font-mono text-[11px] text-cyan-400 hover:underline" %>
+              </div>
             <% else %>
-              <div class="px-4 py-6 text-center text-xs text-zinc-500">All caught up — no urgent alerts.</div>
+              <div class="px-4 py-6 text-center text-xs text-zinc-500">All caught up — no notifications yet.</div>
             <% end %>
           </div>
         </details>

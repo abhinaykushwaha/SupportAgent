@@ -8,6 +8,7 @@ class Conversation < ApplicationRecord
   belongs_to :assigned_agent, class_name: "Agent", optional: true
 
   has_many :messages, dependent: :destroy
+  has_many :agent_notifications, dependent: :destroy
   has_many :conversation_tags, dependent: :destroy
   has_many :tags, through: :conversation_tags
   has_many :notes, dependent: :destroy

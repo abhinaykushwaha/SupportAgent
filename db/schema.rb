@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000016) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000017) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -58,6 +58,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000016) do
     t.index ["email"], name: "index_agent_invites_on_email"
     t.index ["invited_by_id"], name: "index_agent_invites_on_invited_by_id"
     t.index ["token_digest"], name: "index_agent_invites_on_token_digest", unique: true
+  end
+
+  create_table "agent_notifications", force: :cascade do |t|
+    t.bigint "app_id", null: false
+    t.bigint "agent_id", null: false
+    t.bigint "conversation_id", null: false
+    t.string "kind", default: "conversation_alert", null: false
+    t.string "title", null: false
+    t.string "body"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "read_at", "created_at"], name: "index_agent_notifs_on_agent_read_created"
+    t.index ["agent_id"], name: "index_agent_notifications_on_agent_id"
+    t.index ["app_id", "agent_id", "conversation_id"], name: "index_agent_notifs_on_app_agent_conv"
+    t.index ["app_id"], name: "index_agent_notifications_on_app_id"
+    t.index ["conversation_id"], name: "index_agent_notifications_on_conversation_id"
   end
 
   create_table "agent_sessions", force: :cascade do |t|
@@ -523,6 +540,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000016) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "agent_invites", "agents", column: "invited_by_id"
   add_foreign_key "agent_invites", "apps"
+  add_foreign_key "agent_notifications", "agents"
+  add_foreign_key "agent_notifications", "apps"
+  add_foreign_key "agent_notifications", "conversations"
   add_foreign_key "agent_sessions", "agents"
   add_foreign_key "app_memberships", "agents"
   add_foreign_key "app_memberships", "apps"

@@ -73,6 +73,12 @@ class PublicHelpController < ApplicationController
     end
 
     ConversationMailer.ticket_confirmation(conversation).deliver_later
+    Notifications::DispatchService.notify_conversation!(
+      conversation: conversation,
+      kind: "web_form",
+      title: "New request #{conversation.chat_number}",
+      body: subject
+    )
 
     flash[:submitted_ticket] = conversation.chat_number
     redirect_to public_help_path(app_slug: @app.slug), notice: "Support request #{conversation.chat_number} submitted. Check your email."

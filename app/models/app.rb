@@ -13,6 +13,7 @@ class App < ApplicationRecord
   has_many :saved_replies, dependent: :destroy
   has_many :data_tools, dependent: :destroy
   has_many :articles, dependent: :destroy
+  has_many :agent_notifications, dependent: :destroy
   has_many :chunks, dependent: :destroy
   has_many :audit_logs, dependent: :nullify
 

@@ -29,6 +29,13 @@ Rails.application.routes.draw do
   resources :saved_replies, only: %i[index create destroy]
   resources :articles, except: :show
   resources :reports, only: :index
+  resources :notifications, only: :index do
+    member { patch :toggle_read }
+    collection do
+      post :mark_all_read
+      post :mark_all_unread
+    end
+  end
   get "app_settings" => "app_settings#index", as: :app_settings
   patch "app_settings/:id" => "app_settings#update", as: :update_app_setting
   patch "app_settings/:id/agents/:agent_id" => "app_settings#update_agent", as: :update_app_agent_setting

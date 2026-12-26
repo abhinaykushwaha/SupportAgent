@@ -35,6 +35,13 @@ module Api
 
         if result[:created] && conversation.status == "bot" && !conversation.bot_muted?
           Ai::BotResponderJob.perform_later(conversation.id)
+        elsif result[:created] && conversation.status == "open"
+          Notifications::DispatchService.notify_conversation!(
+            conversation: conversation,
+            kind: "new_message",
+            title: "New reply on #{conversation.chat_number}",
+            body: result[:message].body.truncate(120)
+          )
         end
 
         status = result[:created] ? :created : :ok

@@ -4,6 +4,7 @@ class Agent < ApplicationRecord
   has_secure_password
 
   has_many :agent_sessions, dependent: :destroy
+  has_many :agent_notifications, dependent: :destroy
   has_many :app_memberships, dependent: :destroy
   has_many :apps, through: :app_memberships
   has_many :assigned_conversations, class_name: "Conversation", foreign_key: :assigned_agent_id, dependent: :nullify
