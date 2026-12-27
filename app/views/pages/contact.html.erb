@@ -3,13 +3,13 @@
 <% content_for :title, "Contact Us — SupportDesk" %>
 
 <main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-  <div class="mb-6 flex items-center justify-between">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
     <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
     <%= link_to "Register Your App →", register_path, class: "font-mono text-xs font-medium text-[#111318] hover:underline" %>
   </div>
 
   <div class="grid gap-8 lg:grid-cols-12">
-    <section class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm lg:col-span-7">
+    <section class="rounded-2xl border border-[#e5e2dc] bg-white p-5 shadow-sm sm:p-8 lg:col-span-7">
       <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Contact Us</span>
       <h1 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318]">Talk with our team</h1>
       <p class="mt-1.5 text-sm text-[#525866]">Questions about plans, onboarding your social or marketplace app, or custom security requirements? Send us a note below.</p>
@@ -70,23 +70,39 @@
 
     <aside class="space-y-4 lg:col-span-5">
       <div class="rounded-2xl border border-[#e5e2dc] bg-white p-6 shadow-xs">
-        <h2 class="text-sm font-semibold text-[#111318]">Response Times</h2>
-        <p class="mt-1.5 text-xs leading-relaxed text-[#525866]">We typically respond to onboarding and plan inquiries within 4 business hours.</p>
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e2dc] bg-[#faf9f6] text-[#9A7348]" aria-hidden="true">
+            <%= render "shared/icon", name: "clock", class: "h-4 w-4" %>
+          </span>
+          <h2 class="text-sm font-semibold text-[#111318]">Response Times</h2>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-[#525866]">We typically respond to onboarding and plan inquiries within 4 business hours.</p>
         <dl class="mt-4 space-y-2 border-t border-[#e5e2dc] pt-4 text-xs">
-          <div class="flex justify-between">
-            <dt class="text-[#525866]">Onboarding &amp; Sales</dt>
-            <dd class="font-mono text-[#111318]">hello@supportdesk.local</dd>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <dt class="inline-flex items-center gap-1.5 text-[#525866]">
+              <%= render "shared/icon", name: "mail", class: "h-3.5 w-3.5 shrink-0" %>
+              <span>Onboarding &amp; Sales</span>
+            </dt>
+            <dd class="break-all font-mono text-[#111318]">hello@supportdesk.local</dd>
           </div>
-          <div class="flex justify-between">
-            <dt class="text-[#525866]">Trust &amp; Security</dt>
-            <dd class="font-mono text-[#111318]">security@supportdesk.local</dd>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <dt class="inline-flex items-center gap-1.5 text-[#525866]">
+              <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 shrink-0" %>
+              <span>Trust &amp; Security</span>
+            </dt>
+            <dd class="break-all font-mono text-[#111318]">security@supportdesk.local</dd>
           </div>
         </dl>
       </div>
 
       <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6">
-        <h2 class="text-sm font-semibold text-[#111318]">Looking for help with a specific app?</h2>
-        <p class="mt-1.5 text-xs leading-relaxed text-[#525866]">If you are an end-user trying to recover an account on a partner app, please open the Support button directly inside that app or visit their Help Center link.</p>
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e2dc] bg-white text-[#111318]" aria-hidden="true">
+            <%= render "shared/icon", name: "lifebuoy", class: "h-4 w-4" %>
+          </span>
+          <h2 class="text-sm font-semibold text-[#111318]">Looking for help with a specific app?</h2>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-[#525866]">If you are an end-user trying to recover an account on a partner app, please open the Support button directly inside that app or visit their Help Center link.</p>
         <%= link_to "View System Status & Safety →", status_path, class: "mt-3 inline-block font-mono text-xs font-medium text-[#111318] hover:underline" %>
       </div>
     </aside>

@@ -3,13 +3,13 @@
 <% content_for :title, "Register Your App — SupportDesk" %>
 
 <main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-  <div class="mb-6 flex items-center justify-between">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
     <%= link_to "← Back to SupportDesk", root_path, class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>
     <%= link_to "Already approved? Sign In →", new_session_path, class: "font-mono text-xs font-medium text-[#111318] hover:underline" %>
   </div>
 
   <div class="grid overflow-hidden rounded-2xl border border-[#e5e2dc] bg-white shadow-md lg:grid-cols-12">
-    <aside class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+    <aside class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 p-5 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
       <span class="inline-flex items-center gap-1.5 rounded-full border border-[#e5e2dc] bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">
         Onboarding
       </span>
@@ -43,7 +43,7 @@
       </ol>
     </aside>
 
-    <section class="p-8 lg:col-span-7">
+    <section class="p-5 sm:p-8 lg:col-span-7">
       <%= render "shared/flash", surface: "paper" %>
 
       <%= form_with url: register_path, method: :post, local: true, class: "space-y-4" do |f| %>

@@ -1,12 +1,12 @@
 <% if msg.sender_type == "system" %>
-  <div id="<%= dom_id(msg) %>" data-message-id="<%= msg.id %>" class="flex items-center gap-3 py-1.5">
-    <span class="h-px flex-1 bg-white/[0.08]" aria-hidden="true"></span>
-    <div class="flex max-w-2xl items-center gap-2 rounded-xl border border-white/10 bg-[#11141a]/90 px-3.5 py-2 text-xs leading-snug text-zinc-300">
-      <%= render "shared/icon", name: "info", class: "h-3.5 w-3.5 shrink-0 text-cyan-400/80" %>
+  <div id="<%= dom_id(msg) %>" data-message-id="<%= msg.id %>" class="flex items-center justify-center gap-3 py-1.5">
+    <span class="hidden h-px flex-1 bg-white/[0.08] sm:block" aria-hidden="true"></span>
+    <div class="flex min-w-0 max-w-full items-start gap-2 rounded-xl border border-white/10 bg-[#11141a]/90 px-3 py-2 text-xs leading-snug text-zinc-300 sm:max-w-2xl sm:items-center sm:px-3.5">
+      <%= render "shared/icon", name: "info", class: "mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400/80 sm:mt-0" %>
       <span class="min-w-0 break-words"><%= msg.body %></span>
       <span class="shrink-0 whitespace-nowrap font-mono text-[10px] text-zinc-500">· <%= msg.created_at.strftime("%b %d, %H:%M") %></span>
     </div>
-    <span class="h-px flex-1 bg-white/[0.08]" aria-hidden="true"></span>
+    <span class="hidden h-px flex-1 bg-white/[0.08] sm:block" aria-hidden="true"></span>
   </div>
 <% else %>
   <%
@@ -44,19 +44,19 @@
     link_cls = is_bot ? "font-medium text-cyan-300 underline decoration-cyan-400/50 underline-offset-2 transition hover:text-cyan-200" : "font-medium text-blue-300 underline decoration-blue-400/50 underline-offset-2 transition hover:text-blue-200"
   %>
   <div id="<%= dom_id(msg) %>" data-message-id="<%= msg.id %>" class="flex <%= row_cls %>">
-    <div class="flex max-w-[88%] items-start gap-2.5 sm:max-w-[80%] <%= is_contact ? '' : 'flex-row-reverse' %>">
-      <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold <%= avatar_cls %>" aria-hidden="true">
+    <div class="flex max-w-[94%] items-start gap-2 sm:max-w-[80%] sm:gap-2.5 <%= is_contact ? '' : 'flex-row-reverse' %>">
+      <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-semibold sm:h-8 sm:w-8 sm:text-[11px] <%= avatar_cls %>" aria-hidden="true">
         <% if is_contact %>
           <%= contact_initials %>
         <% elsif is_bot %>
-          <%= render "shared/icon", name: "bot", class: "h-4 w-4" %>
+          <%= render "shared/icon", name: "bot", class: "h-3.5 w-3.5 sm:h-4 sm:w-4" %>
         <% else %>
-          <%= render "shared/icon", name: "headset", class: "h-4 w-4" %>
+          <%= render "shared/icon", name: "headset", class: "h-3.5 w-3.5 sm:h-4 sm:w-4" %>
         <% end %>
       </span>
 
-      <article class="min-w-0 rounded-2xl border px-4 py-3 <%= bubble_cls %>">
-        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px]">
+      <article class="min-w-0 rounded-2xl border px-3 py-2.5 sm:px-4 sm:py-3 <%= bubble_cls %>">
+        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 font-mono text-[11px]">
           <strong class="font-medium <%= role_text_cls %>"><%= role_label %></strong>
           <span class="whitespace-nowrap text-zinc-500" title="<%= msg.created_at.strftime('%Y-%m-%d %H:%M:%S %Z') %>">
             <%= msg.created_at.strftime("%b %d, %H:%M") %>

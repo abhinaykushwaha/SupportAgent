@@ -3,12 +3,12 @@ class HelpCenterController < ApplicationController
   before_action :load_app
 
   CATEGORIES = [
-    { slug: "account-recovery", title: "Account Recovery", description: "Reset passwords, unlock suspended profiles, and recover lost 2FA access.", keywords: %w[login password unlock recovery 2fa access] },
-    { slug: "security", title: "Hacked & Security", description: "Secure compromised accounts, review active sessions, and spot phishing.", keywords: %w[hacked security phish session authenticator] },
-    { slug: "verification", title: "Verification & Badges", description: "Blue check eligibility, ID verification, and creator badge renewals.", keywords: %w[verify verification blue badge check] },
-    { slug: "posts-visibility", title: "Posts & Visibility", description: "Understand reach, replies, media uploads, and content appeals.", keywords: %w[post reply visibility appeal media] },
-    { slug: "safety-reporting", title: "Safety & Harassment", description: "Report impersonation, abuse, threats, or urgent safety concerns.", keywords: %w[report abuse harassment impersonation safety block] },
-    { slug: "billing-payouts", title: "Billing & Payouts", description: "Subscriptions, creator revenue share, invoices, and refund policies.", keywords: %w[billing payment subscription payout refund] }
+    { slug: "account-recovery", icon: "key", title: "Account Recovery", description: "Reset passwords, unlock suspended profiles, and recover lost 2FA access.", keywords: %w[login password unlock recovery 2fa access] },
+    { slug: "security", icon: "shield", title: "Hacked & Security", description: "Secure compromised accounts, review active sessions, and spot phishing.", keywords: %w[hacked security phish session authenticator] },
+    { slug: "verification", icon: "badge-check", title: "Verification & Badges", description: "Blue check eligibility, ID verification, and creator badge renewals.", keywords: %w[verify verification blue badge check] },
+    { slug: "posts-visibility", icon: "eye", title: "Posts & Visibility", description: "Understand reach, replies, media uploads, and content appeals.", keywords: %w[post reply visibility appeal media] },
+    { slug: "safety-reporting", icon: "flag", title: "Safety & Harassment", description: "Report impersonation, abuse, threats, or urgent safety concerns.", keywords: %w[report abuse harassment impersonation safety block] },
+    { slug: "billing-payouts", icon: "credit-card", title: "Billing & Payouts", description: "Subscriptions, creator revenue share, invoices, and refund policies.", keywords: %w[billing payment subscription payout refund] }
   ].freeze
 
   def index

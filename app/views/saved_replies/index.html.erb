@@ -2,7 +2,7 @@
 <% content_for :title, "Saved Replies — SupportDesk" %>
 
 <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-  <header class="mb-5 flex items-center justify-between">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-semibold tracking-tight text-white">Saved Replies</h1>
       <p class="text-xs text-zinc-400">Reusable canned responses scoped per app.</p>
@@ -40,16 +40,16 @@
 
   <div class="space-y-2.5">
     <% @saved_replies.each do |sr| %>
-      <div class="hairline-card flex items-start justify-between gap-4 rounded-xl p-4">
-        <div>
-          <div class="flex items-center gap-2">
+      <div class="hairline-card flex flex-wrap items-start justify-between gap-4 rounded-xl p-4 sm:flex-nowrap">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
             <code class="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs text-blue-400">/<%= sr.shortcut %></code>
             <strong class="text-sm text-white"><%= sr.title %></strong>
             <span class="font-mono text-xs text-zinc-500"><%= sr.app.name %></span>
           </div>
-          <p class="mt-1.5 whitespace-pre-wrap text-sm text-zinc-300"><%= sr.body %></p>
+          <p class="mt-1.5 whitespace-pre-wrap break-words text-sm text-zinc-300"><%= sr.body %></p>
         </div>
-        <%= button_to "Delete", saved_reply_path(sr), method: :delete, class: "cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
+        <%= button_to "Delete", saved_reply_path(sr), method: :delete, class: "shrink-0 cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
       </div>
     <% end %>
   </div>

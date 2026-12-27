@@ -22,9 +22,9 @@
                  options: @apps.map { |a| [a.name, a.id] },
                  surface: "obsidian" %>
     </div>
-    <div>
+    <div class="w-full sm:w-56">
       <%= f.label :action_name, "Action", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.text_field :action_name, value: params[:action_name], placeholder: "e.g. agent.login", class: "mt-1.5 rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" %>
+      <%= f.text_field :action_name, value: params[:action_name], placeholder: "e.g. agent.login", class: "mt-1.5 w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" %>
     </div>
     <%= f.submit "Filter", class: "btn-obsidian-primary h-[42px] cursor-pointer rounded-xl px-4 text-xs" %>
   <% end %>

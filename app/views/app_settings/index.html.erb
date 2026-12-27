@@ -37,7 +37,7 @@
     </div>
 
     <!-- App Identity, Branding & Per-App Feature Toggles -->
-    <section class="hairline-card rounded-xl p-6">
+    <section class="hairline-card rounded-xl p-4 sm:p-6">
       <h2 class="mb-4 text-base font-semibold text-white">General, Branding &amp; Feature Toggles</h2>
       <%= form_with url: update_app_setting_path(@app), method: :patch, local: true, class: "space-y-5" do |f| %>
         <div class="grid gap-4 sm:grid-cols-2">
@@ -178,7 +178,7 @@
     </section>
 
     <!-- Per-Agent Feature Controls -->
-    <section class="hairline-card rounded-xl p-6">
+    <section class="hairline-card rounded-xl p-4 sm:p-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-semibold text-white">Team Agents &amp; Per-Agent Features</h2>
@@ -193,14 +193,14 @@
             <%= form_with url: update_app_agent_setting_path(@app, agent), method: :patch, local: true, class: "rounded-xl border border-white/10 bg-[#0b0d10] p-4 space-y-3" do |af| %>
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <strong class="text-sm text-white"><%= agent.name %></strong>
                     <span class="rounded border border-white/10 px-2 py-0.5 font-mono text-[10px] text-blue-400"><%= agent.role %></span>
                     <span class="rounded-full px-2 py-0.5 font-mono text-[10px] <%= agent.active? ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400' %>">
                       <%= agent.active? ? "active" : "disabled" %>
                     </span>
                   </div>
-                  <p class="mt-0.5 font-mono text-xs text-zinc-400"><%= agent.email %></p>
+                  <p class="mt-0.5 break-all font-mono text-xs text-zinc-400"><%= agent.email %></p>
                 </div>
                 <%= af.submit "Save Agent", class: "btn-obsidian-primary cursor-pointer rounded-lg px-3.5 py-1.5 text-xs" %>
               </div>
@@ -250,7 +250,7 @@
     <% if @app.self_service_data_tools_enabled? %>
       <%= render "shared/data_tools_panel", app: @app, data_tools: @data_tools, scope: :app %>
     <% else %>
-      <section class="hairline-card rounded-xl p-6">
+      <section class="hairline-card rounded-xl p-4 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-base font-semibold text-white">Read-Only Data Tools (MCP &amp; REST)</h2>
@@ -265,7 +265,7 @@
     <% end %>
 
     <!-- Widget Embed Snippet -->
-    <section class="hairline-card rounded-xl p-6">
+    <section class="hairline-card rounded-xl p-4 sm:p-6">
       <h2 class="text-base font-semibold text-white">Embed on Your Website</h2>
       <p class="mt-1 text-xs text-zinc-400">Add this snippet to your app layout so your users can open Support Chat and access your Help Center (<code class="font-mono text-zinc-200">/help/<%= @app.slug %></code>).</p>
       <pre class="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#0b0d10] p-4 font-mono text-xs text-blue-300">&lt;script

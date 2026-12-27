@@ -19,7 +19,7 @@
 
   <%= render "shared/flash", surface: "obsidian" %>
 
-  <div class="grid gap-4 sm:grid-cols-4">
+  <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
     <div class="hairline-card rounded-xl border-t-white/15 p-4">
       <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
         <span>Total Apps</span>
@@ -56,16 +56,16 @@
       <div class="space-y-3">
         <% @pending_apps.each do |app| %>
           <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/10 bg-[#11141a] p-4">
-            <div>
-              <div class="flex items-center gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
                 <strong class="text-sm text-white"><%= app.name %></strong>
                 <code class="rounded bg-[#0b0d10] px-1.5 py-0.5 font-mono text-xs text-blue-400"><%= app.slug %></code>
                 <span class="rounded border border-white/10 px-2 py-0.5 font-mono text-[10px] text-zinc-300"><%= app.active_plan&.name || "Starter" %></span>
               </div>
-              <div class="mt-1 font-mono text-xs text-zinc-400">
+              <div class="mt-1 break-words font-mono text-xs text-zinc-400">
                 Owner: <%= app.owner_email %> • Policy v<%= app.privacy_policy_version %> accepted <%= app.terms_accepted_at&.strftime("%Y-%m-%d %H:%M") %>
               </div>
-              <div class="mt-0.5 font-mono text-[11px] text-zinc-500">
+              <div class="mt-0.5 break-all font-mono text-[11px] text-zinc-500">
                 Domains: <%= Array(app.allowed_domains).join(", ").presence || "None" %>
               </div>
             </div>
@@ -80,7 +80,7 @@
   <% end %>
 
   <section class="hairline-card overflow-hidden rounded-xl">
-    <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3.5 sm:px-5">
       <h2 class="text-sm font-semibold text-white">All Customer Apps</h2>
       <%= link_to "View All →", admin_apps_path, class: "font-mono text-xs text-blue-400 hover:underline" %>
     </div>
@@ -113,7 +113,7 @@
   </section>
 
   <section class="hairline-card overflow-hidden rounded-xl">
-    <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3.5 sm:px-5">
       <h2 class="text-sm font-semibold text-white">Recent Platform Audit Events</h2>
       <%= link_to "Full Audit Log →", admin_audit_logs_path, class: "font-mono text-xs text-blue-400 hover:underline" %>
     </div>

@@ -59,7 +59,7 @@
         <span>Avg Response / Resolution</span>
         <span class="text-blue-400">SLA</span>
       </div>
-      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @avg_first_response_seconds %>s <span class="text-zinc-600">/</span> <%= @avg_resolution_seconds %>s</div>
+      <div class="mt-2 font-mono text-xl font-semibold text-white sm:text-2xl"><%= @avg_first_response_seconds %>s <span class="text-zinc-600">/</span> <%= @avg_resolution_seconds %>s</div>
       <div class="mt-1 font-mono text-[11px] text-zinc-500">P50 <%= @p50_resolution_seconds %>s • P90 <%= @p90_resolution_seconds %>s</div>
     </div>
   </div>
@@ -67,8 +67,8 @@
   <!-- Dynamic SLA Milestones & Cycle Time Telemetry -->
   <div class="grid gap-5 lg:grid-cols-12">
     <!-- Left: Live SLA Milestones & Queue Counts -->
-    <section class="hairline-card rounded-2xl p-6 lg:col-span-6">
-      <div class="mb-5 flex items-center justify-between">
+    <section class="hairline-card rounded-2xl p-4 sm:p-6 lg:col-span-6">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-white">SLA Milestones &amp; Queue Flow</h2>
           <p class="text-xs text-zinc-500">Live counts and response milestones from your database</p>
@@ -132,8 +132,8 @@
     </section>
 
     <!-- Right: Dynamic Cycle Time Scatter + Stepped P50/P90 -->
-    <section class="hairline-card rounded-2xl p-6 lg:col-span-6">
-      <div class="mb-4 flex items-center justify-between">
+    <section class="hairline-card rounded-2xl p-4 sm:p-6 lg:col-span-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-white">Cycle Time by Week</h2>
           <p class="text-xs text-zinc-500">Actual conversation response/resolution times (last 4 weeks)</p>

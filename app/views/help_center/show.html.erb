@@ -4,9 +4,9 @@
 
 <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
   <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2 font-mono text-xs text-[#525866]">
-      <%= link_to "#{@app.name} Help Center", help_center_path(app_slug: @app.slug), class: "hover:text-[#111318] hover:underline" %>
-      <span>/</span>
+    <div class="flex min-w-0 items-center gap-2 font-mono text-xs text-[#525866]">
+      <%= link_to "#{@app.name} Help Center", help_center_path(app_slug: @app.slug), class: "shrink-0 hover:text-[#111318] hover:underline" %>
+      <span class="shrink-0">/</span>
       <span class="truncate text-[#111318]"><%= @article.title %></span>
     </div>
     <div class="flex items-center gap-2">
@@ -16,7 +16,7 @@
   </nav>
 
   <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
-    <article class="rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-10 lg:col-span-8">
+    <article class="rounded-2xl border border-[#e5e2dc] bg-white p-5 shadow-sm sm:p-8 lg:col-span-8 lg:p-10">
       <h1 class="text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl"><%= @article.title %></h1>
       <p class="mt-2 font-mono text-xs text-[#525866]">Updated <%= @article.updated_at.strftime("%b %d, %Y") %></p>
 
@@ -24,7 +24,7 @@
         <strong class="font-semibold text-[#111318]">Security Reminder:</strong> Support agents will never ask for your password, 6-digit authenticator code, or recovery backup codes.
       </div>
 
-      <div class="mt-7 space-y-4 whitespace-pre-wrap text-[15px] leading-[1.75] text-[#272a34]"><%= @article.body %></div>
+      <div class="mt-7 space-y-4 whitespace-pre-wrap break-words text-[15px] leading-[1.75] text-[#272a34]"><%= @article.body %></div>
 
       <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#e5e2dc] pt-6">
         <span class="text-sm font-medium text-[#111318]">Was this guide helpful?</span>

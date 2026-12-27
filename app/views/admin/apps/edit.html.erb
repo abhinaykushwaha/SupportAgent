@@ -17,11 +17,11 @@
 
   <%= render "shared/flash", surface: "obsidian" %>
 
-  <section class="hairline-card rounded-xl p-6">
+  <section class="hairline-card rounded-xl p-4 sm:p-6">
     <%= render "form" %>
   </section>
 
-  <section class="hairline-card rounded-xl p-6">
+  <section class="hairline-card rounded-xl p-4 sm:p-6">
     <h2 class="text-base font-semibold text-white">Widget Embed Snippet</h2>
     <p class="mt-1 text-xs text-zinc-400">Paste this into your app layout with a short-lived (5-minute) ES256 token signed by your backend.</p>
     <pre class="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#0b0d10] p-4 font-mono text-xs text-blue-300">&lt;script
@@ -32,16 +32,16 @@
 &lt;/script&gt;</pre>
   </section>
 
-  <section class="hairline-card rounded-xl p-6">
+  <section class="hairline-card rounded-xl p-4 sm:p-6">
     <h2 class="mb-3 text-base font-semibold text-white">Assigned Agents</h2>
     <div class="space-y-2">
       <% @memberships.each do |m| %>
-        <div class="flex items-center justify-between rounded-lg border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 text-sm">
-          <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 text-sm">
+          <div class="min-w-0">
             <strong class="text-white"><%= m.agent.name %></strong>
-            <span class="ml-2 font-mono text-xs text-zinc-400"><%= m.agent.email %> (<%= m.role %>)</span>
+            <span class="ml-2 break-all font-mono text-xs text-zinc-400"><%= m.agent.email %> (<%= m.role %>)</span>
           </div>
-          <%= button_to "Remove", admin_app_membership_path(@app, m), method: :delete, class: "cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
+          <%= button_to "Remove", admin_app_membership_path(@app, m), method: :delete, class: "shrink-0 cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20" %>
         </div>
       <% end %>
       <% if @memberships.empty? %>

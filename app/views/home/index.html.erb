@@ -61,7 +61,7 @@
             <span>AI-First Support &amp; Community Safety</span>
           </div>
 
-          <h1 class="mt-6 text-4xl font-semibold tracking-[-0.025em] text-[#111318] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
+          <h1 class="mt-6 text-3xl font-semibold tracking-[-0.025em] text-[#111318] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
             Effortless customer care that feels human, fast, and safe.
           </h1>
 
@@ -94,24 +94,24 @@
 
           <dl class="mt-10 grid grid-cols-3 gap-3 border-t border-[#e5e2dc] pt-6 sm:gap-6">
             <div>
-              <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Active Brands</dt>
-              <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]"><%= @apps_count %></dd>
+              <dt class="font-mono text-[10px] uppercase tracking-wider text-[#525866] sm:text-[11px]">Active Brands</dt>
+              <dd class="mt-1 font-mono text-lg font-semibold text-[#111318] sm:text-2xl"><%= @apps_count %></dd>
             </div>
             <div>
-              <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Help Guides</dt>
-              <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]"><%= @published_articles_count %></dd>
+              <dt class="font-mono text-[10px] uppercase tracking-wider text-[#525866] sm:text-[11px]">Help Guides</dt>
+              <dd class="mt-1 font-mono text-lg font-semibold text-[#111318] sm:text-2xl"><%= @published_articles_count %></dd>
             </div>
             <div>
-              <dt class="font-mono text-[11px] uppercase tracking-wider text-[#525866]">Languages</dt>
-              <dd class="mt-1 font-mono text-2xl font-semibold text-[#111318]">4+</dd>
+              <dt class="font-mono text-[10px] uppercase tracking-wider text-[#525866] sm:text-[11px]">Languages</dt>
+              <dd class="mt-1 font-mono text-lg font-semibold text-[#111318] sm:text-2xl">4+</dd>
             </div>
           </dl>
         </div>
 
         <!-- Layered Product Showcase Visual -->
-        <div class="relative lg:col-span-6">
-          <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-zinc-100 shadow-2xl">
-            <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="relative min-w-0 lg:col-span-6">
+          <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-4 text-zinc-100 shadow-2xl sm:p-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
               <div class="flex items-center gap-2 font-mono text-xs text-zinc-300">
                 <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                 <span>SupportDesk Team Inbox</span>
@@ -120,21 +120,21 @@
             </div>
 
             <div class="space-y-2.5 text-xs">
-              <div class="flex items-center justify-between rounded-xl border border-white/10 bg-[#11141a] px-3.5 py-3">
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#11141a] px-3 py-2.5 sm:px-3.5 sm:py-3">
                 <div class="min-w-0 truncate">
                   <span class="font-mono text-blue-400">VIN-1042</span>
                   <span class="ml-2 font-medium text-white">Blue check verification inquiry</span>
                 </div>
                 <span class="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-400">High</span>
               </div>
-              <div class="flex items-center justify-between rounded-xl border border-white/10 bg-[#11141a] px-3.5 py-3">
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#11141a] px-3 py-2.5 sm:px-3.5 sm:py-3">
                 <div class="min-w-0 truncate">
                   <span class="font-mono text-blue-400">VIN-1041</span>
                   <span class="ml-2 font-medium text-white">Urgent hacked account recovery</span>
                 </div>
                 <span class="shrink-0 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] text-red-400">Critical</span>
               </div>
-              <div class="flex items-center justify-between rounded-xl border border-white/10 bg-[#11141a] px-3.5 py-3">
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#11141a] px-3 py-2.5 sm:px-3.5 sm:py-3">
                 <div class="min-w-0 truncate">
                   <span class="font-mono text-blue-400">EXA-1040</span>
                   <span class="ml-2 font-medium text-white">Two-factor login setup</span>
@@ -250,7 +250,7 @@
       <div class="mx-auto max-w-6xl space-y-20 px-4 sm:px-6">
         <div class="mx-auto max-w-2xl text-center">
           <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Product Showcase</span>
-          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Everything your customers and agents need in one place</h2>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">Everything your customers and agents need in one place</h2>
           <p class="mt-2 text-sm text-[#525866]">From self-service answers to urgent human escalations, every interaction feels calm, responsive, and personal.</p>
         </div>
 
@@ -269,7 +269,7 @@
             </ul>
           </div>
           <div class="lg:col-span-7">
-            <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-6 shadow-sm">
+            <div class="rounded-2xl border border-[#e5e2dc] bg-[#faf9f6] p-4 shadow-sm sm:p-6">
               <div class="grid gap-4 sm:grid-cols-2">
                 <div class="rounded-xl border border-[#e5e2dc] bg-white p-4">
                   <span class="font-mono text-[10px] uppercase tracking-wider text-[#9A7348]">Help Center</span>
@@ -291,21 +291,21 @@
         <!-- Showcase 2: Safety & Priority Triage -->
         <div class="grid items-center gap-10 lg:grid-cols-12">
           <div class="order-2 lg:order-1 lg:col-span-7">
-            <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-6 text-white shadow-xl">
-              <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-4 text-white shadow-xl sm:p-6">
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <span class="font-mono text-xs text-zinc-300">Automatic Safety &amp; Priority Triage</span>
                 <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-400">Active Protection</span>
               </div>
               <div class="space-y-3 text-xs">
-                <div class="flex items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 p-3.5">
-                  <div>
+                <div class="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 sm:flex-nowrap sm:items-center">
+                  <div class="min-w-0">
                     <strong class="block text-sm text-white">Crisis &amp; Self-Harm Detection</strong>
                     <span class="text-zinc-300">Displays 112 &amp; Tele-MANAS (14416) helplines and alerts human specialists immediately.</span>
                   </div>
                   <span class="shrink-0 rounded-full bg-red-500 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">CRITICAL</span>
                 </div>
-                <div class="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-                  <div>
+                <div class="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 sm:flex-nowrap sm:items-center">
+                  <div class="min-w-0">
                     <strong class="block text-sm text-white">Hacked Accounts &amp; Harassment</strong>
                     <span class="text-zinc-300">Automatically pauses AI and routes directly to your senior trust &amp; safety queue.</span>
                   </div>
@@ -330,34 +330,26 @@
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="max-w-2xl">
           <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Capabilities</span>
-          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Designed for high-trust communities and fast-moving teams.</h2>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">Designed for high-trust communities and fast-moving teams.</h2>
         </div>
 
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">In-App &amp; Mobile Support Chat</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Works seamlessly inside web apps, iOS, and Android with file attachments, chat history, and live updates.</p>
-          </div>
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">Multilingual AI Assistant</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Answers customer questions accurately in English, Hindi, Gujarati, and Hinglish using only your published guides.</p>
-          </div>
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">Automatic Safety &amp; Crisis Care</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Detects emergencies, hacked accounts, and abuse immediately—showing verified helplines and alerting your team.</p>
-          </div>
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">Organized 3-Pane Team Inbox</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Filter by Unassigned, Urgent, or Bot Active queues, collaborate with private notes, and respond with saved replies.</p>
-          </div>
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">Public Help Center &amp; Status Page</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Give users a searchable knowledge base, locked-out recovery form, and live system status &amp; safety center.</p>
-          </div>
-          <div class="glow-card-paper rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
-            <h3 class="text-sm font-semibold text-[#111318]">Email Continuity &amp; SLA Reports</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#525866]">Continue locked-out tickets over email and track first-response and resolution times from one clean dashboard.</p>
-          </div>
+          <% [
+            ["message", "In-App & Mobile Support Chat", "Works seamlessly inside web apps, iOS, and Android with file attachments, chat history, and live updates."],
+            ["globe", "Multilingual AI Assistant", "Answers customer questions accurately in English, Hindi, Gujarati, and Hinglish using only your published guides."],
+            ["shield", "Automatic Safety & Crisis Care", "Detects emergencies, hacked accounts, and abuse immediately—showing verified helplines and alerting your team."],
+            ["layout", "Organized 3-Pane Team Inbox", "Filter by Unassigned, Urgent, or Bot Active queues, collaborate with private notes, and respond with saved replies."],
+            ["book", "Public Help Center & Status Page", "Give users a searchable knowledge base, locked-out recovery form, and live system status & safety center."],
+            ["mail", "Email Continuity & SLA Reports", "Continue locked-out tickets over email and track first-response and resolution times from one clean dashboard."]
+          ].each do |icon_name, title, desc| %>
+            <div class="glow-card-paper group rounded-2xl border border-[#e5e2dc] bg-white p-6 transition hover:border-[#111318]/25 hover:shadow-sm">
+              <span class="mb-4 flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5e2dc] bg-[#faf9f6] text-[#111318] transition group-hover:border-[#111318] group-hover:bg-[#111318] group-hover:text-white" aria-hidden="true">
+                <%= render "shared/icon", name: icon_name, class: "h-4 w-4" %>
+              </span>
+              <h3 class="text-sm font-semibold text-[#111318]"><%= title %></h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#525866]"><%= desc %></p>
+            </div>
+          <% end %>
         </div>
       </div>
     </section>
@@ -367,7 +359,7 @@
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="mx-auto max-w-2xl text-center">
           <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Customer Reviews</span>
-          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Loved by support leads and founders</h2>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">Loved by support leads and founders</h2>
           <p class="mt-2 text-sm text-[#525866]">Real outcomes from teams handling thousands of daily community conversations.</p>
         </div>
 
@@ -401,7 +393,7 @@
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="text-center">
           <span class="font-mono text-xs uppercase tracking-wider text-[#9A7348]">Plans &amp; Quotas</span>
-          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#111318]">Transparent plans for every stage</h2>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">Transparent plans for every stage</h2>
           <p class="mx-auto mt-2 max-w-xl text-sm text-[#525866]">Start free with live human chat, or unlock 24/7 multilingual AI support, Help Center search, and Account Status Lookup.</p>
         </div>
 
@@ -414,9 +406,9 @@
                 </div>
               <% end %>
 
-              <div class="flex flex-1 flex-col justify-between p-7">
+              <div class="flex flex-1 flex-col justify-between p-5 sm:p-7">
                 <div>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-lg font-semibold text-[#111318]"><%= plan.name %></h3>
                     <% if plan.popular? %>
                       <span class="rounded-full border border-[#9A7348]/30 bg-[#9A7348]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#9A7348]">Popular</span>
@@ -429,23 +421,23 @@
                   <p class="mt-2 text-sm text-[#525866]"><%= plan.tagline %></p>
 
                   <ul class="mt-6 space-y-3 border-t border-[#e5e2dc] pt-5 text-sm text-[#111318]">
-                    <li class="flex items-center justify-between">
+                    <li class="flex items-center justify-between gap-2">
                       <span class="text-[#525866]">Team Agents</span>
                       <strong class="font-mono"><%= plan.max_agents %></strong>
                     </li>
-                    <li class="flex items-center justify-between">
+                    <li class="flex items-center justify-between gap-2">
                       <span class="text-[#525866]">Monthly Conversations</span>
                       <strong class="font-mono"><%= number_with_delimiter(plan.max_monthly_conversations) %></strong>
                     </li>
-                    <li class="flex items-center justify-between">
+                    <li class="flex items-center justify-between gap-2">
                       <span class="text-[#525866]">24/7 AI Support &amp; Safety</span>
                       <strong class="font-mono <%= plan.ai_bot_enabled? ? 'text-emerald-700' : 'text-[#525866]' %>"><%= plan.ai_bot_enabled? ? "Included" : "Human only" %></strong>
                     </li>
-                    <li class="flex items-center justify-between">
+                    <li class="flex items-center justify-between gap-2">
                       <span class="text-[#525866]">Account Status Lookup</span>
                       <strong class="font-mono <%= plan.data_tools_enabled? ? 'text-emerald-700' : 'text-[#525866]/60' %>"><%= plan.data_tools_enabled? ? "Included" : "—" %></strong>
                     </li>
-                    <li class="flex items-center justify-between">
+                    <li class="flex items-center justify-between gap-2">
                       <span class="text-[#525866]">Email Replies &amp; Threading</span>
                       <strong class="font-mono <%= plan.email_threading_enabled? ? 'text-emerald-700' : 'text-[#525866]/60' %>"><%= plan.email_threading_enabled? ? "Included" : "—" %></strong>
                     </li>
@@ -469,14 +461,19 @@
 
         <div class="mt-8 grid gap-4 sm:grid-cols-2">
           <% [
-            ["How quickly can we launch SupportDesk?", "Register your workspace, get approved, and embed the chat widget in your web or mobile app in minutes."],
-            ["Does AI ever handle sensitive or urgent cases alone?", "No. Hacked accounts, harassment, billing disputes, and crisis messages automatically hand off to your human agents."],
-            ["Can each app customize its own branding and features?", "Yes. Every app controls its own accent color, welcome text, team members, notifications, and feature toggles."],
-            ["Where do end-users find our Help Center?", "Each app gets its own dedicated Help Center link to embed directly inside its own website or mobile app."]
-          ].each do |q, a| %>
-            <div class="rounded-2xl border border-[#e5e2dc] bg-white p-5">
-              <h3 class="text-sm font-semibold text-[#111318]"><%= q %></h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#525866]"><%= a %></p>
+            ["clock", "How quickly can we launch SupportDesk?", "Register your workspace, get approved, and embed the chat widget in your web or mobile app in minutes."],
+            ["shield", "Does AI ever handle sensitive or urgent cases alone?", "No. Hacked accounts, harassment, billing disputes, and crisis messages automatically hand off to your human agents."],
+            ["layout", "Can each app customize its own branding and features?", "Yes. Every app controls its own accent color, welcome text, team members, notifications, and feature toggles."],
+            ["book", "Where do end-users find our Help Center?", "Each app gets its own dedicated Help Center link to embed directly inside its own website or mobile app."]
+          ].each do |icon_name, q, a| %>
+            <div class="flex items-start gap-3.5 rounded-2xl border border-[#e5e2dc] bg-white p-5">
+              <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e2dc] bg-[#faf9f6] text-[#9A7348]" aria-hidden="true">
+                <%= render "shared/icon", name: icon_name, class: "h-4 w-4" %>
+              </span>
+              <div>
+                <h3 class="text-sm font-semibold text-[#111318]"><%= q %></h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-[#525866]"><%= a %></p>
+              </div>
             </div>
           <% end %>
         </div>

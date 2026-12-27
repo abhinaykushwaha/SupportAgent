@@ -5,9 +5,9 @@
   notif_items = show_notifications ? notif_scope.limit(6) : []
 %>
 <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#07080a]/90 backdrop-blur-md">
-  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-    <div class="flex items-center gap-6">
-      <div class="flex items-center gap-3">
+  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+    <div class="flex min-w-0 items-center gap-3 sm:gap-6">
+      <div class="flex items-center gap-2 sm:gap-3">
         <details class="relative md:hidden">
           <summary aria-label="Open menu" class="flex cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-[#0f1115] p-1.5 text-zinc-300 hover:border-white/25 hover:text-white">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
@@ -50,7 +50,7 @@
       </nav>
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
       <% if show_notifications %>
         <details class="relative">
           <summary aria-label="Notifications" class="relative flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/10 bg-[#0f1115] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25 hover:text-white">

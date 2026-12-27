@@ -9,7 +9,7 @@
 <% from_num = pagination.key?(:from) ? pagination[:from].to_i : (total_count.zero? ? 0 : ((pagination[:page] - 1) * pagination[:per_page]) + 1) %>
 <% to_num = pagination.key?(:to) ? pagination[:to].to_i : [ pagination[:page] * pagination[:per_page], total_count ].min %>
 
-<nav aria-label="Pagination" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 font-mono text-xs <%= is_obsidian ? 'border-white/[0.08] bg-[#090a0c] text-zinc-400' : 'border-[#e5e2dc] bg-white text-[#525866]' %>">
+<nav aria-label="Pagination" class="flex flex-col items-start justify-between gap-3 rounded-xl border px-4 py-3 font-mono text-xs sm:flex-row sm:flex-wrap sm:items-center sm:py-2.5 <%= is_obsidian ? 'border-white/[0.08] bg-[#090a0c] text-zinc-400' : 'border-[#e5e2dc] bg-white text-[#525866]' %>">
   <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
     <% if total_count.positive? %>
       <span>

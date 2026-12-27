@@ -29,16 +29,16 @@
     <% end %>
 
     <!-- Hero Search -->
-    <section class="bg-paper-grid mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-12">
+    <section class="bg-paper-grid mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-5 shadow-sm sm:p-8 lg:p-12">
       <div class="mx-auto max-w-2xl text-center">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-[#e5e2dc] bg-[#faf9f6] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#9A7348]">
           <%= render "shared/icon", name: "book", class: "h-3.5 w-3.5" %>
           <%= @app.name %> Help Center
         </span>
-        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-[#111318] sm:text-4xl">How can we help you today?</h1>
+        <h1 class="mt-4 text-2xl font-semibold tracking-tight text-[#111318] sm:text-4xl">How can we help you today?</h1>
         <p class="mt-2 text-sm text-[#525866]">Find answers on account recovery, privacy controls, verification, and staying safe.</p>
 
-        <%= form_with url: help_center_path(app_slug: @app.slug), method: :get, local: true, class: "mt-6 grid gap-2.5 text-left sm:grid-cols-12" do |f| %>
+        <%= form_with url: help_center_path(app_slug: @app.slug), method: :get, local: true, class: "mt-6 grid items-center gap-2.5 text-left sm:grid-cols-12" do |f| %>
           <div class="sm:col-span-7">
             <%= render "shared/ui/input",
                        name: "q",
@@ -47,6 +47,7 @@
                        value: params[:q],
                        placeholder: "Search guides, e.g. hacked account or 2FA...",
                        icon: "search",
+                       class: "h-[42px]",
                        surface: "paper" %>
           </div>
           <div class="sm:col-span-3">
@@ -59,7 +60,7 @@
                        surface: "paper" %>
           </div>
           <div class="sm:col-span-2">
-            <%= f.submit "Search", class: "mt-0 sm:mt-0 w-full h-[42px] cursor-pointer rounded-xl bg-[#111318] px-4 text-sm font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
+            <%= f.submit "Search", class: "w-full h-[42px] cursor-pointer rounded-xl bg-[#111318] px-4 text-sm font-medium text-white shadow-xs transition hover:bg-[#272a34] active:scale-[0.98]" %>
           </div>
         <% end %>
 
@@ -92,7 +93,7 @@
                         class: "glow-card-paper group rounded-2xl border p-5 transition #{is_active ? 'border-[#111318] bg-white shadow-sm' : 'border-[#e5e2dc] bg-white hover:border-[#111318]/30 hover:shadow-xs'}" do %>
               <div class="flex items-center justify-between">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e2dc] bg-[#faf9f6] text-[#111318] transition group-hover:bg-[#111318] group-hover:text-white">
-                  <%= render "shared/icon", name: "book", class: "h-4 w-4" %>
+                  <%= render "shared/icon", name: cat[:icon] || "book", class: "h-4 w-4" %>
                 </span>
                 <span class="font-mono text-[11px] text-[#525866] group-hover:text-[#111318]">Explore →</span>
               </div>
