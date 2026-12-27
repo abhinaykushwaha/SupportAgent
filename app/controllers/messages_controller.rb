@@ -17,6 +17,36 @@ class MessagesController < ApplicationController
     end
 
     respond_to do |format|
+      format.turbo_stream do
+        contact = @conversation.contact
+        contact_name = helpers.contact_display_name(contact)
+        messages_count = @conversation.messages.for_app(@conversation.app_id).count
+        streams = []
+        if result[:created]
+          streams << turbo_stream.remove("messages_empty_state")
+          streams << turbo_stream.append(
+            "conversation_messages",
+            partial: "conversations/message",
+            locals: {
+              msg: result[:message],
+              contact_name: contact_name,
+              contact_initials: helpers.contact_initials(contact)
+            }
+          )
+        end
+        streams << turbo_stream.update("conversation_message_count", html: "#{messages_count} #{'message'.pluralize(messages_count)}")
+        streams << turbo_stream.replace(
+          "conversation_reply_form",
+          partial: "conversations/reply_form",
+          locals: { conversation: @conversation, contact_name: contact_name }
+        )
+        streams << turbo_stream.replace(
+          "toast-region",
+          partial: "shared/turbo_toast",
+          locals: { type: :notice, text: result[:created] ? "Reply sent." : "Reply already sent.", surface: "obsidian" }
+        )
+        render turbo_stream: streams
+      end
       format.html { redirect_to conversation_path(@conversation) }
       format.json do
         render json: {
@@ -35,6 +65,13 @@ class MessagesController < ApplicationController
     end
   rescue Messages::CreateService::ValidationError => e
     respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "toast-region",
+          partial: "shared/turbo_toast",
+          locals: { type: :alert, text: e.message, surface: "obsidian" }
+        ), status: :unprocessable_entity
+      end
       format.html { redirect_to conversation_path(@conversation), alert: e.message }
       format.json { render json: { error: e.message }, status: :unprocessable_entity }
     end

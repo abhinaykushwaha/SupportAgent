@@ -1,0 +1,6 @@
+<div id="conversation_tags_form">
+  <%= form_with url: conversation_tags_path(conversation), method: :post, class: "flex gap-2" do |f| %>
+    <%= f.text_field :name, placeholder: "Add tag...", required: true, class: "min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b0d10] px-3 py-2 text-xs text-white placeholder-zinc-500 transition focus:border-blue-500 focus:outline-none" %>
+    <%= f.submit "Add", class: "cursor-pointer rounded-xl border border-white/15 bg-[#171b23] px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white active:scale-[0.98]" %>
+  <% end %>
+</div>

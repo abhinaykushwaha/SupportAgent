@@ -69,11 +69,7 @@ class ConversationsController < ApplicationController
     @contact_conversation_count = Conversation.for_app(@conversation.app_id).where(contact_id: @conversation.contact_id).count
     @saved_replies = SavedReply.for_app(@conversation.app_id).order(:title)
     @app_tags = Tag.for_app(@conversation.app_id).order(:name)
-    @assignable_agents = Agent.where(active: true)
-                              .left_joins(:app_memberships)
-                              .where("agents.role = 'admin' OR app_memberships.app_id = ?", @conversation.app_id)
-                              .distinct
-                              .order(:name)
+    @assignable_agents = assignable_agents_for(@conversation)
 
     AuditLog.create!(
       app_id: @conversation.app_id,
@@ -126,6 +122,27 @@ class ConversationsController < ApplicationController
       created_at: Time.current
     )
 
-    redirect_to conversation_path(@conversation), notice: "Conversation updated."
+    respond_to do |format|
+      format.turbo_stream do
+        messages_count = @conversation.messages.for_app(@conversation.app_id).count
+        assignable_agents = assignable_agents_for(@conversation)
+        render turbo_stream: [
+          turbo_stream.replace("conversation_header", partial: "conversations/header", locals: { conversation: @conversation, messages_count: messages_count }),
+          turbo_stream.replace("conversation_controls", partial: "conversations/controls", locals: { conversation: @conversation, assignable_agents: assignable_agents }),
+          turbo_stream.replace("toast-region", partial: "shared/turbo_toast", locals: { type: :notice, text: "Conversation updated.", surface: "obsidian" })
+        ]
+      end
+      format.html { redirect_to conversation_path(@conversation), notice: "Conversation updated." }
+    end
+  end
+
+  private
+
+  def assignable_agents_for(conversation)
+    Agent.where(active: true)
+         .left_joins(:app_memberships)
+         .where("agents.role = 'admin' OR app_memberships.app_id = ?", conversation.app_id)
+         .distinct
+         .order(:name)
   end
 end

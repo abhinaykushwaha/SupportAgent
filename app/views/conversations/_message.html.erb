@@ -1,0 +1,81 @@
+<% if msg.sender_type == "system" %>
+  <div id="<%= dom_id(msg) %>" data-message-id="<%= msg.id %>" class="flex items-center gap-3 py-1.5">
+    <span class="h-px flex-1 bg-white/[0.08]" aria-hidden="true"></span>
+    <div class="flex max-w-2xl items-center gap-2 rounded-xl border border-white/10 bg-[#11141a]/90 px-3.5 py-2 text-xs leading-snug text-zinc-300">
+      <%= render "shared/icon", name: "info", class: "h-3.5 w-3.5 shrink-0 text-cyan-400/80" %>
+      <span class="min-w-0 break-words"><%= msg.body %></span>
+      <span class="shrink-0 whitespace-nowrap font-mono text-[10px] text-zinc-500">· <%= msg.created_at.strftime("%b %d, %H:%M") %></span>
+    </div>
+    <span class="h-px flex-1 bg-white/[0.08]" aria-hidden="true"></span>
+  </div>
+<% else %>
+  <%
+    is_contact = msg.sender_type == "contact"
+    is_bot = msg.sender_type == "bot"
+    row_cls = is_contact ? "justify-start" : "justify-end"
+    bubble_cls = if is_contact
+      "border-white/10 bg-[#11141a] text-zinc-100 rounded-tl-sm"
+    elsif is_bot
+      "border-cyan-500/25 bg-cyan-500/[0.07] text-cyan-50 rounded-tr-sm"
+    else
+      "border-blue-500/30 bg-blue-500/[0.11] text-blue-50 rounded-tr-sm"
+    end
+    avatar_cls = if is_contact
+      "border-white/15 bg-zinc-800 text-zinc-200"
+    elsif is_bot
+      "border-cyan-500/35 bg-cyan-500/15 text-cyan-300"
+    else
+      "border-blue-500/35 bg-blue-500/15 text-blue-300"
+    end
+    role_label = if is_contact
+      "#{contact_name} · Customer"
+    elsif is_bot
+      "AI Assistant · Bot"
+    else
+      "Support Agent"
+    end
+    role_text_cls = if is_contact
+      "text-zinc-300"
+    elsif is_bot
+      "text-cyan-300"
+    else
+      "text-blue-300"
+    end
+    link_cls = is_bot ? "font-medium text-cyan-300 underline decoration-cyan-400/50 underline-offset-2 transition hover:text-cyan-200" : "font-medium text-blue-300 underline decoration-blue-400/50 underline-offset-2 transition hover:text-blue-200"
+  %>
+  <div id="<%= dom_id(msg) %>" data-message-id="<%= msg.id %>" class="flex <%= row_cls %>">
+    <div class="flex max-w-[88%] items-start gap-2.5 sm:max-w-[80%] <%= is_contact ? '' : 'flex-row-reverse' %>">
+      <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold <%= avatar_cls %>" aria-hidden="true">
+        <% if is_contact %>
+          <%= contact_initials %>
+        <% elsif is_bot %>
+          <%= render "shared/icon", name: "bot", class: "h-4 w-4" %>
+        <% else %>
+          <%= render "shared/icon", name: "headset", class: "h-4 w-4" %>
+        <% end %>
+      </span>
+
+      <article class="min-w-0 rounded-2xl border px-4 py-3 <%= bubble_cls %>">
+        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px]">
+          <strong class="font-medium <%= role_text_cls %>"><%= role_label %></strong>
+          <span class="whitespace-nowrap text-zinc-500" title="<%= msg.created_at.strftime('%Y-%m-%d %H:%M:%S %Z') %>">
+            <%= msg.created_at.strftime("%b %d, %H:%M") %>
+          </span>
+        </div>
+        <div class="whitespace-pre-wrap break-words text-sm leading-relaxed"><%= format_safe_message(msg.body, link_class: link_cls) %></div>
+
+        <% if msg.attachments.attached? %>
+          <div class="mt-2.5 flex flex-wrap gap-2 border-t border-white/10 pt-2">
+            <% msg.attachments.each do |att| %>
+              <%= link_to rails_blob_path(att, disposition: "attachment"),
+                          class: "inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0b0d10]/70 px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-white/25 hover:text-white" do %>
+                <%= render "shared/icon", name: "paperclip", class: "h-3 w-3 text-zinc-400" %>
+                <span class="max-w-[200px] truncate"><%= att.filename %></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </article>
+    </div>
+  </div>
+<% end %>

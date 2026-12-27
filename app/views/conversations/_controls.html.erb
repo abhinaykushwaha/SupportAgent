@@ -1,0 +1,46 @@
+<section id="conversation_controls" class="hairline-card rounded-2xl p-5">
+  <h2 class="mb-3.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">Ticket Controls</h2>
+
+  <%= form_with url: conversation_path(conversation), method: :patch, class: "space-y-3.5" do |f| %>
+    <%= render "shared/ui/select",
+               name: "assigned_agent_id",
+               id: "assigned_agent_id",
+               label: "Assignee",
+               value: conversation.assigned_agent_id,
+               include_blank: "Unassigned",
+               options: assignable_agents.map { |a| [a.name, a.id] },
+               surface: "obsidian" %>
+    <%= render "shared/ui/select",
+               name: "status",
+               id: "status",
+               label: "Status",
+               value: conversation.status,
+               options: Conversation::STATUSES,
+               surface: "obsidian" %>
+    <%= render "shared/ui/select",
+               name: "priority",
+               id: "priority",
+               label: "Priority",
+               value: conversation.priority,
+               options: Conversation::PRIORITIES,
+               surface: "obsidian" %>
+    <%= f.submit "Update Conversation", class: "btn-obsidian-primary w-full cursor-pointer rounded-xl px-3.5 py-2.5 text-xs" %>
+  <% end %>
+
+  <dl class="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.08] pt-3 text-xs">
+    <div class="flex items-center justify-between gap-3 py-2">
+      <dt class="text-zinc-500">Channel</dt>
+      <dd class="font-mono text-zinc-200"><%= conversation_channel_label(conversation.channel) %></dd>
+    </div>
+    <div class="flex items-center justify-between gap-3 py-2">
+      <dt class="text-zinc-500">Created</dt>
+      <dd class="font-mono text-zinc-300"><%= conversation.created_at.strftime("%b %d, %Y %H:%M") %></dd>
+    </div>
+    <% if conversation.resolved_at.present? %>
+      <div class="flex items-center justify-between gap-3 py-2">
+        <dt class="text-zinc-500">Resolved</dt>
+        <dd class="font-mono text-emerald-300"><%= conversation.resolved_at.strftime("%b %d, %Y %H:%M") %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>

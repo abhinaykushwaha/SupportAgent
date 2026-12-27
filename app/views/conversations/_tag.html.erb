@@ -1,0 +1,4 @@
+<span id="<%= dom_id(tag) %>" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1 font-mono text-[11px] text-zinc-200">
+  <span><%= tag.name %></span>
+  <%= button_to "×", conversation_tag_path(conversation, tag), method: :delete, aria: { label: "Remove tag #{tag.name}" }, form: { class: "inline" }, class: "cursor-pointer text-zinc-500 transition hover:text-red-400" %>
+</span>

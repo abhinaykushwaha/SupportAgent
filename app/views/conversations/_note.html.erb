@@ -1,0 +1,11 @@
+<% note_initials = note.agent.name.to_s.split(/\s+/).first(2).map { |p| p[0] }.join.upcase.presence || "A" %>
+<div id="<%= dom_id(note) %>" class="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3.5">
+  <div class="mb-1.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-500/35 bg-amber-500/15 font-mono text-[10px] font-semibold text-amber-200"><%= note_initials %></span>
+      <span class="text-xs font-medium text-amber-200"><%= note.agent.name %></span>
+    </div>
+    <span class="font-mono text-[11px] text-amber-300/70"><%= note.created_at.strftime("%b %d, %H:%M") %></span>
+  </div>
+  <div class="whitespace-pre-wrap break-words pl-8 text-sm leading-relaxed text-amber-50/90"><%= note.body %></div>
+</div>

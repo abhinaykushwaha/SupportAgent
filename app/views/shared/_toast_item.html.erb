@@ -1,0 +1,35 @@
+<% is_alert = type.to_sym == :alert %>
+<% surface = local_assigns[:surface] || "obsidian" %>
+<%
+  card_classes = if surface == "obsidian"
+    is_alert ? "border-red-500/35 bg-[#12151c]/95 text-red-100 shadow-2xl shadow-black/60 backdrop-blur-md" : "border-emerald-500/35 bg-[#12151c]/95 text-emerald-100 shadow-2xl shadow-black/60 backdrop-blur-md"
+  else
+    is_alert ? "border-red-600/25 bg-white/95 text-red-950 shadow-lg backdrop-blur-md" : "border-emerald-600/25 bg-white/95 text-[#111318] shadow-lg backdrop-blur-md"
+  end
+
+  icon_ring_classes = if surface == "obsidian"
+    is_alert ? "border-red-500/45 bg-red-500/15 text-red-400" : "border-emerald-500/45 bg-emerald-500/15 text-emerald-400"
+  else
+    is_alert ? "border-red-600/35 bg-red-50 text-red-600" : "border-emerald-600/35 bg-emerald-50 text-emerald-600"
+  end
+
+  close_hover_classes = surface == "obsidian" ? "hover:bg-white/10 hover:text-white" : "hover:bg-black/5 hover:text-[#111318]"
+  icon_name = is_alert ? "alert" : "check"
+%>
+<div role="<%= is_alert ? 'alert' : 'status' %>"
+     data-controller="toast"
+     data-action="mouseenter->toast#pause mouseleave->toast#resume"
+     class="toast-enter pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm <%= card_classes %>">
+  <div class="flex min-w-0 items-center gap-3">
+    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border <%= icon_ring_classes %>" aria-hidden="true">
+      <%= render "shared/icon", name: icon_name, class: "h-3.5 w-3.5" %>
+    </span>
+    <span class="leading-snug"><%= text %></span>
+  </div>
+  <button type="button"
+          data-action="click->toast#dismiss"
+          aria-label="Dismiss notification"
+          class="shrink-0 cursor-pointer rounded-md p-1 opacity-60 transition <%= close_hover_classes %> hover:opacity-100">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>

@@ -18,6 +18,15 @@ export default class extends Controller {
 
     if (this.hasMessagesTarget) {
       this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+      this.messagesObserver = new MutationObserver((mutations) => {
+        const addedMessage = mutations.some((m) =>
+          Array.from(m.addedNodes).some((node) => node.nodeType === 1 && node.hasAttribute("data-message-id"))
+        )
+        if (addedMessage) {
+          this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+        }
+      })
+      this.messagesObserver.observe(this.messagesTarget, { childList: true })
     }
 
     if (this.hasConversationIdValue && this.conversationIdValue > 0) {
@@ -27,6 +36,7 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("keydown", this.keydownHandler)
+    if (this.messagesObserver) this.messagesObserver.disconnect()
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
     if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
     if (this.typingDebounceTimer) clearTimeout(this.typingDebounceTimer)
@@ -90,7 +100,9 @@ export default class extends Controller {
   }
 
   appendMessage(msg) {
-    if (!msg || !this.hasMessagesTarget || msg.id <= (this.lastMessageIdValue || 0)) return
+    if (!msg || !this.hasMessagesTarget) return
+    if (this.messagesTarget.querySelector(`[data-message-id="${msg.id}"]`)) return
+    if (msg.id <= (this.lastMessageIdValue || 0)) return
     this.lastMessageIdValue = msg.id
 
     if (msg.sender_type !== "agent") {
@@ -107,27 +119,36 @@ export default class extends Controller {
 
     if (senderType === "system") {
       const wrap = document.createElement("div")
-      wrap.className = "flex justify-center py-1"
+      wrap.id = `message_${msg.id}`
+      wrap.setAttribute("data-message-id", String(msg.id))
+      wrap.className = "flex items-center gap-3 py-1.5"
+
+      const leftLine = document.createElement("span")
+      leftLine.className = "h-px flex-1 bg-white/[0.08]"
+      leftLine.setAttribute("aria-hidden", "true")
 
       const pill = document.createElement("div")
-      pill.className = "inline-flex max-w-lg items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400"
+      pill.className = "flex max-w-2xl items-center gap-2 rounded-xl border border-white/10 bg-[#11141a]/90 px-3.5 py-2 text-xs leading-snug text-zinc-300"
 
       const text = document.createElement("span")
+      text.className = "min-w-0 break-words"
       text.textContent = msg.body || ""
-
       pill.appendChild(text)
+
       if (timeLabel) {
-        const sep = document.createElement("span")
-        sep.className = "text-zinc-600"
-        sep.textContent = "•"
         const time = document.createElement("span")
-        time.className = "shrink-0 text-zinc-500"
-        time.textContent = timeLabel
-        pill.appendChild(sep)
+        time.className = "shrink-0 whitespace-nowrap font-mono text-[10px] text-zinc-500"
+        time.textContent = `· ${timeLabel}`
         pill.appendChild(time)
       }
 
+      const rightLine = document.createElement("span")
+      rightLine.className = "h-px flex-1 bg-white/[0.08]"
+      rightLine.setAttribute("aria-hidden", "true")
+
+      wrap.appendChild(leftLine)
       wrap.appendChild(pill)
+      wrap.appendChild(rightLine)
       this.messagesTarget.appendChild(wrap)
       this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
       return
@@ -138,6 +159,8 @@ export default class extends Controller {
     const contactName = this.hasContactNameValue && this.contactNameValue ? this.contactNameValue : "Customer"
 
     const row = document.createElement("div")
+    row.id = `message_${msg.id}`
+    row.setAttribute("data-message-id", String(msg.id))
     row.className = `flex ${isContact ? "justify-start" : "justify-end"}`
 
     const inner = document.createElement("div")
@@ -166,7 +189,7 @@ export default class extends Controller {
     article.className = `min-w-0 rounded-2xl border px-4 py-3 ${bubblePalette}`
 
     const header = document.createElement("div")
-    header.className = "mb-1.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]"
+    header.className = "mb-1.5 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px]"
 
     const sender = document.createElement("strong")
     const roleColor = isContact ? "text-zinc-300" : isBot ? "text-cyan-300" : "text-blue-300"
@@ -178,7 +201,7 @@ export default class extends Controller {
         : "Support Agent"
 
     const time = document.createElement("span")
-    time.className = "text-zinc-500"
+    time.className = "whitespace-nowrap text-zinc-500"
     time.textContent = msg.created_at ? msg.created_at.slice(0, 16).replace("T", " ") : ""
 
     header.appendChild(sender)
@@ -186,7 +209,10 @@ export default class extends Controller {
 
     const body = document.createElement("div")
     body.className = "whitespace-pre-wrap break-words text-sm leading-relaxed"
-    body.textContent = msg.body || ""
+    const linkClass = isBot
+      ? "font-medium text-cyan-300 underline decoration-cyan-400/50 underline-offset-2 transition hover:text-cyan-200"
+      : "font-medium text-blue-300 underline decoration-blue-400/50 underline-offset-2 transition hover:text-blue-200"
+    this.renderSafeFormattedText(body, msg.body || "", linkClass)
 
     article.appendChild(header)
     article.appendChild(body)
@@ -195,6 +221,50 @@ export default class extends Controller {
     row.appendChild(inner)
     this.messagesTarget.appendChild(row)
     this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+  }
+
+  renderSafeFormattedText(container, text, linkClass) {
+    const tokenRegex = /(\*\*[^*\n]+\*\*|https:\/\/[^\s<>"']+|\/help\/[a-zA-Z0-9\-_\/]+)/g
+    let lastIndex = 0
+    let match
+
+    while ((match = tokenRegex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)))
+      }
+
+      const token = match[1]
+      if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+        const strong = document.createElement("strong")
+        strong.className = "font-semibold text-white"
+        strong.textContent = token.slice(2, -2)
+        container.appendChild(strong)
+      } else {
+        const cleanHref = token.replace(/[.,;:!?)]+$/, "")
+        const trailing = token.slice(cleanHref.length)
+        const isSafe = /^\/help\/[a-zA-Z0-9\-_/]+$/.test(cleanHref) || /^https:\/\/[^\s<>"']+$/.test(cleanHref)
+        if (isSafe) {
+          const link = document.createElement("a")
+          link.href = cleanHref
+          link.target = "_blank"
+          link.rel = "noopener noreferrer nofollow"
+          link.className = linkClass
+          link.textContent = cleanHref.startsWith("/help/") ? "Open Help Article →" : cleanHref
+          container.appendChild(link)
+        } else {
+          container.appendChild(document.createTextNode(cleanHref))
+        }
+        if (trailing) {
+          container.appendChild(document.createTextNode(trailing))
+        }
+      }
+
+      lastIndex = tokenRegex.lastIndex
+    }
+
+    if (lastIndex < text.length) {
+      container.appendChild(document.createTextNode(text.slice(lastIndex)))
+    }
   }
 
   handleTyping() {

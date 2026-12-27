@@ -105,7 +105,7 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
   end
 
   test "conversation detail page renders clear thread, quick actions, and circular toast icon" do
-    Message.create!(app: @support_app, conversation: @conv, sender_type: "bot", body: "AI draft response")
+    Message.create!(app: @support_app, conversation: @conv, sender_type: "bot", body: "Click **Post Property**.\nSee /help/vindhyaspaces/list-a-property <script>alert(1)</script>")
     Message.create!(app: @support_app, conversation: @conv, sender_type: "system", body: "Conversation escalated to human")
 
     get conversation_url(@conv)
@@ -119,6 +119,11 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Assign to me"
     assert_includes response.body, "Mark Resolved"
     assert_includes response.body, "AI Assistant · Bot"
+    assert_includes response.body, '<strong class="font-semibold text-white">Post Property</strong>'
+    assert_includes response.body, 'href="/help/vindhyaspaces/list-a-property"'
+    assert_includes response.body, "Open Help Article →"
+    assert_not_includes response.body, "<script>alert(1)</script>"
+    assert_includes response.body, "&lt;script&gt;alert(1)&lt;/script&gt;"
     assert_includes response.body, "Conversation escalated to human"
 
     patch conversation_url(@conv), params: { status: "resolved" }
@@ -126,6 +131,49 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "rounded-full border"
     assert_includes response.body, "Reopen"
+  end
+
+  test "conversation actions respond with turbo streams without redirecting" do
+    # Add private note via Turbo Stream
+    post conversation_notes_url(@conv), params: { body: "Turbo note body" }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, 'action="append" target="conversation_notes"'
+    assert_includes response.body, "Turbo note body"
+    assert_includes response.body, 'target="notes_count"'
+    assert_includes response.body, "Private note added."
+
+    # Send reply via Turbo Stream
+    post conversation_messages_url(@conv), params: { body: "Turbo reply text" }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, 'action="append" target="conversation_messages"'
+    assert_includes response.body, "Turbo reply text"
+    assert_includes response.body, "data-message-id="
+    assert_includes response.body, "Reply sent."
+
+    # Add tag via Turbo Stream
+    post conversation_tags_url(@conv), params: { name: "turbo-tag" }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, 'action="append" target="conversation_tags"'
+    assert_includes response.body, "turbo-tag"
+
+    # Remove tag via Turbo Stream
+    tag = Tag.for_app(@support_app.id).find_by!(name: "turbo-tag")
+    delete conversation_tag_url(@conv, tag), as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, %(action="remove" target="tag_#{tag.id}")
+    assert_includes response.body, 'id="tags_empty_state"'
+
+    # Update conversation status via Turbo Stream
+    patch conversation_url(@conv), params: { status: "resolved", assigned_agent_id: @agent.id }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, 'action="replace" target="conversation_header"'
+    assert_includes response.body, 'action="replace" target="conversation_controls"'
+    assert_includes response.body, "Conversation updated."
   end
 
   private

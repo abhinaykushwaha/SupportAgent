@@ -1,0 +1,12 @@
+<div id="toast-region">
+  <% if local_assigns[:text].present? %>
+    <div id="toast-container"
+         data-turbo-temporary
+         class="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-2 px-4">
+      <%= render "shared/toast_item",
+                 type: local_assigns.fetch(:type, :notice),
+                 text: text,
+                 surface: local_assigns.fetch(:surface, "obsidian") %>
+    </div>
+  <% end %>
+</div>
