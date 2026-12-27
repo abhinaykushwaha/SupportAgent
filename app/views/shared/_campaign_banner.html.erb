@@ -15,15 +15,16 @@
      data-campaign-banner-accent-value="<%= campaign.accent_color %>"
      data-campaign-banner-preview-value="<%= preview %>"
      class="<%= sticky ? 'sticky top-0 z-40 ' : '' %>border-b <%= preset_class %>">
-  <div class="mx-auto flex <%= compact ? 'max-w-full flex-wrap gap-2 px-3 py-2 text-[11px]' : 'max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6' %>">
+  <div class="mx-auto flex <%= compact ? 'max-w-full items-center justify-between gap-2 px-3 py-2 text-[11px]' : 'max-w-7xl items-center justify-between gap-2.5 px-3 py-2 text-xs sm:gap-3 sm:px-6' %>">
     <!-- Occasion Badge + Headline / Marquee -->
-    <div class="flex min-w-0 flex-1 items-center gap-2.5">
-      <span class="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider">
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+      <span class="<%= compact ? 'hidden' : 'hidden sm:inline-flex' %> shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider">
         <%= preview ? "Preview · " : "" %><%= PromotionalCampaign.occasion_label(campaign.occasion_type) %>
       </span>
 
       <% if campaign.enable_marquee? && !compact %>
-        <div class="campaign-marquee-viewport min-w-0 flex-1">
+        <span class="truncate font-medium tracking-tight sm:hidden"><%= campaign.headline %></span>
+        <div class="campaign-marquee-viewport hidden min-w-0 flex-1 sm:block">
           <div class="campaign-marquee-track font-medium tracking-tight">
             <span><%= campaign.headline %><% if campaign.subtext.present? %> <span class="opacity-70">— <%= campaign.subtext %></span><% end %></span>
             <span aria-hidden="true"><%= campaign.headline %><% if campaign.subtext.present? %> <span class="opacity-70">— <%= campaign.subtext %></span><% end %></span>
@@ -37,7 +38,7 @@
     </div>
 
     <!-- Countdown + Copy Code + CTA + Dismiss -->
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <% if campaign.show_countdown? && campaign.ends_at.present? && !compact %>
         <div class="hidden items-center gap-1 font-mono text-[11px] sm:flex" data-campaign-banner-target="countdownWrap" aria-label="Time remaining">
           <span class="rounded border border-white/15 bg-black/35 px-1.5 py-0.5"><span data-campaign-banner-target="days">00</span><span class="opacity-60">d</span></span>
@@ -48,12 +49,13 @@
       <% end %>
 
       <% if campaign.discount_code.present? %>
+        <% hide_code_on_mobile = campaign.cta_label.present? && safe_cta_href.present? %>
         <button type="button"
                 data-code="<%= campaign.discount_code %>"
                 data-campaign-banner-target="copyButton"
                 data-action="click->campaign-banner#copyCode"
                 aria-label="Copy discount code <%= campaign.discount_code %>"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-white/30 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide transition hover:border-white/60 hover:bg-white/20 active:scale-[0.98]">
+                class="<%= hide_code_on_mobile ? 'hidden sm:inline-flex' : 'inline-flex' %> cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-white/30 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide transition hover:border-white/60 hover:bg-white/20 active:scale-[0.98]">
           <span data-campaign-banner-target="copyLabel"><%= campaign.discount_code %></span>
           <svg class="h-3 w-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
@@ -64,13 +66,13 @@
                     safe_cta_href,
                     target: (external_cta ? "_blank" : nil),
                     rel: (external_cta ? "noopener noreferrer" : nil),
-                    class: "rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0b0d10] shadow-xs transition hover:bg-white/90 active:scale-[0.98]" %>
+                    class: "whitespace-nowrap rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0b0d10] shadow-xs transition hover:bg-white/90 active:scale-[0.98]" %>
       <% end %>
 
       <button type="button"
               data-action="click->campaign-banner#dismiss"
               aria-label="Dismiss promotional banner"
-              class="cursor-pointer rounded-md p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100">
+              class="shrink-0 cursor-pointer rounded-md p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100">
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
