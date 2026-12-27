@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   end
   get "app_settings" => "app_settings#index", as: :app_settings
   patch "app_settings/:id" => "app_settings#update", as: :update_app_setting
+  post "app_settings/:id/generate_widget_signing_key" => "app_settings#generate_widget_signing_key", as: :generate_widget_signing_key_app_setting
   patch "app_settings/:id/agents/:agent_id" => "app_settings#update_agent", as: :update_app_agent_setting
   post "app_settings/:app_id/data_tools/rotate_signing_key" => "app_data_tools#rotate_signing_key", as: :rotate_app_data_api_key
   post "app_settings/:app_id/data_tools/discover" => "app_data_tools#discover", as: :discover_app_data_tools
@@ -70,6 +71,7 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :rotate_signing_key
+        post :generate_widget_signing_key
       end
       resources :data_tools, only: %i[create update destroy] do
         collection { post :discover }

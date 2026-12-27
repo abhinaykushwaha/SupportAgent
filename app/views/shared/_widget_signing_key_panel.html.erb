@@ -1,0 +1,61 @@
+<%
+  is_admin = local_assigns.fetch(:scope, :admin) == :admin
+  generate_url = is_admin ? generate_widget_signing_key_admin_app_path(app) : generate_widget_signing_key_app_setting_path(app)
+  private_key_pem = local_assigns[:generated_private_key]
+  has_key = app.signing_public_key.present?
+  confirm_msg = has_key ? "Rotate the Widget ES256 signing key? Existing tokens signed with the previous private key will stop working immediately." : nil
+%>
+
+<section class="hairline-card rounded-xl p-4 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="text-base font-semibold text-white">Widget Signing Keypair (ES256)</h2>
+      <p class="mt-0.5 text-xs text-zinc-400">
+        Your backend signs 5-minute JWTs with the <strong class="text-zinc-200">private key</strong>; SupportDesk stores only the <strong class="text-zinc-200">public key</strong> to verify them.
+      </p>
+    </div>
+    <%= button_to(has_key ? "Regenerate ES256 Keypair" : "Generate ES256 Keypair",
+                  generate_url,
+                  method: :post,
+                  data: (confirm_msg ? { turbo_confirm: confirm_msg } : {}),
+                  class: "btn-obsidian-primary shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs") %>
+  </div>
+
+  <% if private_key_pem.present? %>
+    <div role="alert"
+         data-controller="clipboard"
+         class="mt-4 space-y-2.5 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-amber-200">
+          <%= render "shared/icon", name: "shield", class: "h-4 w-4 shrink-0 text-amber-300" %>
+          <span>One-Time Private Key — Copy Now</span>
+        </div>
+        <button type="button"
+                data-clipboard-target="button"
+                data-action="click->clipboard#copy"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1 font-mono text-[11px] font-medium text-amber-100 transition hover:bg-amber-500/30 active:scale-[0.98]">
+          <span data-clipboard-target="label">Copy Private Key</span>
+        </button>
+      </div>
+      <p class="text-xs leading-relaxed text-amber-100/80">
+        SupportDesk does <strong>not</strong> store this private key and will never show it again. Save it securely in your app backend <code class="font-mono text-amber-100">.env</code> (never commit it or expose it in frontend code).
+      </p>
+      <textarea readonly
+                rows="5"
+                aria-label="Generated ES256 private key PEM"
+                data-clipboard-target="source"
+                class="block w-full rounded-lg border border-amber-500/30 bg-[#0b0d10] p-3 font-mono text-xs text-amber-200 select-all focus:outline-none"><%= private_key_pem %></textarea>
+    </div>
+  <% end %>
+
+  <% if app.signing_public_key.present? %>
+    <div class="mt-4">
+      <span class="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">Active Public Key (stored by SupportDesk)</span>
+      <pre class="mt-1.5 overflow-x-auto rounded-lg border border-white/10 bg-[#0b0d10] p-3.5 font-mono text-xs text-emerald-300"><%= app.signing_public_key %></pre>
+    </div>
+  <% else %>
+    <p class="mt-4 rounded-lg border border-dashed border-white/10 p-3.5 text-center text-xs text-zinc-500">
+      No Widget signing key configured yet. Click <strong class="text-zinc-300">Generate ES256 Keypair</strong> above or paste an existing public key in the form.
+    </p>
+  <% end %>
+</section>

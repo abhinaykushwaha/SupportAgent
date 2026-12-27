@@ -108,6 +108,49 @@ class FeatureFlagsAndPagesTest < ActionDispatch::IntegrationTest
     assert_not @member.feature_enabled?(:notifications_enabled)
   end
 
+  test "app owner can generate ES256 widget signing keypair shown only once" do
+    other_app = App.create!(name: "OtherSocial", slug: "other-social", approval_status: "approved", active: true)
+    sign_in_agent(@owner)
+
+    post generate_widget_signing_key_app_setting_url(@support_app)
+    assert_response :success
+    assert_equal "no-store", response.headers["Cache-Control"]
+    assert_includes response.body, "One-Time Private Key"
+    assert_includes response.body, "BEGIN EC PRIVATE KEY"
+
+    @support_app.reload
+    assert_includes @support_app.signing_public_key.to_s, "BEGIN PUBLIC KEY"
+
+    match = response.body.match(/(-----BEGIN EC PRIVATE KEY-----.*?-----END EC PRIVATE KEY-----)/m)
+    assert match, "Expected generated EC private key PEM in response"
+    private_pem = CGI.unescapeHTML(match[1])
+    ec_private = OpenSSL::PKey::EC.new(private_pem)
+    assert_equal @support_app.signing_public_key.strip, ec_private.public_to_pem.strip
+
+    # Returned private key signs a valid JWT accepted by VerifyTokenService
+    token = JWT.encode(
+      { sub: "user_42", app_id: @support_app.slug, iat: Time.current.to_i, exp: 5.minutes.from_now.to_i },
+      ec_private,
+      "ES256"
+    )
+    verified = WidgetAuth::VerifyTokenService.new(app_slug: @support_app.slug, token: token).call
+    assert_equal "user_42", verified[:contact].external_user_id
+
+    # Private key is never persisted and never shown again on refresh
+    assert_not_includes @support_app.attributes.values.compact.join("\n"), "PRIVATE KEY"
+    assert AuditLog.exists?(app: @support_app, action: "app.widget_key_generated", actor_id: @owner.id)
+
+    get app_settings_url(app_id: @support_app.id)
+    assert_response :success
+    assert_not_includes response.body, "One-Time Private Key"
+    assert_not_includes response.body, "BEGIN EC PRIVATE KEY"
+
+    # Cross-app isolation
+    post generate_widget_signing_key_app_setting_url(other_app)
+    assert_response :not_found
+    assert_nil other_app.reload.signing_public_key
+  end
+
   private
 
   def sign_in_agent(agent)

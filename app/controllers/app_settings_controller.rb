@@ -2,17 +2,33 @@ class AppSettingsController < ApplicationController
   def index
     @apps = policy_scope(App).includes(:plan).order(:name)
     @app = params[:app_id].present? ? @apps.find_by(id: params[:app_id]) : @apps.first
-    if @app
-      authorize(@app, :show?)
-      @team_agents = Agent.joins(:app_memberships)
-                          .where(app_memberships: { app_id: @app.id })
-                          .distinct
-                          .order(:name)
-      @data_tools = @app.self_service_data_tools_enabled? ? @app.data_tools.order(:name) : []
-    else
-      @team_agents = []
-      @data_tools = []
-    end
+    load_index_context
+  end
+
+  def generate_widget_signing_key
+    @apps = policy_scope(App).includes(:plan).order(:name)
+    @app = @apps.find_param!(params[:id])
+    authorize @app, :update?
+
+    ec = OpenSSL::PKey::EC.generate("prime256v1")
+    @app.update!(signing_public_key: ec.public_to_pem)
+
+    AuditLog.create!(
+      app: @app,
+      actor_type: "Agent",
+      actor_id: Current.agent.id,
+      action: "app.widget_key_generated",
+      target_type: "App",
+      target_id: @app.id,
+      ip_address: request.remote_ip,
+      created_at: Time.current
+    )
+
+    load_index_context
+    @generated_widget_private_key = ec.to_pem
+    response.headers["Cache-Control"] = "no-store"
+    flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now â€” it is shown only once."
+    render :index
   end
 
   def update
@@ -101,5 +117,21 @@ class AppSettingsController < ApplicationController
     )
 
     redirect_to app_settings_path(app_id: @app.id), notice: "Permissions updated for #{agent.name}."
+  end
+
+  private
+
+  def load_index_context
+    if @app
+      authorize(@app, :show?)
+      @team_agents = Agent.joins(:app_memberships)
+                          .where(app_memberships: { app_id: @app.id })
+                          .distinct
+                          .order(:name)
+      @data_tools = @app.self_service_data_tools_enabled? ? @app.data_tools.order(:name) : []
+    else
+      @team_agents = []
+      @data_tools = []
+    end
   end
 end

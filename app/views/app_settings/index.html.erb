@@ -264,6 +264,9 @@
       </section>
     <% end %>
 
+    <!-- Widget Signing Keypair (ES256) -->
+    <%= render "shared/widget_signing_key_panel", app: @app, scope: :app, generated_private_key: @generated_widget_private_key %>
+
     <!-- Widget Embed Snippet -->
     <section class="hairline-card rounded-xl p-4 sm:p-6">
       <h2 class="text-base font-semibold text-white">Embed on Your Website</h2>

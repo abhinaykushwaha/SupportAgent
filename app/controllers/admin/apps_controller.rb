@@ -35,10 +35,7 @@ module Admin
 
     def edit
       @app = App.find_param!(params[:id])
-      @plans = Plan.catalog(include_inactive: true)
-      @data_tools = @app.data_tools.order(:name)
-      @memberships = @app.app_memberships.includes(:agent).order(:created_at)
-      @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
+      load_edit_context
     end
 
     def update
@@ -64,10 +61,7 @@ module Admin
         )
         redirect_to edit_admin_app_path(@app), notice: "App updated (Plan: #{@app.active_plan&.name || 'Default'})."
       else
-        @plans = Plan.catalog(include_inactive: true)
-        @data_tools = @app.data_tools.order(:name)
-        @memberships = @app.app_memberships.includes(:agent).order(:created_at)
-        @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
+        load_edit_context
         render :edit, status: :unprocessable_entity
       end
     end
@@ -137,7 +131,36 @@ module Admin
       redirect_to edit_admin_app_path(@app), notice: "ES256 Data API signing keypair rotated."
     end
 
+    def generate_widget_signing_key
+      @app = App.find_param!(params[:id])
+      ec = OpenSSL::PKey::EC.generate("prime256v1")
+      @app.update!(signing_public_key: ec.public_to_pem)
+
+      AuditLog.create!(
+        app: @app,
+        actor_type: "PlatformAdmin",
+        actor_id: Current.platform_admin.id,
+        action: "admin.app_widget_key_generated",
+        target_type: "App",
+        target_id: @app.id,
+        created_at: Time.current
+      )
+
+      load_edit_context
+      @generated_widget_private_key = ec.to_pem
+      response.headers["Cache-Control"] = "no-store"
+      flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now â€” it is shown only once."
+      render :edit
+    end
+
     private
+
+    def load_edit_context
+      @plans = Plan.catalog(include_inactive: true)
+      @data_tools = @app.data_tools.order(:name)
+      @memberships = @app.app_memberships.includes(:agent).order(:created_at)
+      @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
+    end
 
     def app_params
       params.require(:app).permit(

@@ -152,4 +152,25 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
     get admin_audit_logs_url
     assert_response :success
   end
+
+  test "platform admin can generate ES256 widget signing keypair shown only once" do
+    post admin_login_url, params: { email: @platform_admin.email, password: "super_secure_password_123" }
+    post admin_two_factor_url, params: { code: ROTP::TOTP.new(@platform_admin.otp_secret).now }
+
+    post generate_widget_signing_key_admin_app_url(@app1)
+    assert_response :success
+    assert_equal "no-store", response.headers["Cache-Control"]
+    assert_includes response.body, "One-Time Private Key"
+    assert_includes response.body, "BEGIN EC PRIVATE KEY"
+
+    @app1.reload
+    assert_includes @app1.signing_public_key.to_s, "BEGIN PUBLIC KEY"
+    assert AuditLog.exists?(app: @app1, action: "admin.app_widget_key_generated", actor_id: @platform_admin.id)
+
+    # Refresh does not expose private key again
+    get edit_admin_app_url(@app1)
+    assert_response :success
+    assert_not_includes response.body, "One-Time Private Key"
+    assert_not_includes response.body, "BEGIN EC PRIVATE KEY"
+  end
 end

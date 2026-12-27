@@ -21,6 +21,8 @@
     <%= render "form" %>
   </section>
 
+  <%= render "shared/widget_signing_key_panel", app: @app, scope: :admin, generated_private_key: @generated_widget_private_key %>
+
   <section class="hairline-card rounded-xl p-4 sm:p-6">
     <h2 class="text-base font-semibold text-white">Widget Embed Snippet</h2>
     <p class="mt-1 text-xs text-zinc-400">Paste this into your app layout with a short-lived (5-minute) ES256 token signed by your backend.</p>
