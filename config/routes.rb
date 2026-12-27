@@ -30,7 +30,10 @@ Rails.application.routes.draw do
   resources :articles, except: :show
   resources :reports, only: :index
   resources :notifications, only: :index do
-    member { patch :toggle_read }
+    member do
+      get :open
+      patch :toggle_read
+    end
     collection do
       post :mark_all_read
       post :mark_all_unread

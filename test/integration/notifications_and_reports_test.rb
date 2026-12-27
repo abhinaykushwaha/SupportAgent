@@ -69,6 +69,39 @@ class NotificationsAndReportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Alert 1"
   end
 
+  test "opening a notification automatically marks it read and redirects to conversation" do
+    n1 = AgentNotification.create!(app: @support_app, agent: @agent, conversation: @conv, kind: "handoff", title: "Open me")
+    n2 = AgentNotification.create!(app: @support_app, agent: @agent, conversation: @conv, kind: "new_message", title: "Keep unread")
+
+    get notifications_url
+    assert_response :success
+    assert_includes response.body, open_notification_path(n1)
+    assert_includes response.body, 'data-turbo-prefetch="false"'
+
+    # Prefetch requests do not mark notification as read
+    get open_notification_url(n1), headers: { "Sec-Purpose" => "prefetch" }
+    assert_redirected_to conversation_path(@conv)
+    assert_not n1.reload.read?
+
+    # Normal click marks only the clicked notification as read
+    get open_notification_url(n1)
+    assert_redirected_to conversation_path(@conv)
+    assert n1.reload.read?
+    assert_not n2.reload.read?
+
+    # Another agent cannot open this agent's notification
+    other_agent = Agent.create!(email: "other@pulse.local", name: "Other Agent", password: "secure_password_123", role: "agent")
+    other_agent.ensure_otp_secret!
+    other_agent.update!(otp_required_for_login: true)
+    AppMembership.create!(app: @support_app, agent: other_agent, role: "agent")
+    delete session_url
+    sign_in_agent(other_agent)
+
+    get open_notification_url(n2)
+    assert_response :not_found
+    assert_not n2.reload.read?
+  end
+
   private
 
   def sign_in_agent(agent)

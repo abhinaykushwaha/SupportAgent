@@ -18,6 +18,13 @@ class NotificationsController < ApplicationController
     @notifications, @pagination = paginate(scope, per_page: 25)
   end
 
+  def open
+    notification = Current.agent.agent_notifications.includes(:conversation).find_param!(params[:id])
+    authorize notification.conversation, :show?
+    notification.mark_read! unless prefetch_request?
+    redirect_to conversation_path(notification.conversation)
+  end
+
   def toggle_read
     notification = Current.agent.agent_notifications.find_param!(params[:id])
     if notification.read?
@@ -36,5 +43,13 @@ class NotificationsController < ApplicationController
   def mark_all_unread
     Current.agent.agent_notifications.read.update_all(read_at: nil)
     redirect_back fallback_location: notifications_path, notice: "All notifications marked as unread."
+  end
+
+  private
+
+  def prefetch_request?
+    request.headers["Sec-Purpose"].to_s.include?("prefetch") ||
+      request.headers["X-Purpose"] == "prefetch" ||
+      request.headers["X-Sec-Purpose"].to_s.include?("prefetch")
   end
 end

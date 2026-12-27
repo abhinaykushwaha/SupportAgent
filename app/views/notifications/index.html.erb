@@ -31,7 +31,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2.5">
             <span class="h-2 w-2 shrink-0 rounded-full <%= notif.read? ? 'bg-zinc-600' : 'bg-cyan-400' %>"></span>
-            <%= link_to notif.title, conversation_path(notif.conversation), class: "truncate text-sm font-medium text-white hover:text-cyan-300 hover:underline" %>
+            <%= link_to notif.title, open_notification_path(notif), data: { turbo_prefetch: false }, class: "truncate text-sm font-medium text-white hover:text-cyan-300 hover:underline" %>
             <span class="rounded border border-white/10 bg-[#0f1115] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400"><%= notif.app.name %></span>
           </div>
           <% if notif.body.present? %>
@@ -45,7 +45,7 @@
                         toggle_read_notification_path(notif),
                         method: :patch,
                         class: "cursor-pointer rounded-lg border border-white/10 bg-[#0f1115] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-white/25 hover:text-white") %>
-          <%= link_to "Open", conversation_path(notif.conversation), class: "rounded-lg border border-white/10 bg-[#090a0c] px-2.5 py-1 font-mono text-[11px] text-cyan-400 hover:border-cyan-400/40" %>
+          <%= link_to "Open", open_notification_path(notif), data: { turbo_prefetch: false }, class: "rounded-lg border border-white/10 bg-[#090a0c] px-2.5 py-1 font-mono text-[11px] text-cyan-400 hover:border-cyan-400/40" %>
         </div>
       </div>
     <% end %>
