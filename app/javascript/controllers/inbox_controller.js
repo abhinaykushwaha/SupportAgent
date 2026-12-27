@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["replyBody", "searchInput", "messages", "typingIndicator", "typingLabel"]
-  static values = { conversationId: Number, lastMessageId: Number }
+  static targets = ["replyBody", "searchInput", "messages", "typingIndicator", "typingLabel", "messageCount"]
+  static values = { conversationId: Number, lastMessageId: Number, contactName: String }
 
   connect() {
     this.keydownHandler = (event) => {
@@ -15,6 +15,10 @@ export default class extends Controller {
       }
     }
     window.addEventListener("keydown", this.keydownHandler)
+
+    if (this.hasMessagesTarget) {
+      this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+    }
 
     if (this.hasConversationIdValue && this.conversationIdValue > 0) {
       this.connectCable()
@@ -93,32 +97,103 @@ export default class extends Controller {
       this.hideTyping()
     }
 
+    if (this.hasMessageCountTarget) {
+      const next = (parseInt(this.messageCountTarget.textContent, 10) || 0) + 1
+      this.messageCountTarget.textContent = `${next} ${next === 1 ? "message" : "messages"}`
+    }
+
+    const senderType = msg.sender_type || "system"
+    const timeLabel = msg.created_at ? msg.created_at.slice(11, 16) : ""
+
+    if (senderType === "system") {
+      const wrap = document.createElement("div")
+      wrap.className = "flex justify-center py-1"
+
+      const pill = document.createElement("div")
+      pill.className = "inline-flex max-w-lg items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400"
+
+      const text = document.createElement("span")
+      text.textContent = msg.body || ""
+
+      pill.appendChild(text)
+      if (timeLabel) {
+        const sep = document.createElement("span")
+        sep.className = "text-zinc-600"
+        sep.textContent = "•"
+        const time = document.createElement("span")
+        time.className = "shrink-0 text-zinc-500"
+        time.textContent = timeLabel
+        pill.appendChild(sep)
+        pill.appendChild(time)
+      }
+
+      wrap.appendChild(pill)
+      this.messagesTarget.appendChild(wrap)
+      this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+      return
+    }
+
+    const isContact = senderType === "contact"
+    const isBot = senderType === "bot"
+    const contactName = this.hasContactNameValue && this.contactNameValue ? this.contactNameValue : "Customer"
+
+    const row = document.createElement("div")
+    row.className = `flex ${isContact ? "justify-start" : "justify-end"}`
+
+    const inner = document.createElement("div")
+    inner.className = `flex max-w-[88%] items-start gap-2.5 sm:max-w-[80%] ${isContact ? "" : "flex-row-reverse"}`
+
+    const avatar = document.createElement("span")
+    avatar.setAttribute("aria-hidden", "true")
+    const avatarPalette = isContact
+      ? "border-white/15 bg-zinc-800 text-zinc-200"
+      : isBot
+        ? "border-cyan-500/35 bg-cyan-500/15 text-cyan-300"
+        : "border-blue-500/35 bg-blue-500/15 text-blue-300"
+    avatar.className = `mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold ${avatarPalette}`
+    avatar.textContent = isContact
+      ? contactName.split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase() || "U"
+      : isBot
+        ? "AI"
+        : "AG"
+
     const article = document.createElement("article")
-    const isAgent = msg.sender_type === "agent"
-    article.className = isAgent
-      ? "rounded-lg border p-3.5 border-blue-500/25 bg-blue-500/10"
-      : "rounded-lg border p-3.5 border-white/10 bg-[#0b0d10]"
+    const bubblePalette = isContact
+      ? "border-white/10 bg-[#11141a] text-zinc-100 rounded-tl-sm"
+      : isBot
+        ? "border-cyan-500/25 bg-cyan-500/[0.07] text-cyan-50 rounded-tr-sm"
+        : "border-blue-500/30 bg-blue-500/[0.11] text-blue-50 rounded-tr-sm"
+    article.className = `min-w-0 rounded-2xl border px-4 py-3 ${bubblePalette}`
 
     const header = document.createElement("div")
-    header.className = "mb-1.5 flex items-center justify-between font-mono text-[11px] text-zinc-400"
+    header.className = "mb-1.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]"
 
     const sender = document.createElement("strong")
-    sender.className = `uppercase tracking-wider ${isAgent ? "text-blue-400" : "text-zinc-300"}`
-    sender.textContent = msg.sender_type || "system"
+    const roleColor = isContact ? "text-zinc-300" : isBot ? "text-cyan-300" : "text-blue-300"
+    sender.className = `font-medium ${roleColor}`
+    sender.textContent = isContact
+      ? `${contactName} · Customer`
+      : isBot
+        ? "AI Assistant · Bot"
+        : "Support Agent"
 
     const time = document.createElement("span")
+    time.className = "text-zinc-500"
     time.textContent = msg.created_at ? msg.created_at.slice(0, 16).replace("T", " ") : ""
 
     header.appendChild(sender)
     header.appendChild(time)
 
     const body = document.createElement("div")
-    body.className = "whitespace-pre-wrap text-sm leading-relaxed text-zinc-100"
+    body.className = "whitespace-pre-wrap break-words text-sm leading-relaxed"
     body.textContent = msg.body || ""
 
     article.appendChild(header)
     article.appendChild(body)
-    this.messagesTarget.appendChild(article)
+    inner.appendChild(avatar)
+    inner.appendChild(article)
+    row.appendChild(inner)
+    this.messagesTarget.appendChild(row)
     this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
   }
 

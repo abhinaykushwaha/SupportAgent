@@ -64,8 +64,9 @@ class ConversationsController < ApplicationController
     @conversation = Conversation.find_param!(params[:id])
     authorize @conversation
 
-    @messages = @conversation.messages.for_app(@conversation.app_id).order(id: :asc)
+    @messages = @conversation.messages.for_app(@conversation.app_id).with_attached_attachments.order(id: :asc)
     @notes = @conversation.notes.for_app(@conversation.app_id).includes(:agent).order(created_at: :asc)
+    @contact_conversation_count = Conversation.for_app(@conversation.app_id).where(contact_id: @conversation.contact_id).count
     @saved_replies = SavedReply.for_app(@conversation.app_id).order(:title)
     @app_tags = Tag.for_app(@conversation.app_id).order(:name)
     @assignable_agents = Agent.where(active: true)

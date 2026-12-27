@@ -104,6 +104,30 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "1–13"
   end
 
+  test "conversation detail page renders clear thread, quick actions, and circular toast icon" do
+    Message.create!(app: @support_app, conversation: @conv, sender_type: "bot", body: "AI draft response")
+    Message.create!(app: @support_app, conversation: @conv, sender_type: "system", body: "Conversation escalated to human")
+
+    get conversation_url(@conv)
+    assert_response :success
+    assert_includes response.body, "Conversation Thread"
+    assert_includes response.body, "Public Reply"
+    assert_includes response.body, "Visible to customer"
+    assert_includes response.body, "Private Notes"
+    assert_includes response.body, "Team only — hidden from customer"
+    assert_includes response.body, "Ticket Controls"
+    assert_includes response.body, "Assign to me"
+    assert_includes response.body, "Mark Resolved"
+    assert_includes response.body, "AI Assistant · Bot"
+    assert_includes response.body, "Conversation escalated to human"
+
+    patch conversation_url(@conv), params: { status: "resolved" }
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "rounded-full border"
+    assert_includes response.body, "Reopen"
+  end
+
   private
 
   def sign_in_agent(agent)
