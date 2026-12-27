@@ -4,20 +4,20 @@
 
 <main class="mx-auto flex min-h-screen max-w-md items-center justify-center px-4 py-12">
   <div class="w-full overflow-hidden rounded-2xl border border-[#e5e2dc] bg-white shadow-md">
-    <div class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 px-8 py-5">
-      <div class="flex items-center justify-between">
-        <div class="inline-flex items-center gap-1.5 rounded-full border border-[#e5e2dc] bg-white px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
-          <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 text-[#111318]" %>
+    <div class="border-b border-[#e5e2dc] bg-[#f3f1ec]/70 px-5 py-5 sm:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e5e2dc] bg-white px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525866]">
+          <%= render "shared/icon", name: "shield", class: "h-3.5 w-3.5 shrink-0 text-[#111318]" %>
           <span>TOTP Verification</span>
         </div>
-        <span class="font-mono text-[11px] text-[#525866]"><%= @agent.email %></span>
+        <span class="min-w-0 max-w-full truncate font-mono text-[11px] text-[#525866]" title="<%= @agent.email %>"><%= @agent.email %></span>
       </div>
 
       <h1 class="mt-4 text-2xl font-semibold tracking-tight text-[#111318]">Two-Factor Authentication</h1>
       <p class="mt-1 text-sm text-[#525866]">Enter the 6-digit code from your authenticator app.</p>
     </div>
 
-    <div class="p-8">
+    <div class="p-5 sm:p-8">
       <%= render "shared/flash", surface: "paper" %>
 
       <% if @provisioning_uri.present? %>
@@ -37,7 +37,7 @@
             </div>
           <% end %>
           <p class="text-[11px] text-[#525866]">Or enter this secret manually:</p>
-          <p class="mt-1 rounded border border-[#e5e2dc] bg-white px-3 py-2 text-center font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
+          <p class="mt-1 break-all rounded border border-[#e5e2dc] bg-white px-3 py-2 text-center font-mono text-xs text-[#111318] select-all"><%= @agent.otp_secret %></p>
         </div>
       <% end %>
 
