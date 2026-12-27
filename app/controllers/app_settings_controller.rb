@@ -8,8 +8,10 @@ class AppSettingsController < ApplicationController
                           .where(app_memberships: { app_id: @app.id })
                           .distinct
                           .order(:name)
+      @data_tools = @app.self_service_data_tools_enabled? ? @app.data_tools.order(:name) : []
     else
       @team_agents = []
+      @data_tools = []
     end
   end
 
@@ -20,7 +22,8 @@ class AppSettingsController < ApplicationController
     domains = params[:allowed_domains_text].to_s.split(/[\n,]+/).map(&:strip).reject(&:blank?).uniq
     branding = (@app.branding || {}).merge(
       "welcome_text" => params[:welcome_text].to_s.strip.presence || @app.branding&.dig("welcome_text"),
-      "primary_color" => params[:primary_color].to_s.strip.presence || @app.branding&.dig("primary_color") || "#0f172a"
+      "primary_color" => params.key?(:primary_color) ? (params[:primary_color].to_s.strip.presence || App::DEFAULT_WIDGET_COLOR) : (@app.branding&.dig("primary_color") || App::DEFAULT_WIDGET_COLOR),
+      "font_family" => params.key?(:font_family) ? (params[:font_family].to_s.strip.presence || "system") : (@app.branding&.dig("font_family") || "system")
     ).compact
 
     flags = (@app.feature_flags || {}).dup
@@ -32,15 +35,19 @@ class AppSettingsController < ApplicationController
       end
     end
 
-    @app.update!(
+    update_attrs = {
       name: params[:name].to_s.strip.presence || @app.name,
       allowed_domains: domains,
       branding: branding,
       signing_public_key: params[:signing_public_key].presence || @app.signing_public_key,
       ai_instructions: params[:ai_instructions],
-      data_api_base_url: params.key?(:data_api_base_url) ? params[:data_api_base_url].to_s.strip.presence : @app.data_api_base_url,
       feature_flags: flags
-    )
+    }
+    if @app.self_service_data_tools_enabled? && params.key?(:data_api_base_url)
+      update_attrs[:data_api_base_url] = params[:data_api_base_url].to_s.strip.presence
+    end
+
+    @app.update!(update_attrs)
 
     AuditLog.create!(
       app: @app,

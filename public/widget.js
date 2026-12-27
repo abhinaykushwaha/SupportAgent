@@ -7,7 +7,10 @@
 
   var host = script.getAttribute("data-host") || new URL(script.src).origin;
   var token = script.getAttribute("data-token") || "";
+  var initialColor = script.getAttribute("data-color") || "#0f172a";
+  if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(initialColor)) initialColor = "#0f172a";
   var isOpen = false;
+  var isExpanded = false;
 
   var btn = document.createElement("button");
   btn.type = "button";
@@ -21,7 +24,7 @@
     padding: "12px 18px",
     borderRadius: "9999px",
     border: "none",
-    backgroundColor: "#0f172a",
+    backgroundColor: initialColor,
     color: "#ffffff",
     fontFamily: "system-ui, sans-serif",
     fontSize: "14px",
@@ -65,16 +68,19 @@
         borderRadius: "0"
       });
     } else {
+      var targetWidth = isExpanded ? "520px" : "380px";
+      var targetHeight = isExpanded ? "660px" : "580px";
       Object.assign(iframe.style, {
         top: "auto",
         left: "auto",
         bottom: "76px",
         right: "20px",
-        width: "380px",
-        height: "580px",
+        width: targetWidth,
+        height: targetHeight,
         maxWidth: "calc(100vw - 24px)",
         maxHeight: "calc(100vh - 96px)",
-        borderRadius: "16px"
+        borderRadius: "16px",
+        transition: "width 220ms cubic-bezier(0.16, 1, 0.3, 1), height 220ms cubic-bezier(0.16, 1, 0.3, 1)"
       });
     }
   }
@@ -92,6 +98,13 @@
     if (event.data && event.data.type === "support:close") {
       isOpen = false;
       iframe.style.display = "none";
+    } else if (event.data && event.data.type === "support:resize") {
+      isExpanded = Boolean(event.data.expanded);
+      applyResponsiveLayout();
+    } else if (event.data && event.data.type === "support:theme" && typeof event.data.color === "string") {
+      if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(event.data.color)) {
+        btn.style.backgroundColor = event.data.color;
+      }
     }
   });
 

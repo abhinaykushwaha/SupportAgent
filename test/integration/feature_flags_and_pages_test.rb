@@ -34,6 +34,10 @@ class FeatureFlagsAndPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Inbox Alerts"
 
+    # Default widget branding falls back to current #0f172a theme and system font
+    assert_equal "#0f172a", @support_app.widget_primary_color
+    assert_equal "system", @support_app.widget_font_family
+
     patch update_app_setting_url(@support_app), params: {
       name: "PulseSocial Pro",
       allowed_domains_text: "https://pulsesocial.app",
@@ -53,6 +57,39 @@ class FeatureFlagsAndPagesTest < ActionDispatch::IntegrationTest
     assert_not @support_app.ai_bot_allowed?
     assert @support_app.feature_enabled?(:widget_enabled)
     assert_not @support_app.feature_enabled?(:email_notifications_enabled)
+    assert_equal "#111318", @support_app.widget_primary_color
+
+    # App owner updates widget theme color and font family
+    patch update_app_setting_url(@support_app), params: {
+      name: "PulseSocial Pro",
+      primary_color: "#2563EB",
+      font_family: "dm_sans"
+    }
+    assert_redirected_to app_settings_path(app_id: @support_app.id)
+    @support_app.reload
+    assert_equal "#2563EB", @support_app.widget_primary_color
+    assert_equal "dm_sans", @support_app.widget_font_family
+
+    get widget_url(app: @support_app.slug)
+    assert_response :success
+    assert_includes response.body, 'data-widget-accent-value="#2563EB"'
+    assert_includes response.body, "widget-font-dm_sans"
+    assert_includes response.body, "fonts.googleapis.com/css2?family=DM+Sans"
+
+    # Invalid hex color or unsupported font family rejected
+    patch update_app_setting_url(@support_app), params: { primary_color: "not-a-color" }
+    assert_redirected_to app_settings_path(app_id: @support_app.id)
+    assert_equal "#2563EB", @support_app.reload.widget_primary_color
+
+    patch update_app_setting_url(@support_app), params: { font_family: "comic_sans" }
+    assert_redirected_to app_settings_path(app_id: @support_app.id)
+    assert_equal "dm_sans", @support_app.reload.widget_font_family
+
+    # Clearing theme color resets to default #0f172a
+    patch update_app_setting_url(@support_app), params: { primary_color: "", font_family: "" }
+    assert_redirected_to app_settings_path(app_id: @support_app.id)
+    assert_equal "#0f172a", @support_app.reload.widget_primary_color
+    assert_equal "system", @support_app.widget_font_family
 
     patch update_app_agent_setting_url(@support_app, @member), params: {
       active: "0",

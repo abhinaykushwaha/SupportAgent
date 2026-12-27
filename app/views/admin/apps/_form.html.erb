@@ -30,15 +30,22 @@
     <%= f.text_area :allowed_domains_text, value: Array(@app.allowed_domains).join("\n"), rows: 2, placeholder: "http://localhost:3001\nhttps://app.example.com", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
   </div>
 
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="grid gap-4 sm:grid-cols-3">
     <div>
       <%= f.label :welcome_text, "Widget Welcome Text", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
       <%= f.text_field :welcome_text, value: @app.branding&.dig("welcome_text"), placeholder: "How can we help?", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
     </div>
     <div>
-      <%= f.label :primary_color, "Branding Accent Color", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.text_field :primary_color, value: @app.branding&.dig("primary_color") || "#0f172a", placeholder: "#0f172a", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
+      <%= f.label :primary_color, "Widget Theme Color", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.text_field :primary_color, value: @app.widget_primary_color, placeholder: "#0f172a", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
     </div>
+    <%= render "shared/ui/select",
+               name: "app[font_family]",
+               id: "app_font_family",
+               label: "Widget Font Family",
+               value: @app.widget_font_family,
+               options: App::WIDGET_FONTS.map { |key, spec| [spec[:label], key] },
+               surface: "obsidian" %>
   </div>
 
   <div>
@@ -56,10 +63,20 @@
     <%= f.text_area :ai_instructions, rows: 3, class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
   </div>
 
-  <label class="inline-flex items-center gap-2 text-sm text-zinc-300">
-    <%= f.check_box :active, class: "rounded border-white/20 bg-[#0b0d10]" %>
-    <span>Active</span>
-  </label>
+  <div class="space-y-3 border-t border-white/10 pt-4">
+    <%= render "shared/ui/toggle",
+               name: "app[self_service_data_tools_enabled]",
+               id: "app_self_service_data_tools_enabled",
+               label: "Allow App Self-Service Data Tools",
+               description: "When enabled, this app's admins can configure their Support Data API URL, ES256 signing key, and read-only MCP/REST data tools from App Settings.",
+               checked: @app.self_service_data_tools_enabled?,
+               surface: "obsidian" %>
+
+    <label class="inline-flex items-center gap-2 text-sm text-zinc-300">
+      <%= f.check_box :active, class: "rounded border-white/20 bg-[#0b0d10]" %>
+      <span>Active</span>
+    </label>
+  </div>
 
   <div>
     <%= f.submit class: "btn-obsidian-primary cursor-pointer rounded-lg px-4 py-2 text-sm" %>

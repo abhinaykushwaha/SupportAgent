@@ -44,8 +44,8 @@ module DataTools
       raise ToolCallError, e.message
     end
 
-    # Used exclusively by authenticated PlatformAdmin from the Admin test console.
-    def test_call(app:, tool:, admin:, params: {}, test_user_id: "admin_test_probe")
+    # Used by authenticated PlatformAdmin or enabled App Admin from their test console.
+    def test_call(app:, tool:, admin:, params: {}, test_user_id: "admin_test_probe", actor_type: "PlatformAdmin")
       raise ToolCallError, "App data API not configured" if app.data_api_base_url.blank? || app.data_api_private_key_pem.blank?
 
       sanitized_params = tool.sanitize_and_validate_arguments!(params)
@@ -57,11 +57,11 @@ module DataTools
       filtered_data = extract_and_filter!(response_body, tool)
       latency_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
 
-      log_audit(app: app, actor_type: "PlatformAdmin", actor_id: admin&.id, tool: tool, action: "data_tool.tested", ok: true)
+      log_audit(app: app, actor_type: actor_type, actor_id: admin&.id, tool: tool, action: "data_tool.tested", ok: true)
 
       { ok: true, data: filtered_data, latency_ms: latency_ms, protocol: tool.protocol, access_level: tool.access_level }
     rescue StandardError => e
-      log_audit(app: app, actor_type: "PlatformAdmin", actor_id: admin&.id, tool: tool, action: "data_tool.tested", ok: false) if tool
+      log_audit(app: app, actor_type: actor_type, actor_id: admin&.id, tool: tool, action: "data_tool.tested", ok: false) if tool
       { ok: false, error: e.message }
     end
 

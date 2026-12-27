@@ -48,12 +48,39 @@
                      value: @app.name,
                      required: true,
                      surface: "obsidian" %>
-          <%= render "shared/ui/input",
-                     name: "primary_color",
-                     id: "primary_color",
-                     label: "Widget Accent Color (Hex)",
-                     value: @app.branding&.dig("primary_color") || "#0f172a",
+          <div data-controller="color-picker">
+            <label for="primary_color" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400">Widget Theme Color (Default #0f172a)</label>
+            <div class="mt-1.5 flex items-center gap-2.5">
+              <input type="color"
+                     aria-label="Pick widget theme color"
+                     value="<%= @app.widget_primary_color.length == 4 ? '#0f172a' : @app.widget_primary_color %>"
+                     data-color-picker-target="swatch"
+                     data-action="input->color-picker#syncFromSwatch"
+                     class="h-[42px] w-12 shrink-0 cursor-pointer rounded-xl border border-white/10 bg-[#0b0d10] p-1">
+              <input type="text"
+                     name="primary_color"
+                     id="primary_color"
+                     value="<%= @app.widget_primary_color %>"
+                     placeholder="#0f172a"
+                     data-color-picker-target="hex"
+                     data-action="input->color-picker#syncFromHex"
+                     class="block w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white placeholder-zinc-500 transition focus:border-blue-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <%= render "shared/ui/select",
+                     name: "font_family",
+                     id: "font_family",
+                     label: "Widget Font Family",
+                     value: @app.widget_font_family,
+                     options: App::WIDGET_FONTS.map { |key, spec| [spec[:label], key] },
                      surface: "obsidian" %>
+          <div class="flex flex-col justify-center rounded-xl border border-white/10 bg-[#0b0d10] px-4 py-2.5">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Live Theme Defaults</span>
+            <span class="mt-0.5 text-xs text-zinc-400">Leave blank to keep <code class="font-mono text-zinc-200">#0f172a</code> and System Sans.</span>
+          </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
@@ -64,14 +91,21 @@
                      value: @app.branding&.dig("welcome_text"),
                      placeholder: "How can we help you today?",
                      surface: "obsidian" %>
-          <%= render "shared/ui/input",
-                     name: "data_api_base_url",
-                     id: "data_api_base_url",
-                     type: "url",
-                     label: "Account Lookup API URL (Optional)",
-                     value: @app.data_api_base_url,
-                     placeholder: "https://yourapp.com/support/v1",
-                     surface: "obsidian" %>
+          <% if @app.self_service_data_tools_enabled? %>
+            <%= render "shared/ui/input",
+                       name: "data_api_base_url",
+                       id: "data_api_base_url",
+                       type: "url",
+                       label: "Support Data API Base URL (HTTPS)",
+                       value: @app.data_api_base_url,
+                       placeholder: "https://yourapp.com/support/v1",
+                       surface: "obsidian" %>
+          <% else %>
+            <div class="flex flex-col justify-center rounded-xl border border-white/10 bg-[#0b0d10] px-4 py-2.5">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Support Data API (Read-Only)</span>
+              <span class="mt-0.5 text-xs text-zinc-400">Managed by Platform Admin</span>
+            </div>
+          <% end %>
         </div>
 
         <%= render "shared/ui/textarea",
@@ -212,6 +246,23 @@
         <p class="text-xs text-zinc-500">No agents assigned directly to this app yet.</p>
       <% end %>
     </section>
+
+    <% if @app.self_service_data_tools_enabled? %>
+      <%= render "shared/data_tools_panel", app: @app, data_tools: @data_tools, scope: :app %>
+    <% else %>
+      <section class="hairline-card rounded-xl p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Read-Only Data Tools (MCP &amp; REST)</h2>
+            <p class="mt-1 text-xs text-zinc-400">
+              Self-service configuration for your Support Data API, ES256 signing key, and read-only tools is currently disabled by the platform admin.
+              Ask your platform administrator to enable <strong class="text-zinc-200">Allow App Self-Service Data Tools</strong> for <%= @app.name %>.
+            </p>
+          </div>
+          <span class="rounded-full border border-zinc-500/30 bg-zinc-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">Admin Controlled</span>
+        </div>
+      </section>
+    <% end %>
 
     <!-- Widget Embed Snippet -->
     <section class="hairline-card rounded-xl p-6">

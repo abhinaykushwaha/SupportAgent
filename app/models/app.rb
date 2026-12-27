@@ -2,6 +2,16 @@ class App < ApplicationRecord
   include PublicUid
 
   APPROVAL_STATUSES = %w[pending approved rejected].freeze
+  DEFAULT_WIDGET_COLOR = "#0f172a".freeze
+  HEX_COLOR_FORMAT = /\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/
+  WIDGET_FONTS = {
+    "system" => { label: "System Default (Inter / Sans)", google_family: nil },
+    "inter" => { label: "Inter", google_family: "Inter:wght@400;500;600;700" },
+    "plus_jakarta_sans" => { label: "Plus Jakarta Sans", google_family: "Plus+Jakarta+Sans:wght@400;500;600;700" },
+    "dm_sans" => { label: "DM Sans", google_family: "DM+Sans:wght@400;500;600;700" },
+    "georgia" => { label: "Georgia Serif", google_family: nil },
+    "jetbrains_mono" => { label: "JetBrains Mono", google_family: "JetBrains+Mono:wght@400;500;600" }
+  }.freeze
 
   has_public_uid prefix: "app"
   before_validation :assign_default_slug, on: :create
@@ -20,11 +30,13 @@ class App < ApplicationRecord
   has_many :articles, dependent: :destroy
   has_many :agent_notifications, dependent: :destroy
   has_many :chunks, dependent: :destroy
+  has_many :promotional_campaigns, dependent: :destroy
   has_many :audit_logs, dependent: :nullify
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9\-_]+\z/ }
   validates :approval_status, presence: true, inclusion: { in: APPROVAL_STATUSES }
+  validate :validate_widget_branding
 
   scope :approved, -> { where(approval_status: "approved", active: true) }
   scope :pending_approval, -> { where(approval_status: "pending") }
@@ -48,6 +60,11 @@ class App < ApplicationRecord
     active_plan.data_tools_enabled?
   end
 
+  def self_service_data_tools_enabled?
+    flags = feature_flags || {}
+    ActiveModel::Type::Boolean.new.cast(flags["self_service_data_tools_enabled"])
+  end
+
   FEATURES = %w[
     ai_bot_enabled
     widget_enabled
@@ -68,7 +85,36 @@ class App < ApplicationRecord
     cleaned.first(3).upcase.presence || "SUP"
   end
 
+  def widget_primary_color
+    raw = branding&.dig("primary_color").to_s.strip
+    raw.match?(HEX_COLOR_FORMAT) ? raw : DEFAULT_WIDGET_COLOR
+  end
+
+  def widget_font_family
+    raw = branding&.dig("font_family").to_s.strip
+    WIDGET_FONTS.key?(raw) ? raw : "system"
+  end
+
+  def widget_google_font_url
+    family = WIDGET_FONTS.dig(widget_font_family, :google_family)
+    return nil if family.blank?
+
+    "https://fonts.googleapis.com/css2?family=#{family}&display=swap"
+  end
+
   private
+
+  def validate_widget_branding
+    raw_color = branding&.dig("primary_color").to_s.strip
+    if raw_color.present? && !raw_color.match?(HEX_COLOR_FORMAT)
+      errors.add(:base, "Widget theme color must be a valid hex color like #0f172a")
+    end
+
+    raw_font = branding&.dig("font_family").to_s.strip
+    if raw_font.present? && !WIDGET_FONTS.key?(raw_font)
+      errors.add(:base, "Widget font family is not supported")
+    end
+  end
 
   def assign_default_slug
     return if slug.present? || name.blank?
