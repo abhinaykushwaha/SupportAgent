@@ -9,7 +9,7 @@ class ArticlePolicy < ApplicationPolicy
     def resolve
       return scope.none if user.nil? || !user.active?
 
-      scope.where(app_id: user.app_ids)
+      scope.where(app_id: user.app_id)
     end
   end
 end

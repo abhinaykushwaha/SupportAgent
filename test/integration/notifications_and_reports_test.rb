@@ -3,7 +3,7 @@ require "test_helper"
 class NotificationsAndReportsTest < ActionDispatch::IntegrationTest
   setup do
     @support_app = App.create!(name: "PulseSocial", slug: "pulse-social", approval_status: "approved", active: true)
-    @agent = Agent.create!(email: "notif@pulse.local", name: "Notif Agent", password: "secure_password_123", role: "agent")
+    @agent = Agent.create!(app: @support_app, email: "notif@pulse.local", name: "Notif Agent", password: "secure_password_123", role: "agent")
     @agent.ensure_otp_secret!
     @agent.update!(otp_required_for_login: true)
     AppMembership.create!(app: @support_app, agent: @agent, role: "agent")
@@ -90,7 +90,7 @@ class NotificationsAndReportsTest < ActionDispatch::IntegrationTest
     assert_not n2.reload.read?
 
     # Another agent cannot open this agent's notification
-    other_agent = Agent.create!(email: "other@pulse.local", name: "Other Agent", password: "secure_password_123", role: "agent")
+    other_agent = Agent.create!(app: @support_app, email: "other@pulse.local", name: "Other Agent", password: "secure_password_123", role: "agent")
     other_agent.ensure_otp_secret!
     other_agent.update!(otp_required_for_login: true)
     AppMembership.create!(app: @support_app, agent: other_agent, role: "agent")

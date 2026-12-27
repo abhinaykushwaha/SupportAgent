@@ -40,9 +40,11 @@ class AgentInvite < ApplicationRecord
   end
 
   def accept!(name:, password:)
+    raise ActiveRecord::RecordInvalid, self if app.blank?
+
     transaction do
-      agent = Agent.create!(email: email, name: name, password: password, role: role)
-      AppMembership.create!(app: app, agent: agent, role: role) if app.present?
+      agent = Agent.create!(app: app, email: email, name: name, password: password, role: role)
+      AppMembership.create!(app: app, agent: agent, role: role)
       update!(accepted_at: Time.current)
       agent
     end

@@ -23,7 +23,7 @@ class PromotionalCampaignPolicy < ApplicationPolicy
     def resolve
       return scope.none unless user&.active? && user.admin?
 
-      scope.where(app_id: user.app_ids)
+      scope.where(app_id: user.app_id)
     end
   end
 end

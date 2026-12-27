@@ -37,6 +37,7 @@ class RegistrationsController < ApplicationController
       )
 
       @owner = Agent.create!(
+        app: @app,
         name: params[:owner_name].to_s.strip,
         email: owner_email,
         password: params[:password],

@@ -11,7 +11,7 @@ class AdminDataToolsTest < ActionDispatch::IntegrationTest
     @platform_admin.ensure_otp_secret!
     @platform_admin.update!(otp_required_for_login: true)
 
-    @agent = Agent.create!(email: "agent@example.com", name: "App Admin", password: "super_secure_password_123", role: "admin")
+    @agent = Agent.create!(app: @support_app, email: "agent@example.com", name: "App Admin", password: "super_secure_password_123", role: "admin")
     @agent.ensure_otp_secret!
     @agent.update!(otp_required_for_login: true)
     AppMembership.create!(app: @support_app, agent: @agent, role: "admin")
@@ -81,7 +81,7 @@ class AdminDataToolsTest < ActionDispatch::IntegrationTest
     assert @support_app.reload.self_service_data_tools_enabled?
 
     # Non-admin agent on the same app is still denied
-    member = Agent.create!(email: "member@example.com", name: "Member", password: "super_secure_password_123", role: "agent")
+    member = Agent.create!(app: @support_app, email: "member@example.com", name: "Member", password: "super_secure_password_123", role: "agent")
     member.ensure_otp_secret!
     member.update!(otp_required_for_login: true)
     AppMembership.create!(app: @support_app, agent: member, role: "agent")

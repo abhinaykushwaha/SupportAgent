@@ -3,10 +3,10 @@ require "test_helper"
 class FeatureFlagsAndPagesTest < ActionDispatch::IntegrationTest
   setup do
     @support_app = App.create!(name: "PulseSocial", slug: "pulse-social", approval_status: "approved", active: true)
-    @owner = Agent.create!(email: "owner@pulse.local", name: "Pulse Owner", password: "secure_password_123", role: "admin")
+    @owner = Agent.create!(app: @support_app, email: "owner@pulse.local", name: "Pulse Owner", password: "secure_password_123", role: "admin")
     @owner.ensure_otp_secret!
     @owner.update!(otp_required_for_login: true)
-    @member = Agent.create!(email: "member@pulse.local", name: "Pulse Agent", password: "secure_password_123", role: "agent")
+    @member = Agent.create!(app: @support_app, email: "member@pulse.local", name: "Pulse Agent", password: "secure_password_123", role: "agent")
     AppMembership.create!(app: @support_app, agent: @owner, role: "admin")
     AppMembership.create!(app: @support_app, agent: @member, role: "agent")
   end

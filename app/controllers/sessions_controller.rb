@@ -9,7 +9,7 @@ class SessionsController < ApplicationController
     agent = Agent.authenticate_by(email: params[:email].to_s.strip.downcase, password: params[:password])
 
     if agent&.active?
-      if agent.apps.any? && agent.apps.approved.none?
+      unless agent.app&.approved?
         flash.now[:alert] = "Your app registration is pending Platform Admin approval or is inactive."
         render :new, status: :forbidden
         return

@@ -4,8 +4,8 @@ class MessagesCreateServiceTest < ActiveSupport::TestCase
   setup do
     @app = App.create!(name: "Social App", slug: "social-app")
     @contact = Contact.create!(app: @app, external_user_id: "u1", locale: "en")
-    @agent1 = Agent.create!(email: "a1@example.com", name: "Agent 1", password: "secure_password_123", role: "agent")
-    @agent2 = Agent.create!(email: "a2@example.com", name: "Agent 2", password: "secure_password_123", role: "agent")
+    @agent1 = Agent.create!(app: @app, email: "a1@example.com", name: "Agent 1", password: "secure_password_123", role: "agent")
+    @agent2 = Agent.create!(app: @app, email: "a2@example.com", name: "Agent 2", password: "secure_password_123", role: "agent")
     @conv = Conversation.create!(app: @app, contact: @contact, status: "open", priority: "normal", channel: "widget")
   end
 

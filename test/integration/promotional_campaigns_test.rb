@@ -14,6 +14,7 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     @platform_admin.update!(otp_required_for_login: true)
 
     @agent = Agent.create!(
+      app: @app_a,
       email: "agent@pulse.local",
       name: "Pulse Agent",
       password: "super_secure_password_123",

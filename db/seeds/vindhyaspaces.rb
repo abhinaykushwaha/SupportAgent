@@ -41,6 +41,7 @@ if Rails.env.development?
   vs_app.save!
 
   admin = Agent.find_or_create_by!(email: "admin@vindhyaspaces.local") do |a|
+    a.app = vs_app
     a.name = "VindhyaSpaces Admin"
     a.password = "VindhyaAdmin123!"
     a.role = "admin"

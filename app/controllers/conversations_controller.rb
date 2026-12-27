@@ -101,10 +101,8 @@ class ConversationsController < ApplicationController
       if params[:assigned_agent_id].blank?
         attrs[:assigned_agent_id] = nil
       else
-        assignee = Agent.find_by(id: params[:assigned_agent_id], active: true)
-        if assignee && (assignee.admin? || assignee.app_memberships.exists?(app_id: @conversation.app_id))
-          attrs[:assigned_agent_id] = assignee.id
-        end
+        assignee = Agent.find_by(id: params[:assigned_agent_id], app_id: @conversation.app_id, active: true)
+        attrs[:assigned_agent_id] = assignee.id if assignee
       end
     end
 
@@ -139,10 +137,6 @@ class ConversationsController < ApplicationController
   private
 
   def assignable_agents_for(conversation)
-    Agent.where(active: true)
-         .left_joins(:app_memberships)
-         .where("agents.role = 'admin' OR app_memberships.app_id = ?", conversation.app_id)
-         .distinct
-         .order(:name)
+    Agent.where(app_id: conversation.app_id, active: true).order(:name)
   end
 end

@@ -4,7 +4,7 @@ require "openssl"
 class EmailAndReportsTest < ActionDispatch::IntegrationTest
   setup do
     @support_app = App.create!(name: "Social App", slug: "social-app")
-    @agent = Agent.create!(email: "rep@example.com", name: "Rep", password: "super_secure_password_123", role: "agent")
+    @agent = Agent.create!(app: @support_app, email: "rep@example.com", name: "Rep", password: "super_secure_password_123", role: "agent")
     @agent.ensure_otp_secret!
     @agent.update!(otp_required_for_login: true)
     AppMembership.create!(app: @support_app, agent: @agent, role: "agent")

@@ -6,6 +6,7 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     @other_app = App.create!(name: "Other App", slug: "other-app")
 
     @agent = Agent.create!(
+      app: @support_app,
       email: "inbox@example.com",
       name: "Inbox Agent",
       password: "super_secure_password_123",

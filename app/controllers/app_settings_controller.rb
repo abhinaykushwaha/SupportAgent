@@ -27,7 +27,7 @@ class AppSettingsController < ApplicationController
     load_index_context
     @generated_widget_private_key = ec.to_pem
     response.headers["Cache-Control"] = "no-store"
-    flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now â€” it is shown only once."
+    flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now — it is shown only once."
     render :index
   end
 
@@ -85,9 +85,7 @@ class AppSettingsController < ApplicationController
     @app = policy_scope(App).find_param!(params[:id])
     authorize @app, :update?
 
-    agent = Agent.joins(:app_memberships)
-                 .where(app_memberships: { app_id: @app.id })
-                 .find(params[:agent_id])
+    agent = @app.agents.find(params[:agent_id])
 
     flags = (agent.feature_flags || {}).dup
     if params[:feature_flags].is_a?(ActionController::Parameters) || params[:feature_flags].is_a?(Hash)
@@ -124,10 +122,7 @@ class AppSettingsController < ApplicationController
   def load_index_context
     if @app
       authorize(@app, :show?)
-      @team_agents = Agent.joins(:app_memberships)
-                          .where(app_memberships: { app_id: @app.id })
-                          .distinct
-                          .order(:name)
+      @team_agents = @app.agents.order(:name)
       @data_tools = @app.self_service_data_tools_enabled? ? @app.data_tools.order(:name) : []
     else
       @team_agents = []

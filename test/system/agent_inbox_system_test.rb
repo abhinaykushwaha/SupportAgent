@@ -4,6 +4,7 @@ class AgentInboxSystemTest < ApplicationSystemTestCase
   setup do
     @support_app = App.create!(name: "Social App", slug: "social-app")
     @agent = Agent.create!(
+      app: @support_app,
       email: "sysagent@example.com",
       name: "System Agent",
       password: "super_secure_password_123",

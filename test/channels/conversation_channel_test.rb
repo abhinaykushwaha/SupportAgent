@@ -8,7 +8,7 @@ class ConversationChannelTest < ActionCable::Channel::TestCase
     @contact1 = Contact.create!(app: @app1, external_user_id: "u1", locale: "en")
     @contact2 = Contact.create!(app: @app2, external_user_id: "u2", locale: "en")
 
-    @agent1 = Agent.create!(email: "agent1@example.com", name: "Agent 1", password: "secure_password_123", role: "agent")
+    @agent1 = Agent.create!(app: @app1, email: "agent1@example.com", name: "Agent 1", password: "secure_password_123", role: "agent")
     AppMembership.create!(app: @app1, agent: @agent1, role: "agent")
 
     @conv1 = Conversation.create!(app: @app1, contact: @contact1, status: "open", priority: "normal", channel: "widget")

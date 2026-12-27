@@ -32,8 +32,8 @@ class ApplicationPolicy
   private
 
   def agent_has_app_access?(app_id)
-    return false if user.nil? || !user.active?
+    return false if user.nil? || !user.active? || app_id.blank?
 
-    user.app_memberships.exists?(app_id: app_id)
+    user.app_id == app_id
   end
 end

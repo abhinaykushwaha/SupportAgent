@@ -8,10 +8,7 @@ module Notifications
       app = conversation.app
       return unless app.feature_enabled?(:urgent_handoff_alerts_enabled) || kind != "handoff"
 
-      recipients = Agent.where(active: true)
-                        .left_joins(:app_memberships)
-                        .where("agents.role = 'admin' OR app_memberships.app_id = ?", app.id)
-                        .distinct
+      recipients = Agent.where(app_id: app.id, active: true)
 
       recipients.find_each do |agent|
         next unless agent.feature_enabled?(:notifications_enabled)

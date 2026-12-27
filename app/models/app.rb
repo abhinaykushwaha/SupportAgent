@@ -20,7 +20,6 @@ class App < ApplicationRecord
   belongs_to :approved_by_admin, class_name: "PlatformAdmin", optional: true
 
   has_many :app_memberships, dependent: :destroy
-  has_many :agents, through: :app_memberships
   has_many :contacts, dependent: :destroy
   has_many :conversations, dependent: :destroy
   has_many :messages, dependent: :destroy
@@ -29,6 +28,7 @@ class App < ApplicationRecord
   has_many :data_tools, dependent: :destroy
   has_many :articles, dependent: :destroy
   has_many :agent_notifications, dependent: :destroy
+  has_many :agents, dependent: :destroy
   has_many :chunks, dependent: :destroy
   has_many :promotional_campaigns, dependent: :destroy
   has_many :audit_logs, dependent: :nullify

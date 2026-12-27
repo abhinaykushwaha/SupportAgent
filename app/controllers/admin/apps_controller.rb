@@ -149,7 +149,7 @@ module Admin
       load_edit_context
       @generated_widget_private_key = ec.to_pem
       response.headers["Cache-Control"] = "no-store"
-      flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now â€” it is shown only once."
+      flash.now[:notice] = "Widget ES256 keypair generated. Copy the private key now — it is shown only once."
       render :edit
     end
 
@@ -159,7 +159,9 @@ module Admin
       @plans = Plan.catalog(include_inactive: true)
       @data_tools = @app.data_tools.order(:name)
       @memberships = @app.app_memberships.includes(:agent).order(:created_at)
-      @available_agents = Agent.where(active: true).where.not(id: @app.agent_ids).order(:name)
+      @available_agents = Agent.where(app_id: @app.id, active: true)
+                               .where.not(id: @app.app_memberships.select(:agent_id))
+                               .order(:name)
     end
 
     def app_params

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000020) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -105,6 +105,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000020) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "feature_flags", default: {}, null: false
+    t.bigint "app_id", null: false
+    t.index ["app_id"], name: "index_agents_on_app_id"
     t.index ["email"], name: "index_agents_on_email", unique: true
   end
 
@@ -588,6 +590,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000020) do
   add_foreign_key "agent_notifications", "apps"
   add_foreign_key "agent_notifications", "conversations"
   add_foreign_key "agent_sessions", "agents"
+  add_foreign_key "agents", "apps"
   add_foreign_key "app_memberships", "agents"
   add_foreign_key "app_memberships", "apps"
   add_foreign_key "apps", "plans"

@@ -13,7 +13,7 @@ class AdminConsoleTest < ActionDispatch::IntegrationTest
 
     @app1 = App.create!(name: "App One", slug: "app-one")
     @app2 = App.create!(name: "App Two", slug: "app-two")
-    @app_owner = Agent.create!(email: "app1owner@example.com", name: "App1 Owner", password: "super_secure_password_123", role: "admin")
+    @app_owner = Agent.create!(app: @app1, email: "app1owner@example.com", name: "App1 Owner", password: "super_secure_password_123", role: "admin")
     @app_owner.ensure_otp_secret!
     @app_owner.update!(otp_required_for_login: true)
     AppMembership.create!(app: @app1, agent: @app_owner, role: "admin")

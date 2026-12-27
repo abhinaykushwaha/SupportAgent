@@ -2,7 +2,11 @@ module Admin
   class MembershipsController < Admin::BaseController
     def create
       @app = App.find_param!(params[:app_id])
-      agent = Agent.find(params[:agent_id])
+      agent = @app.agents.find_by(id: params[:agent_id])
+      unless agent
+        redirect_to edit_admin_app_path(@app), alert: "That agent belongs to another app and cannot be assigned to #{@app.name}."
+        return
+      end
       membership = AppMembership.find_or_initialize_by(app: @app, agent: agent)
       membership.role = params[:role].presence || "agent"
       membership.save!
