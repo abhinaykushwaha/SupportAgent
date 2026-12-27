@@ -88,7 +88,12 @@ class PublicHelpController < ApplicationController
 
   def load_app
     @app = App.approved.find_by(slug: params[:app_slug].to_s)
-    render plain: "Support form not found", status: :not_found if @app.nil?
+    if @app.nil?
+      render plain: "Support form not found", status: :not_found
+      return
+    end
+
+    resolve_active_campaign(app: @app)
   end
 
   def load_suggestions

@@ -6,5 +6,6 @@ class HomeController < ApplicationController
     @served_apps = App.approved.order(:id).limit(6)
     @published_articles_count = Article.published.count
     @plans = Plan.catalog
+    resolve_active_campaign(app: nil)
   end
 end

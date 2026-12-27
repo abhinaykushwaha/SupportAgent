@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000019) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -345,6 +345,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000019) do
     t.index ["email"], name: "index_platform_admins_on_email", unique: true
   end
 
+  create_table "promotional_campaigns", force: :cascade do |t|
+    t.bigint "app_id", null: false
+    t.string "public_uid", null: false
+    t.string "name", null: false
+    t.string "occasion_type", default: "custom", null: false
+    t.string "theme_preset", default: "clean_minimal", null: false
+    t.jsonb "target_countries", default: ["ALL"], null: false
+    t.string "headline", null: false
+    t.text "subtext"
+    t.string "discount_code"
+    t.string "cta_label"
+    t.string "cta_url"
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.boolean "active", default: true, null: false
+    t.integer "priority", default: 0, null: false
+    t.boolean "show_top_banner", default: true, null: false
+    t.boolean "enable_marquee", default: true, null: false
+    t.boolean "show_countdown", default: true, null: false
+    t.boolean "enable_3d_atmosphere", default: true, null: false
+    t.string "accent_color"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["app_id", "active", "priority"], name: "idx_promo_campaigns_app_active_priority"
+    t.index ["app_id"], name: "index_promotional_campaigns_on_app_id"
+    t.index ["public_uid"], name: "index_promotional_campaigns_on_public_uid", unique: true
+    t.index ["starts_at", "ends_at"], name: "idx_promo_campaigns_schedule"
+  end
+
   create_table "saved_replies", force: :cascade do |t|
     t.bigint "app_id", null: false
     t.string "title", null: false
@@ -582,6 +611,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000019) do
   add_foreign_key "notes", "apps"
   add_foreign_key "notes", "conversations"
   add_foreign_key "platform_admin_sessions", "platform_admins"
+  add_foreign_key "promotional_campaigns", "apps"
   add_foreign_key "saved_replies", "apps"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

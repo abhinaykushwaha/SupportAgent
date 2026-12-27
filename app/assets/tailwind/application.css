@@ -283,3 +283,297 @@
     transform: none !important;
   }
 }
+
+/* Promotional Campaigns & Occasion Themes Engine (strict CSP, zero inline styles) */
+@keyframes campaign-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.campaign-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.campaign-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 2.5rem;
+  animation: campaign-marquee 26s linear infinite;
+  will-change: transform;
+}
+
+.campaign-marquee-viewport:hover .campaign-marquee-track,
+.campaign-marquee-viewport:focus-within .campaign-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Trusted Brands Seamless Marquee */
+@keyframes trust-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.trust-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.trust-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  animation: trust-marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.trust-marquee-viewport:hover .trust-marquee-track,
+.trust-marquee-viewport:focus-within .trust-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Banner Preset Themes */
+.campaign-banner-winter_frost {
+  background: linear-gradient(90deg, #0a201b 0%, #0f2c27 38%, #2a1218 72%, #0b1929 100%);
+  border-color: rgba(245, 208, 127, 0.32);
+  color: #fffdf5;
+}
+
+.campaign-banner-diwali_gold {
+  background: linear-gradient(90deg, #241305 0%, #422006 48%, #271005 100%);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fef3c7;
+}
+
+.campaign-banner-new_year_midnight {
+  background: linear-gradient(90deg, #090b12 0%, #171c2e 50%, #0c0e16 100%);
+  border-color: rgba(245, 208, 127, 0.38);
+  color: #faf7ee;
+}
+
+.campaign-banner-black_friday_obsidian {
+  background: linear-gradient(90deg, #050608 0%, #111318 50%, #050608 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f4f4f5;
+}
+
+.campaign-banner-holi_prism {
+  background: linear-gradient(95deg, #be185d 0%, #db2777 24%, #d97706 54%, #0284c7 82%, #7e22ce 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.campaign-banner-clean_minimal {
+  background: #111318;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+}
+
+/* Showcase 3D Tilt Offer Cards */
+.campaign-tilt-stage {
+  perspective: 900px;
+}
+
+.campaign-tilt-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.campaign-tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 60%
+  );
+  opacity: var(--glare-opacity, 0);
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.campaign-showcase-winter_frost {
+  background:
+    radial-gradient(520px circle at 90% 14%, rgba(251, 191, 36, 0.22), transparent 55%),
+    radial-gradient(500px circle at 12% 88%, rgba(220, 38, 38, 0.22), transparent 58%),
+    linear-gradient(135deg, #0b221c 0%, #0f2f2b 46%, #1f1723 82%, #0c1f30 100%);
+  border-color: rgba(245, 208, 127, 0.36);
+  color: #fffdf5;
+}
+
+.campaign-showcase-diwali_gold {
+  background:
+    radial-gradient(580px circle at 88% 12%, rgba(251, 191, 36, 0.28), transparent 55%),
+    radial-gradient(460px circle at 10% 90%, rgba(234, 88, 12, 0.24), transparent 55%),
+    linear-gradient(145deg, #211205 0%, #3d1e07 52%, #1d0e05 100%);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fef3c7;
+}
+
+.campaign-showcase-new_year_midnight {
+  background:
+    radial-gradient(560px circle at 90% 15%, rgba(245, 208, 127, 0.24), transparent 55%),
+    linear-gradient(145deg, #090b12 0%, #171d31 55%, #0a0d14 100%);
+  border-color: rgba(245, 208, 127, 0.38);
+  color: #faf7ee;
+}
+
+.campaign-showcase-black_friday_obsidian {
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.09) 0%, transparent 32%, transparent 68%, rgba(255, 255, 255, 0.06) 100%),
+    linear-gradient(145deg, #050608 0%, #111318 55%, #07080a 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f4f4f5;
+}
+
+.campaign-showcase-holi_prism {
+  background:
+    radial-gradient(460px circle at 8% 18%, rgba(253, 224, 71, 0.42), transparent 58%),
+    radial-gradient(440px circle at 88% 14%, rgba(56, 189, 248, 0.46), transparent 58%),
+    radial-gradient(460px circle at 54% 96%, rgba(192, 132, 252, 0.42), transparent 60%),
+    linear-gradient(125deg, #9d174d 0%, #db2777 32%, #ea580c 64%, #0369a1 100%);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.campaign-showcase-clean_minimal {
+  background: linear-gradient(145deg, #111318 0%, #191d26 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f3f4f6;
+}
+
+/* Christmas Santa Sleigh Flight & Twinkling Fairy Lights */
+@keyframes santa-flight {
+  0% {
+    transform: translate3d(-260px, 14px, 0) rotate(-3deg) scale(0.95);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(52vw, -10px, 0) rotate(2deg) scale(1);
+    opacity: 0.95;
+  }
+  92% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 220px), 18px, 0) rotate(-2deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.santa-sleigh-runner {
+  position: absolute;
+  top: 7.25rem;
+  left: 0;
+  will-change: transform, opacity;
+  animation: santa-flight 22s linear infinite;
+}
+
+@keyframes bulb-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.fairy-bulb-a {
+  transform-origin: center;
+  animation: bulb-twinkle 2.1s ease-in-out infinite;
+}
+
+.fairy-bulb-b {
+  transform-origin: center;
+  animation: bulb-twinkle 2.7s ease-in-out 0.6s infinite;
+}
+
+.fairy-bulb-c {
+  transform-origin: center;
+  animation: bulb-twinkle 2.4s ease-in-out 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-marquee-track,
+  .trust-marquee-track,
+  .santa-sleigh-runner,
+  .fairy-bulb-a,
+  .fairy-bulb-b,
+  .fairy-bulb-c {
+    animation: none !important;
+  }
+
+  .santa-sleigh-runner {
+    display: none;
+  }
+
+  .campaign-tilt-card {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .campaign-tilt-card::before {
+    display: none;
+  }
+}
+
+/* Per-app Embeddable Widget Theme & Font Tokens (default matches current #0f172a theme) */
+.widget-shell {
+  --widget-accent: #0f172a;
+}
+
+.widget-accent-bg {
+  background-color: var(--widget-accent, #0f172a);
+}
+
+.widget-accent-bg:hover {
+  filter: brightness(1.1);
+}
+
+.widget-accent-focus:focus-within {
+  border-color: var(--widget-accent, #0f172a);
+}
+
+.widget-font-system {
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.widget-font-inter {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.widget-font-plus_jakarta_sans {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.widget-font-dm_sans {
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+.widget-font-georgia {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.widget-font-jetbrains_mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}

@@ -3,7 +3,10 @@
 <% content_for :title, "SupportDesk — Modern Customer Support & Safety Platform" %>
 
 <div class="min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
+  <%= render "shared/campaign_atmosphere", campaign: @active_campaign %>
+  <div class="sticky top-0 z-40">
+    <%= render "shared/campaign_banner", campaign: @active_campaign, preview: @campaign_preview, sticky: false %>
+    <header class="border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <%= link_to root_path, class: "flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111318]" do %>
         <%= render "shared/brand_logo", class: "h-8 w-8 shadow-xs" %>
@@ -40,8 +43,15 @@
       </div>
     </div>
   </header>
+  </div>
 
   <main>
+    <% if @active_campaign %>
+      <div class="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <%= render "shared/campaign_showcase", campaign: @active_campaign, preview: @campaign_preview, country: @visitor_country %>
+      </div>
+    <% end %>
+
     <!-- Hero -->
     <section class="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 lg:pt-20">
       <div class="grid items-center gap-12 lg:grid-cols-12">
@@ -158,19 +168,79 @@
     </section>
 
     <!-- Teams & Apps We Serve -->
-    <section class="border-t border-[#e5e2dc] bg-[#faf9f6] py-10">
+    <!-- Trusted Brands Seamless Marquee -->
+    <section class="border-t border-[#e5e2dc] bg-[#faf9f6] py-12">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <p class="text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#525866]">
-          Trusted by fast-growing communities &amp; digital platforms
-        </p>
-        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <% served_list = @served_apps.map(&:name) %>
-          <% (%w[VindhyaSpaces PulseSocial CreatorHub CivicStream] | served_list).first(4).each do |brand_name| %>
-            <div class="flex items-center justify-center gap-2.5 rounded-xl border border-[#e5e2dc] bg-white px-4 py-3 text-sm font-semibold text-[#111318] shadow-2xs">
-              <span class="flex h-6 w-6 items-center justify-center rounded-md bg-[#111318] font-mono text-[11px] text-white"><%= brand_name.first.upcase %></span>
-              <span><%= brand_name %></span>
-            </div>
-          <% end %>
+        <div class="flex items-center justify-center gap-3">
+          <span class="hidden h-px w-10 bg-[#e5e2dc] sm:block" aria-hidden="true"></span>
+          <p class="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
+            Trusted by fast-growing communities &amp; digital platforms
+          </p>
+          <span class="hidden h-px w-10 bg-[#e5e2dc] sm:block" aria-hidden="true"></span>
+        </div>
+
+        <%
+          default_brands = [
+            { name: "VindhyaSpaces", category: "Real Estate", icon: "polygon" },
+            { name: "PulseSocial", category: "Social Network", icon: "pulse" },
+            { name: "CreatorHub", category: "Creator Economy", icon: "spark" },
+            { name: "CivicStream", category: "Civic Forum", icon: "grid" },
+            { name: "BharatMarket", category: "Local Commerce", icon: "diamond" },
+            { name: "LoopChat", category: "Community App", icon: "ring" }
+          ]
+          real_brand_names = @served_apps.map(&:name).reject(&:blank?)
+          merged_brands = default_brands.dup
+          icon_pool = %w[polygon pulse spark grid diamond ring]
+          real_brand_names.each_with_index do |bname, idx|
+            unless merged_brands.any? { |b| b[:name].casecmp?(bname) }
+              merged_brands << { name: bname, category: "Active Workspace", icon: icon_pool[idx % icon_pool.size] }
+            end
+          end
+        %>
+
+        <div class="trust-marquee-viewport mt-7 py-1" aria-label="Trusted platforms">
+          <div class="trust-marquee-track">
+            <% 2.times do |loop_idx| %>
+              <div class="flex shrink-0 items-center gap-4" <% if loop_idx == 1 %>aria-hidden="true"<% end %>>
+                <% merged_brands.each do |brand| %>
+                  <div class="group flex shrink-0 items-center gap-3 rounded-2xl border border-[#e5e2dc] bg-white px-5 py-3 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#111318]/25 hover:shadow-md">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#e5e2dc] bg-[#faf9f6] text-[#111318] transition group-hover:border-[#111318] group-hover:bg-[#111318] group-hover:text-white" aria-hidden="true">
+                      <% case brand[:icon] %>
+                      <% when "polygon" %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 21 8.5 21 15.5 12 21 3 15.5 3 8.5"/></svg>
+                      <% when "pulse" %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>
+                      <% when "spark" %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></svg>
+                      <% when "grid" %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+                      <% when "diamond" %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 21 12 12 21 3 12"/></svg>
+                      <% else %>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/></svg>
+                      <% end %>
+                    </span>
+                    <div class="leading-tight">
+                      <div class="whitespace-nowrap text-sm font-semibold tracking-tight text-[#111318]"><%= brand[:name] %></div>
+                      <div class="whitespace-nowrap font-mono text-[10px] uppercase tracking-wider text-[#525866]"><%= brand[:category] %></div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11px] text-[#525866]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>99.9% Uptime SLA
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#9A7348]"></span>Multi-Language AI Support
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>ES256 Signed Security
+          </span>
         </div>
       </div>
     </section>

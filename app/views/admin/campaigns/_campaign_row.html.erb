@@ -1,0 +1,95 @@
+<%
+  status_key = campaign.display_status
+  status_classes = case status_key
+                   when "live" then "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                   when "scheduled" then "border-blue-500/35 bg-blue-500/15 text-blue-300"
+                   when "expired" then "border-zinc-500/30 bg-zinc-500/10 text-zinc-400"
+                   else "border-amber-500/35 bg-amber-500/15 text-amber-300"
+                   end
+
+  swatch_classes = case campaign.theme_preset
+                   when "winter_frost" then "bg-gradient-to-r from-sky-300 via-white to-emerald-400"
+                   when "diwali_gold" then "bg-gradient-to-r from-amber-300 via-yellow-500 to-orange-500"
+                   when "new_year_midnight" then "bg-gradient-to-r from-zinc-900 via-amber-200 to-zinc-700"
+                   when "black_friday_obsidian" then "bg-gradient-to-r from-zinc-950 via-zinc-500 to-white"
+                   when "holi_prism" then "bg-gradient-to-r from-rose-400 via-amber-300 to-cyan-400"
+                   else "bg-gradient-to-r from-zinc-300 to-zinc-500"
+                   end
+
+  preview_country = campaign.global? ? "ALL" : Array(campaign.target_countries).first
+  preview_path = if campaign.app&.approved?
+                   help_center_path(app_slug: campaign.app.slug, preview_campaign_id: campaign.to_param, preview_country: preview_country)
+                 else
+                   root_path(preview_campaign_id: campaign.to_param, preview_country: preview_country)
+                 end
+%>
+<tr id="<%= dom_id(campaign) %>" class="transition hover:bg-white/[0.03]">
+  <td class="px-4 py-3">
+    <div class="font-medium text-white"><%= campaign.name %></div>
+    <div class="mt-0.5 truncate text-xs text-zinc-400 max-w-xs"><%= campaign.headline %></div>
+    <div class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+      <span class="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-zinc-300"><%= campaign.app.name %></span>
+      <span class="rounded border border-white/10 bg-[#0b0d10] px-1.5 py-0.5 text-zinc-400"><%= PromotionalCampaign.occasion_label(campaign.occasion_type) %></span>
+      <% if campaign.discount_code.present? %>
+        <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-cyan-300"><%= campaign.discount_code %></span>
+      <% end %>
+    </div>
+  </td>
+
+  <td class="px-4 py-3">
+    <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium <%= status_classes %>">
+      <span class="h-1.5 w-1.5 rounded-full <%= status_key == 'live' ? 'bg-emerald-400' : (status_key == 'scheduled' ? 'bg-blue-400' : (status_key == 'paused' ? 'bg-amber-400' : 'bg-zinc-500')) %>"></span>
+      <%= campaign.status_label %>
+    </span>
+    <div class="mt-1 font-mono text-[10px] text-zinc-500">Priority <%= campaign.priority %></div>
+  </td>
+
+  <td class="px-4 py-3">
+    <div class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1">
+      <span class="h-2.5 w-6 rounded-sm <%= swatch_classes %>" aria-hidden="true"></span>
+      <span class="font-mono text-[11px] text-zinc-300"><%= campaign.theme_preset %></span>
+    </div>
+    <div class="mt-1.5 flex flex-wrap gap-1 font-mono text-[10px] text-zinc-500">
+      <% if campaign.enable_marquee? %><span class="rounded bg-white/5 px-1.5 py-0.5">Marquee</span><% end %>
+      <% if campaign.show_countdown? %><span class="rounded bg-white/5 px-1.5 py-0.5">Countdown</span><% end %>
+      <% if campaign.enable_3d_atmosphere? %><span class="rounded bg-white/5 px-1.5 py-0.5">3D</span><% end %>
+    </div>
+  </td>
+
+  <td class="px-4 py-3">
+    <div class="flex flex-wrap gap-1">
+      <% Array(campaign.target_countries).each do |code| %>
+        <span class="rounded border px-1.5 py-0.5 font-mono text-[10px] <%= code == 'ALL' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-white/10 bg-[#0b0d10] text-zinc-300' %>">
+          <%= code == "ALL" ? "Global" : code %>
+        </span>
+      <% end %>
+    </div>
+  </td>
+
+  <td class="px-4 py-3 font-mono text-[11px] text-zinc-400">
+    <div><%= campaign.starts_at ? campaign.starts_at.strftime("%b %d, %Y %H:%M") : "Immediate" %></div>
+    <div class="text-zinc-500">→ <%= campaign.ends_at ? campaign.ends_at.strftime("%b %d, %Y %H:%M") : "No end" %></div>
+  </td>
+
+  <td class="px-4 py-3">
+    <div class="flex flex-wrap items-center justify-end gap-1.5">
+      <%= link_to "Preview Live",
+                  preview_path,
+                  target: "_blank",
+                  rel: "noopener",
+                  class: "rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-cyan-300 transition hover:bg-cyan-500/20" %>
+      <%= button_to(campaign.active? ? "Pause" : "Activate",
+                    toggle_active_admin_campaign_path(campaign),
+                    method: :patch,
+                    class: "cursor-pointer rounded-lg border px-2.5 py-1 font-mono text-[11px] transition #{campaign.active? ? 'border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'}") %>
+      <%= link_to "Edit",
+                  edit_admin_campaign_path(campaign),
+                  class: "rounded-lg border border-white/10 bg-[#171b23] px-2.5 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-white/25 hover:text-white" %>
+      <%= button_to "Delete",
+                    admin_campaign_path(campaign),
+                    method: :delete,
+                    data: { turbo_confirm: "Delete campaign '#{campaign.name}'?" },
+                    class: "cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-mono text-[11px] text-red-300 transition hover:bg-red-500/20" %>
+    </div>
+  </td>
+</tr>

@@ -1,0 +1,224 @@
+<%
+  theme_swatches = [
+    [ "winter_frost", "Winter Frost", "Ice, parallax snow & evergreen", "from-sky-300 via-white to-emerald-400" ],
+    [ "diwali_gold", "Diwali Gold", "Warm amber embers & rangoli", "from-amber-300 via-yellow-500 to-orange-500" ],
+    [ "new_year_midnight", "New Year Midnight", "Champagne sparks & dark ink", "from-zinc-900 via-amber-200 to-zinc-700" ],
+    [ "black_friday_obsidian", "Black Friday Obsidian", "Metallic sheen & high contrast", "from-zinc-950 via-zinc-500 to-white" ],
+    [ "holi_prism", "Holi Prism", "Restrained prism edge highlights", "from-rose-400 via-amber-300 to-cyan-400" ],
+    [ "clean_minimal", "Clean Minimal", "Neutral calm banner, no particles", "from-zinc-300 to-zinc-500" ]
+  ]
+  selected_countries = Array(@campaign.target_countries).map(&:upcase)
+  all_selected = selected_countries.empty? || selected_countries.include?("ALL")
+%>
+
+<%= form_with model: @campaign,
+              url: (@campaign.persisted? ? admin_campaign_path(@campaign) : admin_campaigns_path),
+              scope: :promotional_campaign,
+              local: true,
+              data: { controller: "campaign-form" },
+              class: "space-y-6" do |f| %>
+  <% if @campaign.errors.any? %>
+    <div role="alert" class="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+      <%= @campaign.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <!-- Identity & Targeting -->
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= render "shared/ui/select",
+               name: "promotional_campaign[app_id]",
+               id: "promotional_campaign_app_id",
+               label: "App",
+               value: @campaign.app_id,
+               options: @apps.map { |a| ["#{a.name} (#{a.slug})", a.id] },
+               surface: "obsidian" %>
+
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[name]",
+               id: "promotional_campaign_name",
+               label: "Internal Campaign Name",
+               value: @campaign.name,
+               placeholder: "Christmas & Winter Mega Sale",
+               required: true,
+               surface: "obsidian" %>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <%= render "shared/ui/select",
+               name: "promotional_campaign[occasion_type]",
+               id: "promotional_campaign_occasion_type",
+               label: "Occasion Type",
+               value: @campaign.occasion_type,
+               options: PromotionalCampaign::OCCASION_TYPES.map { |k| [PromotionalCampaign.occasion_label(k), k] },
+               surface: "obsidian" %>
+
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[priority]",
+               id: "promotional_campaign_priority",
+               type: "number",
+               label: "Priority (higher wins)",
+               value: @campaign.priority,
+               surface: "obsidian" %>
+
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[accent_color]",
+               id: "promotional_campaign_accent_color",
+               label: "Accent Color Override (Hex)",
+               value: @campaign.accent_color,
+               placeholder: "#38BDF8",
+               surface: "obsidian" %>
+  </div>
+
+  <!-- Visual Theme Preset Swatches -->
+  <div>
+    <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400">Theme Preset</label>
+    <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <% theme_swatches.each do |value, label, desc, gradient| %>
+        <% is_selected = @campaign.theme_preset == value %>
+        <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition <%= is_selected ? 'border-cyan-500/50 bg-cyan-500/[0.08]' : 'border-white/10 bg-[#0b0d10] hover:border-white/25' %>">
+          <input type="radio"
+                 name="promotional_campaign[theme_preset]"
+                 value="<%= value %>"
+                 <%= "checked" if is_selected %>
+                 class="mt-1 accent-cyan-400">
+          <div class="min-w-0 flex-1">
+            <div class="mb-2 h-2.5 w-full rounded-full bg-gradient-to-r <%= gradient %>" aria-hidden="true"></div>
+            <div class="text-sm font-medium text-white"><%= label %></div>
+            <div class="mt-0.5 text-xs text-zinc-400"><%= desc %></div>
+          </div>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Offer Copy & CTA -->
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[headline]",
+               id: "promotional_campaign_headline",
+               label: "Headline",
+               value: @campaign.headline,
+               placeholder: "Winter Holiday Sale — Flat 40% Off Annual Plans",
+               required: true,
+               surface: "obsidian" %>
+
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[discount_code]",
+               id: "promotional_campaign_discount_code",
+               label: "Discount Code (Optional)",
+               value: @campaign.discount_code,
+               placeholder: "WINTER40",
+               surface: "obsidian" %>
+  </div>
+
+  <%= render "shared/ui/textarea",
+             name: "promotional_campaign[subtext]",
+             id: "promotional_campaign_subtext",
+             label: "Subtext / Details (Optional)",
+             value: @campaign.subtext,
+             rows: 2,
+             placeholder: "Save on Growth & Scale workspaces with instant AI triage and multilingual help center.",
+             surface: "obsidian" %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[cta_label]",
+               id: "promotional_campaign_cta_label",
+               label: "CTA Label",
+               value: @campaign.cta_label,
+               placeholder: "Claim Offer →",
+               surface: "obsidian" %>
+
+    <%= render "shared/ui/input",
+               name: "promotional_campaign[cta_url]",
+               id: "promotional_campaign_cta_url",
+               label: "CTA URL (https:// or /relative only)",
+               value: @campaign.cta_url,
+               placeholder: "/register or https://example.com/sale",
+               surface: "obsidian" %>
+  </div>
+
+  <!-- Country Multi-Select -->
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400">Target Countries</label>
+      <span class="font-mono text-[10px] text-zinc-500">Uses CF-IPCountry / X-Country-Code server header</span>
+    </div>
+    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <% PromotionalCampaign::COUNTRY_OPTIONS.each do |label, code| %>
+        <% is_all = code == "ALL" %>
+        <% checked = is_all ? all_selected : (!all_selected && selected_countries.include?(code)) %>
+        <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition <%= is_all ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-200' : 'border-white/10 bg-[#0b0d10] text-zinc-300 hover:border-white/25' %>">
+          <input type="checkbox"
+                 name="promotional_campaign[target_countries][]"
+                 value="<%= code %>"
+                 <%= "checked" if checked %>
+                 data-campaign-form-target="<%= is_all ? 'allCheckbox' : 'countryCheckbox' %>"
+                 data-action="<%= is_all ? 'change->campaign-form#toggleAll' : 'change->campaign-form#toggleCountry' %>"
+                 class="rounded border-white/20 accent-cyan-400">
+          <span class="truncate"><%= is_all ? "All Countries" : label %></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :starts_at, "Starts At (UTC)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.datetime_local_field :starts_at,
+                                 value: @campaign.starts_at&.strftime("%Y-%m-%dT%H:%M"),
+                                 class: "mt-1.5 block w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" %>
+    </div>
+    <div>
+      <%= f.label :ends_at, "Ends At (UTC)", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
+      <%= f.datetime_local_field :ends_at,
+                                 value: @campaign.ends_at&.strftime("%Y-%m-%dT%H:%M"),
+                                 class: "mt-1.5 block w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" %>
+    </div>
+  </div>
+
+  <!-- Toggles -->
+  <div class="grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+    <%= render "shared/ui/toggle",
+               name: "promotional_campaign[active]",
+               id: "promotional_campaign_active",
+               label: "Campaign Active",
+               description: "Master switch to turn this campaign on or off.",
+               checked: @campaign.active?,
+               surface: "obsidian" %>
+    <%= render "shared/ui/toggle",
+               name: "promotional_campaign[show_top_banner]",
+               id: "promotional_campaign_show_top_banner",
+               label: "Show Top Sale Banner",
+               description: "Display sticky promo bar on customer-facing pages.",
+               checked: @campaign.show_top_banner?,
+               surface: "obsidian" %>
+    <%= render "shared/ui/toggle",
+               name: "promotional_campaign[enable_marquee]",
+               id: "promotional_campaign_enable_marquee",
+               label: "Enable Marquee Ticker",
+               description: "Smooth horizontal ticker loop (pauses on hover).",
+               checked: @campaign.enable_marquee?,
+               surface: "obsidian" %>
+    <%= render "shared/ui/toggle",
+               name: "promotional_campaign[show_countdown]",
+               id: "promotional_campaign_show_countdown",
+               label: "Show Live Countdown",
+               description: "Display segmented DD/HH/MM/SS timer until end date.",
+               checked: @campaign.show_countdown?,
+               surface: "obsidian" %>
+    <%= render "shared/ui/toggle",
+               name: "promotional_campaign[enable_3d_atmosphere]",
+               id: "promotional_campaign_enable_3d_atmosphere",
+               label: "Enable 3D Theme Atmosphere",
+               description: "GPU-friendly snow/embers/prism layer (respects reduced motion).",
+               checked: @campaign.enable_3d_atmosphere?,
+               surface: "obsidian" %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= f.submit class: "btn-obsidian-primary cursor-pointer rounded-xl px-5 py-2.5 text-sm" %>
+    <%= link_to "Cancel", admin_campaigns_path, class: "rounded-xl border border-white/10 bg-[#171b23] px-4 py-2.5 text-sm text-zinc-300 transition hover:text-white" %>
+  </div>
+<% end %>

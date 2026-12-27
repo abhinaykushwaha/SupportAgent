@@ -1,0 +1,125 @@
+<% campaign = local_assigns[:campaign] %>
+<% return if campaign.blank? %>
+<% preview = local_assigns.fetch(:preview, false) %>
+<% country = local_assigns[:country] %>
+<% preset_class = "campaign-showcase-#{campaign.theme_preset}" %>
+<% safe_cta_href = campaign.cta_url.presence %>
+<% external_cta = safe_cta_href&.start_with?("https://") %>
+
+<div class="campaign-tilt-stage">
+  <div data-controller="campaign-tilt campaign-banner"
+       data-campaign-banner-campaign-id-value="<%= campaign.to_param %>"
+       data-campaign-banner-ends-at-value="<%= campaign.ends_at&.iso8601 %>"
+       data-campaign-banner-accent-value="<%= campaign.accent_color %>"
+       data-campaign-banner-preview-value="true"
+       class="campaign-tilt-card rounded-2xl border p-6 shadow-2xl shadow-black/25 sm:p-7 <%= preset_class %>">
+    <!-- Decorative Handcrafted Festive Crest SVG -->
+    <div class="pointer-events-none absolute -right-4 -top-4 opacity-25" aria-hidden="true">
+      <% if campaign.theme_preset == "diwali_gold" %>
+        <svg class="h-44 w-44 text-amber-300" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="1.3">
+          <circle cx="70" cy="70" r="50"/><circle cx="70" cy="70" r="34"/>
+          <path d="M70 12 86 54 128 70 86 86 70 128 54 86 12 70 54 54Z"/>
+          <!-- Glowing Diya flame at center -->
+          <path d="M70 46 Q82 64 70 76 Q58 64 70 46Z" fill="#FDE047" stroke="none"/>
+          <path d="M46 78 H94 C90 94 78 98 70 98 C62 98 50 94 46 78Z" fill="#D97706" stroke="none"/>
+        </svg>
+      <% elsif campaign.theme_preset == "winter_frost" %>
+        <svg class="h-44 w-44 text-amber-200" viewBox="0 0 140 140" fill="none">
+          <!-- Festive Santa Hat & Snowflake Crest -->
+          <path d="M36 86 Q56 28 106 46 Q94 56 96 86 Z" fill="#DC2626" fill-opacity="0.72"/>
+          <rect x="30" y="82" width="72" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.88"/>
+          <circle cx="109" cy="48" r="10" fill="#FFFFFF" fill-opacity="0.9"/>
+          <!-- Surrounding sparkling stars -->
+          <path d="M22 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#FDE68A" fill-opacity="0.8"/>
+          <path d="M114 96l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" fill="#BAE6FD" fill-opacity="0.8"/>
+        </svg>
+      <% elsif campaign.theme_preset == "new_year_midnight" %>
+        <svg class="h-44 w-44 text-amber-200" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M60 12v96M12 60h96M26 26l68 68M94 26 26 94"/>
+          <circle cx="60" cy="60" r="12" fill="#FDE68A" fill-opacity="0.35"/>
+        </svg>
+      <% elsif campaign.theme_preset == "holi_prism" %>
+        <!-- Organic Thrown Gulal Paint Splash Crest -->
+        <svg class="h-48 w-48" viewBox="0 0 180 180" fill="none">
+          <path d="M44 58C60 28 96 22 114 44C128 60 150 48 156 68C162 88 138 96 132 114C126 132 100 144 82 128C64 112 42 126 34 106C26 86 28 84 44 58Z" fill="#FDE047" fill-opacity="0.65"/>
+          <path d="M58 46C72 34 94 42 100 58C106 74 126 76 122 96C118 116 90 112 78 122C66 132 46 112 52 92C56 76 44 60 58 46Z" fill="#EC4899" fill-opacity="0.62"/>
+          <ellipse cx="148" cy="40" rx="9" ry="5" transform="rotate(-25 148 40)" fill="#38BDF8" fill-opacity="0.85"/>
+          <ellipse cx="32" cy="46" rx="7" ry="4" transform="rotate(32 32 46)" fill="#FFFFFF" fill-opacity="0.75"/>
+          <circle cx="156" cy="112" r="5" fill="#FDE047" fill-opacity="0.8"/>
+          <circle cx="48" cy="142" r="6" fill="#38BDF8" fill-opacity="0.75"/>
+          <circle cx="122" cy="148" r="4.5" fill="#FFFFFF" fill-opacity="0.8"/>
+        </svg>
+      <% else %>
+        <svg class="h-44 w-44 text-white" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="20" y="20" width="80" height="80" rx="16"/><rect x="38" y="38" width="44" height="44" rx="8"/>
+        </svg>
+      <% end %>
+    </div>
+
+    <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-xl space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <%= PromotionalCampaign.occasion_label(campaign.occasion_type) %> Offer
+          </span>
+          <% if preview %>
+            <span class="rounded-full border border-amber-300/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-200">
+              Preview (<%= country.presence || "ALL" %>)
+            </span>
+          <% end %>
+        </div>
+
+        <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl"><%= campaign.headline %></h2>
+        <% if campaign.subtext.present? %>
+          <p class="text-sm leading-relaxed text-white/75"><%= campaign.subtext %></p>
+        <% end %>
+      </div>
+
+      <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-end">
+        <% if campaign.show_countdown? && campaign.ends_at.present? %>
+          <div class="flex items-center gap-1.5 font-mono text-xs" aria-label="Offer countdown">
+            <div class="min-w-[44px] rounded-lg border border-white/15 bg-black/35 px-2 py-1.5 text-center">
+              <div class="text-sm font-semibold text-white" data-campaign-banner-target="days">00</div>
+              <div class="text-[9px] uppercase tracking-wider text-white/55">Days</div>
+            </div>
+            <div class="min-w-[44px] rounded-lg border border-white/15 bg-black/35 px-2 py-1.5 text-center">
+              <div class="text-sm font-semibold text-white" data-campaign-banner-target="hours">00</div>
+              <div class="text-[9px] uppercase tracking-wider text-white/55">Hrs</div>
+            </div>
+            <div class="min-w-[44px] rounded-lg border border-white/15 bg-black/35 px-2 py-1.5 text-center">
+              <div class="text-sm font-semibold text-white" data-campaign-banner-target="minutes">00</div>
+              <div class="text-[9px] uppercase tracking-wider text-white/55">Min</div>
+            </div>
+            <div class="min-w-[44px] rounded-lg border border-white/15 bg-black/35 px-2 py-1.5 text-center">
+              <div class="text-sm font-semibold text-white" data-campaign-banner-target="seconds">00</div>
+              <div class="text-[9px] uppercase tracking-wider text-white/55">Sec</div>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <% if campaign.discount_code.present? %>
+            <button type="button"
+                    data-code="<%= campaign.discount_code %>"
+                    data-campaign-banner-target="copyButton"
+                    data-action="click->campaign-banner#copyCode"
+                    aria-label="Copy discount code <%= campaign.discount_code %>"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/35 bg-white/10 px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-white transition hover:border-white/60 hover:bg-white/20 active:scale-[0.98]">
+              <span class="text-[10px] font-normal uppercase opacity-70">Code</span>
+              <span data-campaign-banner-target="copyLabel"><%= campaign.discount_code %></span>
+            </button>
+          <% end %>
+
+          <% if campaign.cta_label.present? && safe_cta_href.present? %>
+            <%= link_to campaign.cta_label,
+                        safe_cta_href,
+                        target: (external_cta ? "_blank" : nil),
+                        rel: (external_cta ? "noopener noreferrer" : nil),
+                        class: "inline-flex items-center rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#0b0d10] shadow-sm transition hover:bg-white/90 active:scale-[0.98]" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

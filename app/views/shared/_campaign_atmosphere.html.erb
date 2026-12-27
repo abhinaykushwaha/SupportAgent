@@ -1,0 +1,155 @@
+<% campaign = local_assigns[:campaign] %>
+<% return if campaign.blank? || !campaign.enable_3d_atmosphere? || campaign.theme_preset == "clean_minimal" %>
+
+<!-- Subtle Corner Festive Artwork & Animated Story Layer (never blocks clicks) -->
+<div class="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+  <% if campaign.theme_preset == "winter_frost" %>
+    <!-- Twinkling Warm Fairy String Lights Draped Along Top -->
+    <svg class="absolute inset-x-0 top-[96px] h-10 w-full opacity-90" viewBox="0 0 1200 44" preserveAspectRatio="none" fill="none">
+      <path d="M0 6 Q150 38 300 10 T600 10 T900 10 T1200 6" stroke="#166534" stroke-width="2" stroke-opacity="0.65"/>
+      <circle class="fairy-bulb-a" cx="95" cy="20" r="4" fill="#FBBF24"/>
+      <circle class="fairy-bulb-b" cx="180" cy="24" r="4" fill="#EF4444"/>
+      <circle class="fairy-bulb-c" cx="265" cy="14" r="4" fill="#38BDF8"/>
+      <circle class="fairy-bulb-a" cx="385" cy="24" r="4" fill="#10B981"/>
+      <circle class="fairy-bulb-b" cx="475" cy="26" r="4" fill="#FDE68A"/>
+      <circle class="fairy-bulb-c" cx="565" cy="14" r="4" fill="#EF4444"/>
+      <circle class="fairy-bulb-a" cx="685" cy="24" r="4" fill="#FBBF24"/>
+      <circle class="fairy-bulb-b" cx="775" cy="24" r="4" fill="#38BDF8"/>
+      <circle class="fairy-bulb-c" cx="865" cy="14" r="4" fill="#10B981"/>
+      <circle class="fairy-bulb-a" cx="985" cy="24" r="4" fill="#EF4444"/>
+      <circle class="fairy-bulb-b" cx="1075" cy="22" r="4" fill="#FDE68A"/>
+      <circle class="fairy-bulb-c" cx="1150" cy="12" r="4" fill="#38BDF8"/>
+    </svg>
+
+    <!-- Flying Santa Claus & Reindeer Sleigh -->
+    <div class="santa-sleigh-runner">
+      <svg class="h-16 w-48 drop-shadow-lg sm:h-20 sm:w-60" viewBox="0 0 280 86" fill="none">
+        <!-- Golden stardust wake behind sleigh -->
+        <circle cx="14" cy="52" r="2.2" fill="#FDE68A" fill-opacity="0.75"/>
+        <circle cx="28" cy="46" r="1.7" fill="#FBBF24" fill-opacity="0.65"/>
+        <circle cx="42" cy="56" r="2" fill="#FFFFFF" fill-opacity="0.7"/>
+        <circle cx="56" cy="48" r="1.4" fill="#FDE68A" fill-opacity="0.8"/>
+
+        <!-- Sleigh curved runners -->
+        <path d="M56 64 H116 C126 64 132 58 132 50" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M68 54 L66 64 M104 54 L106 64" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Sleigh body & gift sack -->
+        <path d="M56 36 C58 50 66 56 80 56 H112 C122 56 128 48 128 38 L120 34 C118 42 112 46 104 46 H74 L68 34 Z" fill="#B91C1C" stroke="#F59E0B" stroke-width="1.5"/>
+        <circle cx="72" cy="34" r="10" fill="#92400E"/>
+        <rect x="65" y="25" width="7" height="7" rx="1" fill="#15803D"/>
+        <rect x="74" y="23" width="6" height="6" rx="1" fill="#FBBF24"/>
+
+        <!-- Santa Claus with iconic red hat & white beard -->
+        <ellipse cx="96" cy="38" rx="9" ry="10" fill="#DC2626"/>
+        <circle cx="98" cy="24" r="6.5" fill="#FDE6D2"/>
+        <path d="M93 26 Q98 34 105 26" fill="#FFFFFF"/>
+        <path d="M91 21 Q97 8 83 14 Q91 18 104 20 Z" fill="#DC2626"/>
+        <rect x="91" y="19" width="13" height="3.2" rx="1.6" fill="#FFFFFF"/>
+        <circle cx="82" cy="14" r="2.8" fill="#FFFFFF"/>
+
+        <!-- Reins connecting sleigh to reindeer -->
+        <path d="M116 42 Q145 50 170 40 T224 38" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 2" stroke-opacity="0.85"/>
+
+        <!-- Reindeer 1 (Back) -->
+        <g transform="translate(154,28)">
+          <ellipse cx="18" cy="16" rx="13" ry="6.5" fill="#78350F"/>
+          <path d="M27 12 L34 2 L38 4 L33 15 Z" fill="#78350F"/>
+          <ellipse cx="36" cy="4" rx="4.5" ry="3" fill="#78350F"/>
+          <path d="M35 2 L34 -6 M34 -3 L31 -5 M34 -4 L37 -7" stroke="#92400E" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M10 21 L4 32 M16 21 L12 31 M24 21 L29 30 M28 20 L35 28" stroke="#78350F" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="5" cy="14" r="2" fill="#FDE6D2"/>
+        </g>
+
+        <!-- Reindeer 2 (Rudolph in front with glowing red nose!) -->
+        <g transform="translate(212,22)">
+          <ellipse cx="19" cy="16" rx="14" ry="7" fill="#92400E"/>
+          <path d="M29 12 L37 1 L42 3 L35 15 Z" fill="#92400E"/>
+          <ellipse cx="40" cy="3" rx="5" ry="3.2" fill="#92400E"/>
+          <path d="M38 1 L36 -8 M37 -4 L33 -7 M37 -5 L42 -8" stroke="#B45309" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M10 21 L3 33 M17 21 L13 32 M26 21 L31 31 M30 20 L38 28" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="45" cy="3" r="5" fill="#EF4444" fill-opacity="0.35"/>
+          <circle cx="45" cy="3" r="2.4" fill="#EF4444"/>
+          <circle cx="5" cy="14" r="2.2" fill="#FDE6D2"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Lush Frosted Evergreen Pine Boughs & Hanging Gold Ornaments -->
+    <svg class="absolute -left-2 top-24 h-40 w-40 text-emerald-800/45" viewBox="0 0 160 160" fill="none">
+      <path d="M4 12C44 26 74 54 96 96" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 18c10 14 4 28-6 36 16-2 26-14 24-30" fill="currentColor"/>
+      <path d="M44 38c14 12 12 28 4 40 16-4 24-18 16-34" fill="currentColor"/>
+      <path d="M66 60c12 12 10 26 2 38 14-4 22-18 14-32" fill="currentColor"/>
+      <path d="M84 82 L84 102" stroke="#D97706" stroke-width="1.2"/>
+      <circle cx="84" cy="110" r="9" fill="#B91C1C" fill-opacity="0.72"/>
+      <circle cx="81" cy="107" r="2.5" fill="#FFFFFF" fill-opacity="0.5"/>
+      <circle cx="34" cy="24" r="4.2" fill="#DC2626" fill-opacity="0.85"/>
+      <circle cx="43" cy="29" r="3.6" fill="#DC2626" fill-opacity="0.8"/>
+      <circle cx="58" cy="48" r="3.6" fill="#DC2626" fill-opacity="0.75"/>
+    </svg>
+    <svg class="absolute -right-2 top-24 h-40 w-40 -scale-x-100 text-emerald-800/45" viewBox="0 0 160 160" fill="none">
+      <path d="M4 12C44 26 74 54 96 96" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 18c10 14 4 28-6 36 16-2 26-14 24-30" fill="currentColor"/>
+      <path d="M44 38c14 12 12 28 4 40 16-4 24-18 16-34" fill="currentColor"/>
+      <path d="M66 60c12 12 10 26 2 38 14-4 22-18 14-32" fill="currentColor"/>
+      <path d="M84 82 L84 102" stroke="#D97706" stroke-width="1.2"/>
+      <circle cx="84" cy="110" r="9" fill="#D97706" fill-opacity="0.72"/>
+      <circle cx="81" cy="107" r="2.5" fill="#FEF3C7" fill-opacity="0.65"/>
+      <circle cx="34" cy="24" r="4.2" fill="#DC2626" fill-opacity="0.85"/>
+      <circle cx="43" cy="29" r="3.6" fill="#DC2626" fill-opacity="0.8"/>
+      <circle cx="58" cy="48" r="3.6" fill="#DC2626" fill-opacity="0.75"/>
+    </svg>
+
+  <% elsif campaign.theme_preset == "diwali_gold" %>
+    <!-- Golden Hanging Lanterns & Rangoli Mandalas -->
+    <svg class="absolute left-6 top-24 h-36 w-24 text-amber-500/70" viewBox="0 0 80 120" fill="none">
+      <path d="M40 0 V32" stroke="currentColor" stroke-width="1.6"/>
+      <polygon points="40,30 62,56 40,86 18,56" fill="#F59E0B" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="40" cy="58" r="8" fill="#FEF08A" fill-opacity="0.7"/>
+      <path d="M30 84 L26 108 M40 86 L40 114 M50 84 L54 108" stroke="#EA580C" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <svg class="absolute right-6 top-24 h-36 w-24 text-amber-500/70" viewBox="0 0 80 120" fill="none">
+      <path d="M40 0 V32" stroke="currentColor" stroke-width="1.6"/>
+      <polygon points="40,30 62,56 40,86 18,56" fill="#F59E0B" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="40" cy="58" r="8" fill="#FEF08A" fill-opacity="0.7"/>
+      <path d="M30 84 L26 108 M40 86 L40 114 M50 84 L54 108" stroke="#EA580C" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+
+  <% elsif campaign.theme_preset == "holi_prism" %>
+    <!-- Organic Irregular Thrown Gulal Powder Splashes (NO flat circles!) -->
+    <svg class="absolute -left-6 top-20 h-56 w-56 opacity-45" viewBox="0 0 220 220" fill="none">
+      <!-- Magenta splash -->
+      <path d="M18 58C32 30 68 18 92 38C104 48 118 28 134 42C146 52 128 74 114 82C126 98 110 126 88 118C74 112 68 138 50 132C32 126 42 98 28 90C12 82 6 76 18 58Z" fill="#EC4899" fill-opacity="0.55"/>
+      <path d="M126 30 C138 24 148 14 154 20 C148 28 140 36 132 38 Z" fill="#EC4899" fill-opacity="0.65"/>
+      <ellipse cx="152" cy="58" rx="6" ry="3.5" transform="rotate(-24 152 58)" fill="#EC4899" fill-opacity="0.7"/>
+      <ellipse cx="118" cy="138" rx="7" ry="4" transform="rotate(35 118 138)" fill="#EC4899" fill-opacity="0.6"/>
+      <!-- Marigold yellow burst -->
+      <path d="M24 118C38 102 62 110 68 128C74 144 96 146 92 166C88 186 60 182 48 192C34 204 12 184 18 164C22 148 10 132 24 118Z" fill="#F59E0B" fill-opacity="0.55"/>
+      <ellipse cx="106" cy="176" rx="6" ry="3" transform="rotate(-12 106 176)" fill="#F59E0B" fill-opacity="0.75"/>
+      <!-- Peacock teal streaks -->
+      <path d="M62 24C80 12 104 20 112 36C120 52 94 64 80 58C64 52 46 34 62 24Z" fill="#0EA5E9" fill-opacity="0.45"/>
+      <circle cx="164" cy="40" r="3.5" fill="#0EA5E9" fill-opacity="0.7"/>
+      <circle cx="140" cy="96" r="4" fill="#A855F7" fill-opacity="0.65"/>
+      <circle cx="166" cy="112" r="2.8" fill="#10B981" fill-opacity="0.7"/>
+    </svg>
+
+    <svg class="absolute -right-6 top-20 h-56 w-56 -scale-x-100 opacity-45" viewBox="0 0 220 220" fill="none">
+      <!-- Turquoise & violet gulal splash -->
+      <path d="M18 58C32 30 68 18 92 38C104 48 118 28 134 42C146 52 128 74 114 82C126 98 110 126 88 118C74 112 68 138 50 132C32 126 42 98 28 90C12 82 6 76 18 58Z" fill="#0EA5E9" fill-opacity="0.52"/>
+      <path d="M126 30 C138 24 148 14 154 20 C148 28 140 36 132 38 Z" fill="#0EA5E9" fill-opacity="0.65"/>
+      <ellipse cx="152" cy="58" rx="6" ry="3.5" transform="rotate(-24 152 58)" fill="#0EA5E9" fill-opacity="0.7"/>
+      <path d="M24 118C38 102 62 110 68 128C74 144 96 146 92 166C88 186 60 182 48 192C34 204 12 184 18 164C22 148 10 132 24 118Z" fill="#A855F7" fill-opacity="0.48"/>
+      <path d="M62 24C80 12 104 20 112 36C120 52 94 64 80 58C64 52 46 34 62 24Z" fill="#F43F5E" fill-opacity="0.45"/>
+      <ellipse cx="114" cy="144" rx="7" ry="3.5" transform="rotate(28 114 144)" fill="#F59E0B" fill-opacity="0.72"/>
+      <circle cx="164" cy="40" r="3.5" fill="#EC4899" fill-opacity="0.7"/>
+      <circle cx="144" cy="100" r="4" fill="#10B981" fill-opacity="0.68"/>
+      <circle cx="168" cy="118" r="3" fill="#F59E0B" fill-opacity="0.72"/>
+    </svg>
+  <% end %>
+</div>
+
+<canvas aria-hidden="true"
+        data-controller="occasion-theme"
+        data-occasion-theme-preset-value="<%= campaign.theme_preset %>"
+        class="pointer-events-none fixed inset-0 z-20 h-full w-full"></canvas>

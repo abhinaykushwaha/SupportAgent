@@ -19,4 +19,27 @@ class ApplicationController < ActionController::Base
       format.json { render json: { error: "Forbidden" }, status: :forbidden }
     end
   end
+
+  def campaign_preview_allowed?
+    return true if Rails.env.local?
+    return true if current_agent&.admin?
+
+    raw_token = cookies.signed[:platform_admin_session_token]
+    return false if raw_token.blank?
+
+    session = PlatformAdminSession.find_active_by_token(raw_token)
+    session.present? && session.platform_admin&.active? &&
+      (!session.platform_admin.otp_required_for_login? || session.otp_verified?)
+  end
+
+  def resolve_active_campaign(app: nil)
+    result = Campaigns::ResolverService.new.call(
+      request: request,
+      app: app,
+      preview_allowed: campaign_preview_allowed?
+    )
+    @active_campaign = result[:campaign]
+    @visitor_country = result[:country]
+    @campaign_preview = result[:preview]
+  end
 end

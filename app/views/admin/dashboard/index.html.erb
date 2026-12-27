@@ -10,6 +10,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <%= link_to "Register App", new_admin_app_path, class: "btn-obsidian-primary rounded-lg px-3.5 py-2 text-xs" %>
+      <%= link_to "Campaigns", admin_campaigns_path, class: "rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-xs font-medium text-cyan-300 transition hover:bg-cyan-500/20" %>
       <%= link_to "Plans", admin_plans_path, class: "rounded-lg border border-white/15 bg-[#171b23] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white" %>
       <%= link_to "Audit Logs", admin_audit_logs_path, class: "rounded-lg border border-white/15 bg-[#171b23] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white" %>
       <%= button_to "Sign Out", admin_logout_path, method: :delete, class: "cursor-pointer rounded-lg border border-white/10 bg-[#0b0d10] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:text-white" %>

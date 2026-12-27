@@ -42,6 +42,12 @@ Rails.application.routes.draw do
   get "app_settings" => "app_settings#index", as: :app_settings
   patch "app_settings/:id" => "app_settings#update", as: :update_app_setting
   patch "app_settings/:id/agents/:agent_id" => "app_settings#update_agent", as: :update_app_agent_setting
+  post "app_settings/:app_id/data_tools/rotate_signing_key" => "app_data_tools#rotate_signing_key", as: :rotate_app_data_api_key
+  post "app_settings/:app_id/data_tools/discover" => "app_data_tools#discover", as: :discover_app_data_tools
+  post "app_settings/:app_id/data_tools" => "app_data_tools#create", as: :app_data_tools
+  patch "app_settings/:app_id/data_tools/:id" => "app_data_tools#update", as: :app_data_tool
+  delete "app_settings/:app_id/data_tools/:id" => "app_data_tools#destroy"
+  post "app_settings/:app_id/data_tools/:id/test" => "app_data_tools#test", as: :test_app_data_tool
 
   # Platform Owner / Super Admin Portal (separate PlatformAdmin auth)
   namespace :admin do
@@ -53,6 +59,9 @@ Rails.application.routes.draw do
 
     root to: "dashboard#index"
     resources :audit_logs, only: :index
+    resources :campaigns, except: :show do
+      member { patch :toggle_active }
+    end
     resources :plans, only: %i[index new create edit update] do
       member { patch :toggle_active }
     end
@@ -84,6 +93,7 @@ Rails.application.routes.draw do
       resources :widget_sessions, only: :create
       resources :conversations, only: %i[index create]
       resources :messages, only: %i[index create]
+      resources :articles, only: :index
       resources :attachments, only: %i[create show]
       resources :inbound_emails, only: :create
     end

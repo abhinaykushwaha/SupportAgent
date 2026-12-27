@@ -1,0 +1,23 @@
+<% content_for :surface, "obsidian" %>
+<% content_for :hide_navbar, "1" %>
+<% content_for :title, "Edit #{@campaign.name} — SupportDesk Admin" %>
+
+<main class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <%= link_to "← Back to Campaigns", admin_campaigns_path, class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+      <h1 class="mt-1 text-xl font-semibold tracking-tight text-white">Edit <%= @campaign.name %></h1>
+      <p class="text-xs text-zinc-400">App: <%= @campaign.app.name %> • Status: <%= @campaign.status_label %></p>
+    </div>
+    <% preview_country = @campaign.global? ? "ALL" : Array(@campaign.target_countries).first %>
+    <%= link_to "Preview Live ↗",
+                @campaign.app&.approved? ? help_center_path(app_slug: @campaign.app.slug, preview_campaign_id: @campaign.to_param, preview_country: preview_country) : root_path(preview_campaign_id: @campaign.to_param, preview_country: preview_country),
+                target: "_blank",
+                rel: "noopener",
+                class: "rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 font-mono text-xs text-cyan-300 hover:bg-cyan-500/20" %>
+  </div>
+
+  <div class="hairline-card rounded-2xl p-6">
+    <%= render "form" %>
+  </div>
+</main>

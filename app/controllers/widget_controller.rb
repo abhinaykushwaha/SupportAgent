@@ -10,6 +10,15 @@ class WidgetController < ApplicationController
     end
 
     @webview = ActiveModel::Type::Boolean.new.cast(params[:webview])
+    @team_agents = Agent.where(active: true)
+                        .left_joins(:app_memberships)
+                        .where("agents.role = 'admin' OR app_memberships.app_id = ?", @app.id)
+                        .distinct
+                        .order(:id)
+                        .limit(3)
+    @suggested_articles = @app.articles.published.order(updated_at: :desc).limit(4)
+    @last_active_at = @app.conversations.maximum(:last_message_at) || @app.updated_at
+    resolve_active_campaign(app: @app)
     render layout: "widget"
   end
 

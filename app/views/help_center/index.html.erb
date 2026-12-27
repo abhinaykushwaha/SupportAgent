@@ -3,7 +3,10 @@
 <% content_for :title, "#{@app.name} Help Center" %>
 
 <div class="min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
+  <%= render "shared/campaign_atmosphere", campaign: @active_campaign %>
+  <div class="sticky top-0 z-40">
+    <%= render "shared/campaign_banner", campaign: @active_campaign, preview: @campaign_preview, sticky: false %>
+    <header class="border-b border-[#e5e2dc] bg-[#faf9f6]/90 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <%= link_to help_center_path(app_slug: @app.slug), class: "flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111318]" do %>
         <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111318] font-mono text-xs text-white"><%= @app.name.first.upcase %></span>
@@ -16,8 +19,15 @@
       </div>
     </div>
   </header>
+  </div>
 
   <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <% if @active_campaign %>
+      <div class="mb-8">
+        <%= render "shared/campaign_showcase", campaign: @active_campaign, preview: @campaign_preview, country: @visitor_country %>
+      </div>
+    <% end %>
+
     <!-- Hero Search -->
     <section class="bg-paper-grid mb-10 rounded-2xl border border-[#e5e2dc] bg-white p-8 shadow-sm sm:p-12">
       <div class="mx-auto max-w-2xl text-center">
