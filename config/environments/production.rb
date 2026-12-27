@@ -17,6 +17,7 @@ Rails.application.configure do
 
   config.cache_store = :solid_cache_store
   config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
   config.active_storage.service = ENV.fetch("STORAGE_SERVICE", "cloudflare_r2").to_sym
 
   config.i18n.fallbacks = true
