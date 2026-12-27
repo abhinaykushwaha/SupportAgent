@@ -62,6 +62,48 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     assert_equal 1, SavedReply.for_app(@support_app.id).count
   end
 
+  test "agent inbox always shows pagination footer and supports whitelisted per_page" do
+    # Single page (1 conversation) still renders footer, range, and per-page selector
+    get conversations_url
+    assert_response :success
+    assert_includes response.body, 'aria-label="Pagination"'
+    assert_includes response.body, "Showing"
+    assert_includes response.body, "1–1"
+    assert_includes response.body, "1 total"
+    assert_includes response.body, 'aria-label="Rows per page"'
+
+    # Create 12 more conversations (13 total) to test pagination across pages with per_page=10
+    12.times do |i|
+      Conversation.create!(
+        app: @support_app,
+        contact: @contact,
+        status: "open",
+        priority: "normal",
+        channel: "widget",
+        subject: "Paged chat #{i + 1}",
+        last_message_at: (i + 1).minutes.ago
+      )
+    end
+
+    get conversations_url, params: { per_page: 10, page: 1 }
+    assert_response :success
+    assert_includes response.body, "1–10"
+    assert_includes response.body, "13 total"
+    assert_includes response.body, "Page"
+    assert_includes response.body, "Next →"
+
+    get conversations_url, params: { per_page: 10, page: 2 }
+    assert_response :success
+    assert_includes response.body, "11–13"
+    assert_includes response.body, "13 total"
+    assert_includes response.body, "← Previous"
+
+    # Invalid per_page falls back safely to default 25
+    get conversations_url, params: { per_page: 9999 }
+    assert_response :success
+    assert_includes response.body, "1–13"
+  end
+
   private
 
   def sign_in_agent(agent)

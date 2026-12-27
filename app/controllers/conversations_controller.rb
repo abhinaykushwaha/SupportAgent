@@ -53,7 +53,11 @@ class ConversationsController < ApplicationController
                    .distinct
     end
 
-    @conversations, @pagination = paginate(scope.order(last_message_at: :desc, id: :desc), per_page: 25)
+    @conversations, @pagination = paginate(
+      scope.order(last_message_at: :desc, id: :desc),
+      per_page: 25,
+      per_page_options: [ 10, 25, 50, 100 ]
+    )
   end
 
   def show
