@@ -4,6 +4,7 @@ export default class extends Controller {
   connect() {
     this.rafId = null
     this.activeCards = new Set()
+    this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 
     this.moveHandler = (event) => {
       if (this.rafId) cancelAnimationFrame(this.rafId)
@@ -46,10 +47,18 @@ export default class extends Controller {
 
     nextSet.forEach((card) => {
       const rect = card.getBoundingClientRect()
-      card.style.setProperty("--glow-x", `${clientX - rect.left}px`)
-      card.style.setProperty("--glow-y", `${clientY - rect.top}px`)
+      const relX = clientX - rect.left
+      const relY = clientY - rect.top
+      card.style.setProperty("--glow-x", `${relX}px`)
+      card.style.setProperty("--glow-y", `${relY}px`)
       card.style.setProperty("--glow-opacity", "1")
       if (card === hoveredCard) {
+        if (!this.reducedMotion) {
+          const nx = Math.max(-1, Math.min(1, (relX / Math.max(rect.width, 1) - 0.5) * 2))
+          const ny = Math.max(-1, Math.min(1, (relY / Math.max(rect.height, 1) - 0.5) * 2))
+          card.style.setProperty("--shadow-x", `${(nx * 14).toFixed(1)}px`)
+          card.style.setProperty("--shadow-y", `${(ny * 14).toFixed(1)}px`)
+        }
         card.setAttribute("data-glow-hovered", "true")
       } else {
         card.removeAttribute("data-glow-hovered")
