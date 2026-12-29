@@ -67,15 +67,15 @@ class PromotionalCampaignTest < ActiveSupport::TestCase
     assert_equal "Paused", paused.status_label
   end
 
-  test "seed_promotional_campaigns! is idempotent and seeds all 5 occasions" do
-    seed_promotional_campaigns!(@app)
-    assert_equal 5, @app.promotional_campaigns.count
+  test "seed_promotional_campaigns! is idempotent and seeds all 5 platform occasions" do
+    seed_promotional_campaigns!
+    assert_equal 5, PromotionalCampaign.where(app_id: nil).count
 
     # Running a second time creates zero duplicates
-    seed_promotional_campaigns!(@app)
-    assert_equal 5, @app.promotional_campaigns.count
+    seed_promotional_campaigns!
+    assert_equal 5, PromotionalCampaign.where(app_id: nil).count
 
-    names = @app.promotional_campaigns.pluck(:name)
+    names = PromotionalCampaign.where(app_id: nil).pluck(:name)
     assert_includes names, "Christmas & Winter Mega Sale"
     assert_includes names, "New Year 2027 Kickoff Offer"
     assert_includes names, "Diwali Festival of Lights Sale"
@@ -87,7 +87,6 @@ class PromotionalCampaignTest < ActiveSupport::TestCase
 
   def build_campaign(overrides = {})
     PromotionalCampaign.new({
-      app: @app,
       name: "Winter Sale",
       occasion_type: "winter",
       theme_preset: "winter_frost",

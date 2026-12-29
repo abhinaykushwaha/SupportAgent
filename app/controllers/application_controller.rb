@@ -22,7 +22,6 @@ class ApplicationController < ActionController::Base
 
   def campaign_preview_allowed?
     return true if Rails.env.local?
-    return true if current_agent&.admin?
 
     raw_token = cookies.signed[:platform_admin_session_token]
     return false if raw_token.blank?

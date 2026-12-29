@@ -25,14 +25,6 @@
 
   <!-- Identity & Targeting -->
   <div class="grid gap-4 sm:grid-cols-2">
-    <%= render "shared/ui/select",
-               name: "promotional_campaign[app_id]",
-               id: "promotional_campaign_app_id",
-               label: "App",
-               value: @campaign.app_id,
-               options: @apps.map { |a| ["#{a.name} (#{a.slug})", a.id] },
-               surface: "obsidian" %>
-
     <%= render "shared/ui/input",
                name: "promotional_campaign[name]",
                id: "promotional_campaign_name",
@@ -41,9 +33,7 @@
                placeholder: "Christmas & Winter Mega Sale",
                required: true,
                surface: "obsidian" %>
-  </div>
 
-  <div class="grid gap-4 sm:grid-cols-3">
     <%= render "shared/ui/select",
                name: "promotional_campaign[occasion_type]",
                id: "promotional_campaign_occasion_type",
@@ -51,7 +41,9 @@
                value: @campaign.occasion_type,
                options: PromotionalCampaign::OCCASION_TYPES.map { |k| [PromotionalCampaign.occasion_label(k), k] },
                surface: "obsidian" %>
+  </div>
 
+  <div class="grid gap-4 sm:grid-cols-2">
     <%= render "shared/ui/input",
                name: "promotional_campaign[priority]",
                id: "promotional_campaign_priority",

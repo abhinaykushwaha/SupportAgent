@@ -1,18 +1,14 @@
 module Admin
   class CampaignsController < Admin::BaseController
     before_action :load_campaign, only: %i[edit update destroy toggle_active]
-    before_action :load_apps, only: %i[new create edit update]
 
     def index
-      scope = PromotionalCampaign.includes(:app).ordered_by_priority
-      scope = scope.where(app_id: params[:app_id]) if params[:app_id].present?
-      @apps = App.order(:name)
+      scope = PromotionalCampaign.ordered_by_priority
       @campaigns, @pagination = paginate(scope, per_page: 25)
     end
 
     def new
       @campaign = PromotionalCampaign.new(
-        app: @apps.first,
         occasion_type: "christmas",
         theme_preset: "winter_frost",
         target_countries: [ "ALL" ],
@@ -87,13 +83,9 @@ module Admin
       @campaign = PromotionalCampaign.find_param!(params[:id])
     end
 
-    def load_apps
-      @apps = App.order(:name)
-    end
-
     def campaign_params
       params.require(:promotional_campaign).permit(
-        :app_id, :name, :occasion_type, :theme_preset, :headline, :subtext,
+        :name, :occasion_type, :theme_preset, :headline, :subtext,
         :discount_code, :cta_label, :cta_url, :starts_at, :ends_at,
         :active, :priority, :show_top_banner, :enable_marquee, :show_countdown,
         :enable_3d_atmosphere, :accent_color, target_countries: []
@@ -102,6 +94,7 @@ module Admin
 
     def processed_campaign_params
       raw = campaign_params.to_h
+      raw["app_id"] = nil
       raw["target_countries"] = Array(raw["target_countries"]).reject(&:blank?).presence || [ "ALL" ]
       if raw["target_countries"].include?("ALL")
         raw["target_countries"] = [ "ALL" ]
@@ -111,7 +104,7 @@ module Admin
 
     def log_audit(action, campaign)
       AuditLog.create!(
-        app_id: campaign.app_id,
+        app_id: nil,
         actor_type: "PlatformAdmin",
         actor_id: Current.platform_admin.id,
         action: action,

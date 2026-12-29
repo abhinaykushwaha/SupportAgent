@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000021) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -348,7 +348,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000021) do
   end
 
   create_table "promotional_campaigns", force: :cascade do |t|
-    t.bigint "app_id", null: false
+    t.bigint "app_id"
     t.string "public_uid", null: false
     t.string "name", null: false
     t.string "occasion_type", default: "custom", null: false

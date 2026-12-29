@@ -2,9 +2,6 @@
 <% content_for :hide_navbar, "1" %>
 <% content_for :title, "#{@app.name} — Contact Support" %>
 
-<%= render "shared/campaign_atmosphere", campaign: @active_campaign %>
-<%= render "shared/campaign_banner", campaign: @active_campaign, preview: @campaign_preview %>
-
 <main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
   <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
     <%= link_to "← #{@app.name} Help Center", help_center_path(app_slug: @app.slug), class: "font-mono text-xs text-[#525866] hover:text-[#111318]" %>

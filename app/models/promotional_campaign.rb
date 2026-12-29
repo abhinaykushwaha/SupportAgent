@@ -38,13 +38,12 @@ class PromotionalCampaign < ApplicationRecord
   HEX_COLOR_FORMAT = /\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/
   ISO_COUNTRY_FORMAT = /\A(?:ALL|[A-Z]{2})\z/
 
-  belongs_to :app
+  belongs_to :app, optional: true
 
   has_public_uid prefix: "cmp"
 
   before_validation :normalize_fields
 
-  validates :app_id, presence: true
   validates :name, presence: true, length: { maximum: 120 }
   validates :headline, presence: true, length: { maximum: 180 }
   validates :subtext, length: { maximum: 500 }, allow_blank: true

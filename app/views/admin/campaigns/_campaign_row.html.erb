@@ -17,18 +17,14 @@
                    end
 
   preview_country = campaign.global? ? "ALL" : Array(campaign.target_countries).first
-  preview_path = if campaign.app&.approved?
-                   help_center_path(app_slug: campaign.app.slug, preview_campaign_id: campaign.to_param, preview_country: preview_country)
-                 else
-                   root_path(preview_campaign_id: campaign.to_param, preview_country: preview_country)
-                 end
+  preview_path = root_path(preview_campaign_id: campaign.to_param, preview_country: preview_country)
 %>
 <tr id="<%= dom_id(campaign) %>" class="transition hover:bg-white/[0.03]">
   <td class="px-4 py-3">
     <div class="font-medium text-white"><%= campaign.name %></div>
     <div class="mt-0.5 truncate text-xs text-zinc-400 max-w-xs"><%= campaign.headline %></div>
     <div class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-      <span class="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-zinc-300"><%= campaign.app.name %></span>
+      <span class="rounded border border-cyan-500/25 bg-cyan-500/10 px-1.5 py-0.5 text-cyan-300">Platform</span>
       <span class="rounded border border-white/10 bg-[#0b0d10] px-1.5 py-0.5 text-zinc-400"><%= PromotionalCampaign.occasion_label(campaign.occasion_type) %></span>
       <% if campaign.discount_code.present? %>
         <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-cyan-300"><%= campaign.discount_code %></span>

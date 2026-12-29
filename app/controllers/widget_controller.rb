@@ -13,7 +13,6 @@ class WidgetController < ApplicationController
     @team_agents = Agent.where(app_id: @app.id, active: true).order(:id).limit(3)
     @suggested_articles = @app.articles.published.order(updated_at: :desc).limit(4)
     @last_active_at = @app.conversations.maximum(:last_message_at) || @app.updated_at
-    resolve_active_campaign(app: @app)
     render layout: "widget"
   end
 

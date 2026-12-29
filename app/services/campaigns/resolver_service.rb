@@ -39,11 +39,7 @@ module Campaigns
     end
 
     def resolve_campaign(app:, country:, preview_campaign_id:)
-      base_scope = if app
-        PromotionalCampaign.for_app(app.id)
-      else
-        PromotionalCampaign.joins(:app).merge(App.approved)
-      end
+      base_scope = PromotionalCampaign.all
 
       if preview_campaign_id.present?
         preview = find_campaign_by_param(base_scope, preview_campaign_id)

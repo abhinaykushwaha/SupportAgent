@@ -1,4 +1,4 @@
-def seed_promotional_campaigns!(app)
+def seed_promotional_campaigns!(_app = nil)
   now = Time.current
 
   campaigns = [
@@ -105,8 +105,8 @@ def seed_promotional_campaigns!(app)
   ]
 
   campaigns.each do |attrs|
-    PromotionalCampaign.find_or_create_by!(app: app, name: attrs[:name]) do |campaign|
-      campaign.assign_attributes(attrs)
+    PromotionalCampaign.find_or_create_by!(app_id: nil, name: attrs[:name]) do |campaign|
+      campaign.assign_attributes(attrs.merge(app_id: nil))
     end
   end
 end

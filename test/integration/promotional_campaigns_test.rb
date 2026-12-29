@@ -25,7 +25,6 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     AppMembership.create!(app: @app_a, agent: @agent, role: "admin")
 
     @global_camp = PromotionalCampaign.create!(
-      app: @app_a,
       name: "Global Winter",
       occasion_type: "christmas",
       theme_preset: "winter_frost",
@@ -41,7 +40,6 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     )
 
     @india_camp = PromotionalCampaign.create!(
-      app: @app_a,
       name: "India Diwali",
       occasion_type: "diwali",
       theme_preset: "diwali_gold",
@@ -57,7 +55,6 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     )
 
     @us_camp = PromotionalCampaign.create!(
-      app: @app_a,
       name: "US Black Friday",
       occasion_type: "black_friday",
       theme_preset: "black_friday_obsidian",
@@ -69,70 +66,44 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
       active: true,
       priority: 100
     )
-
-    @app_b_camp = PromotionalCampaign.create!(
-      app: @app_b,
-      name: "Other App Only",
-      occasion_type: "flash_sale",
-      theme_preset: "clean_minimal",
-      target_countries: [ "ALL" ],
-      headline: "Other App Exclusive Offer",
-      discount_code: "OTHER99",
-      starts_at: 1.hour.ago,
-      ends_at: 5.days.from_now,
-      active: true,
-      priority: 999
-    )
   end
 
-  test "targets campaigns by CF-IPCountry, X-Country-Code, priority, and strict app_id isolation" do
-    # India visitor on App A sees higher-priority Diwali offer (not Global Winter, not App B)
-    get help_center_url(app_slug: @app_a.slug), headers: { "CF-IPCountry" => "IN" }
+  test "renders platform campaigns only on SupportDesk home and never inside customer apps" do
+    # India visitor on SupportDesk home sees higher-priority Diwali offer
+    get root_url, headers: { "CF-IPCountry" => "IN" }
     assert_response :success
     assert_includes response.body, "DIWALI50"
     assert_includes response.body, "campaign-banner-diwali_gold"
-    assert_not_includes response.body, "OTHER99"
+    assert_includes response.body, "campaign-tilt-card"
 
     # US visitor sees Black Friday via X-Country-Code
-    get help_center_url(app_slug: @app_a.slug), headers: { "X-Country-Code" => "US" }
+    get root_url, headers: { "X-Country-Code" => "US" }
     assert_response :success
     assert_includes response.body, "BFCM60"
     assert_includes response.body, "campaign-banner-black_friday_obsidian"
 
     # Unmatched country (DE) or ignored Tor/unknown code (XX) falls back to ALL
-    get help_center_url(app_slug: @app_a.slug), headers: { "CF-IPCountry" => "DE" }
+    get root_url, headers: { "CF-IPCountry" => "DE" }
     assert_response :success
     assert_includes response.body, "WINTER40"
 
-    get help_center_url(app_slug: @app_a.slug), headers: { "CF-IPCountry" => "XX" }
+    get root_url, headers: { "CF-IPCountry" => "XX" }
     assert_response :success
     assert_includes response.body, "WINTER40"
 
-    # App B strictly shows only App B's campaign
-    get help_center_url(app_slug: @app_b.slug), headers: { "CF-IPCountry" => "IN" }
+    # Customer app surfaces (Help Center, Widget, Public Help Form) never render platform campaigns
+    get help_center_url(app_slug: @app_a.slug), headers: { "CF-IPCountry" => "IN" }
     assert_response :success
-    assert_includes response.body, "OTHER99"
     assert_not_includes response.body, "DIWALI50"
+    assert_not_includes response.body, 'aria-label="Promotional announcement"'
 
-    # Widget shows compact banner, public help shows banner, home shows banner & showcase
     get widget_url(app: @app_a.slug), headers: { "CF-IPCountry" => "IN" }
     assert_response :success
-    assert_includes response.body, "DIWALI50"
+    assert_not_includes response.body, "DIWALI50"
 
     get public_help_url(app_slug: @app_a.slug), headers: { "CF-IPCountry" => "US" }
     assert_response :success
-    assert_includes response.body, "BFCM60"
-
-    get root_url, headers: { "CF-IPCountry" => "IN" }
-    assert_response :success
-    assert_includes response.body, "Promotional announcement"
-    assert_includes response.body, "campaign-tilt-card"
-  end
-
-  test "preview_campaign_id respects app_id isolation and does not leak other apps" do
-    get help_center_url(app_slug: @app_a.slug, preview_campaign_id: @app_b_camp.to_param)
-    assert_response :success
-    assert_not_includes response.body, "OTHER99"
+    assert_not_includes response.body, "BFCM60"
   end
 
   test "non-platform-admin agents cannot access admin campaigns console and inbox stays clean" do
@@ -141,7 +112,7 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     get admin_campaigns_url
     assert_redirected_to root_path
 
-    post admin_campaigns_url, params: { promotional_campaign: { app_id: @app_a.id, name: "Hacked", headline: "No" } }
+    post admin_campaigns_url, params: { promotional_campaign: { name: "Hacked", headline: "No" } }
     assert_redirected_to root_path
 
     # Agent Inbox stays distraction-free (no campaign banner or atmosphere canvas)
@@ -151,18 +122,19 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, 'data-controller="occasion-theme"'
   end
 
-  test "platform admin can create, reject unsafe URL, toggle active via turbo stream, update, and delete with audit logs" do
+  test "platform admin can manage platform-wide campaigns without any app binding" do
     sign_in_platform_admin(@platform_admin)
 
     get admin_campaigns_url
     assert_response :success
     assert_includes response.body, "Campaigns &amp; Occasions"
     assert_includes response.body, "Global Winter"
+    assert_not_includes response.body, "All Apps"
+    assert_not_includes response.body, @app_a.name
 
     # Unsafe javascript: URL rejected
     post admin_campaigns_url, params: {
       promotional_campaign: {
-        app_id: @app_a.id,
         name: "Bad URL",
         occasion_type: "custom",
         theme_preset: "clean_minimal",
@@ -174,7 +146,7 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_nil PromotionalCampaign.find_by(name: "Bad URL")
 
-    # Valid creation
+    # Valid platform-wide creation (app_id always nil even if passed)
     post admin_campaigns_url, params: {
       promotional_campaign: {
         app_id: @app_a.id,
@@ -196,8 +168,9 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     }
     assert_redirected_to admin_campaigns_path
     created = PromotionalCampaign.find_by!(name: "Eid Special")
+    assert_nil created.app_id
     assert_equal %w[AE IN], created.target_countries
-    assert AuditLog.where(app: @app_a, actor_type: "PlatformAdmin", action: "admin.campaign_created", target_id: created.id).exists?
+    assert AuditLog.where(app_id: nil, actor_type: "PlatformAdmin", action: "admin.campaign_created", target_id: created.id).exists?
 
     # Turbo Stream pause & activate toggle
     patch toggle_active_admin_campaign_url(created), as: :turbo_stream
@@ -205,18 +178,18 @@ class PromotionalCampaignsTest < ActionDispatch::IntegrationTest
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_not created.reload.active?
     assert_includes response.body, "Paused"
-    assert AuditLog.where(app: @app_a, actor_type: "PlatformAdmin", action: "admin.campaign_paused", target_id: created.id).exists?
+    assert AuditLog.where(app_id: nil, actor_type: "PlatformAdmin", action: "admin.campaign_paused", target_id: created.id).exists?
 
     patch toggle_active_admin_campaign_url(created), as: :turbo_stream
     assert_response :success
     assert created.reload.active?
-    assert AuditLog.where(app: @app_a, actor_type: "PlatformAdmin", action: "admin.campaign_activated", target_id: created.id).exists?
+    assert AuditLog.where(app_id: nil, actor_type: "PlatformAdmin", action: "admin.campaign_activated", target_id: created.id).exists?
 
     # Delete
     delete admin_campaign_url(created)
     assert_redirected_to admin_campaigns_path
     assert_nil PromotionalCampaign.find_by(id: created.id)
-    assert AuditLog.where(app: @app_a, actor_type: "PlatformAdmin", action: "admin.campaign_deleted").exists?
+    assert AuditLog.where(app_id: nil, actor_type: "PlatformAdmin", action: "admin.campaign_deleted").exists?
   end
 
   private
