@@ -4,6 +4,34 @@ class ConversationChannel < ApplicationCable::Channel
     return reject unless authorized_for_conversation?(@conversation)
 
     stream_for @conversation
+
+    if current_contact
+      @presence_token = SecureRandom.hex(8)
+      Conversations::PresenceTracker.touch(@conversation, @presence_token)
+      broadcast_presence(@conversation)
+    elsif current_agent
+      transmit(presence_payload(@conversation))
+    end
+  end
+
+  def unsubscribed
+    return unless @conversation
+
+    if current_contact && @presence_token.present?
+      went_offline = Conversations::PresenceTracker.leave(@conversation, @presence_token)
+      broadcast_presence(@conversation) if went_offline
+    end
+  end
+
+  def heartbeat
+    return unless @conversation
+
+    if current_contact && @presence_token.present?
+      went_online = Conversations::PresenceTracker.touch(@conversation, @presence_token)
+      broadcast_presence(@conversation) if went_online
+    elsif current_agent
+      transmit(presence_payload(@conversation))
+    end
   end
 
   def catch_up(data)
@@ -12,23 +40,14 @@ class ConversationChannel < ApplicationCable::Channel
     after_id = data["after_id"].to_i
     messages = @conversation.messages
                             .for_app(@conversation.app_id)
+                            .with_attached_attachments
                             .where("id > ?", after_id)
                             .order(id: :asc)
                             .limit(100)
 
     transmit({
       type: "catch_up",
-      messages: messages.map do |m|
-        {
-          id: m.id,
-          conversation_id: m.conversation_id,
-          sender_type: m.sender_type,
-          sender_id: m.sender_id,
-          body: m.body,
-          client_message_id: m.client_message_id,
-          created_at: m.created_at.iso8601
-        }
-      end
+      messages: messages.map(&:serialized_payload)
     })
   end
 
@@ -53,11 +72,22 @@ class ConversationChannel < ApplicationCable::Channel
     return if last_read_id <= 0
 
     target_sender_types = current_agent ? %w[contact] : %w[agent bot]
+    now = Time.current
+
     @conversation.messages
                  .for_app(@conversation.app_id)
                  .where(sender_type: target_sender_types, read_at: nil)
                  .where("id <= ?", last_read_id)
-                 .update_all(read_at: Time.current)
+                 .update_all(read_at: now)
+
+    if current_agent
+      AgentNotification.where(
+        app_id: @conversation.app_id,
+        agent_id: current_agent.id,
+        conversation_id: @conversation.id,
+        read_at: nil
+      ).update_all(read_at: now)
+    end
 
     ConversationChannel.broadcast_to(
       @conversation,
@@ -70,6 +100,22 @@ class ConversationChannel < ApplicationCable::Channel
   end
 
   private
+
+  def presence_payload(conversation)
+    info = Conversations::PresenceTracker.state_for(conversation)
+    {
+      type: "presence",
+      role: "contact",
+      state: info[:state],
+      online: info[:online],
+      contact_online: info[:contact_online],
+      last_seen_at: info[:last_seen_at]&.iso8601
+    }
+  end
+
+  def broadcast_presence(conversation)
+    ConversationChannel.broadcast_to(conversation, presence_payload(conversation))
+  end
 
   def authorized_for_conversation?(conversation)
     return false if conversation.nil?

@@ -30,18 +30,24 @@
     <aside aria-label="Queues" class="space-y-1 rounded-2xl border border-white/[0.08] bg-[#090a0c] bg-gradient-to-b from-white/[0.025] to-transparent p-3 lg:col-span-3">
       <div class="px-2.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">Queues</div>
       <% [
-        ["All Conversations", nil, @queue_counts[:all]],
-        ["Unassigned", "unassigned", @queue_counts[:unassigned]],
-        ["Assigned to Me", "mine", @queue_counts[:mine]],
-        ["Urgent & Safety", "urgent", @queue_counts[:urgent]],
-        ["AI Bot Active", "bot", @queue_counts[:bot]],
-        ["Resolved", "resolved", @queue_counts[:resolved]]
-      ].each do |label, qkey, count| %>
+        ["All Conversations", nil, @queue_counts[:all], false],
+        ["Unread Messages", "unread", @queue_counts[:unread], @queue_counts[:unread].to_i.positive?],
+        ["Unassigned", "unassigned", @queue_counts[:unassigned], false],
+        ["Assigned to Me", "mine", @queue_counts[:mine], false],
+        ["Urgent & Safety", "urgent", @queue_counts[:urgent], false],
+        ["AI Bot Active", "bot", @queue_counts[:bot], false],
+        ["Resolved", "resolved", @queue_counts[:resolved], false]
+      ].each do |label, qkey, count, emphasize| %>
         <% active = params[:queue].to_s == qkey.to_s && params[:status].blank? && params[:priority].blank? %>
         <%= link_to conversations_path(queue: qkey, app_id: params[:app_id], q: params[:q], per_page: params[:per_page].presence),
-                    class: "flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition #{active ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/25' : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white border border-transparent'}" do %>
-          <span><%= label %></span>
-          <span class="rounded-md bg-[#11141a] px-1.5 py-0.5 font-mono text-[10px] <%= active ? 'text-cyan-300' : 'text-zinc-400' %>"><%= count %></span>
+                    class: "flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition #{active ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/25' : emphasize ? 'border border-cyan-500/20 bg-cyan-500/[0.04] text-cyan-100 hover:bg-cyan-500/[0.08]' : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white border border-transparent'}" do %>
+          <span class="flex items-center gap-2">
+            <% if emphasize %>
+              <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-cyan-400" aria-hidden="true"></span>
+            <% end %>
+            <span><%= label %></span>
+          </span>
+          <span class="rounded-md px-1.5 py-0.5 font-mono text-[10px] <%= active || emphasize ? 'bg-cyan-500/20 text-cyan-300 font-semibold' : 'bg-[#11141a] text-zinc-400' %>"><%= count %></span>
         <% end %>
       <% end %>
     </aside>
@@ -118,30 +124,76 @@
             </thead>
             <tbody class="divide-y divide-white/5">
               <% @conversations.each do |conv| %>
-                <% dot_cls = case conv.priority
-                   when "critical" then "bg-red-500"
-                   when "high" then "bg-amber-400"
-                   when "normal" then "bg-blue-400"
-                   else "bg-zinc-500"
-                   end %>
-                <tr class="transition hover:bg-white/[0.03]">
+                <%
+                  unread_count = @unread_counts[conv.id].to_i
+                  is_unread = unread_count.positive?
+                  presence_info = @presence_states[conv.id] || { state: "offline", last_seen_at: nil }
+                  presence_state = presence_info[:state]
+                  last_msg = @last_messages[conv.id]
+                  dot_cls = if is_unread
+                    "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]"
+                  else
+                    case conv.priority
+                    when "critical" then "bg-red-500"
+                    when "high" then "bg-amber-400"
+                    when "normal" then "bg-blue-400"
+                    else "bg-zinc-500"
+                    end
+                  end
+                  row_cls = is_unread ? "border-l-2 border-l-cyan-400 bg-cyan-500/[0.055] hover:bg-cyan-500/[0.095]" : "border-l-2 border-l-transparent hover:bg-white/[0.03]"
+                %>
+                <tr class="transition <%= row_cls %>" data-conversation-id="<%= conv.id %>" data-unread="<%= is_unread %>" data-presence="<%= presence_state %>">
                   <td class="px-4 py-3 font-mono text-xs">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <span class="h-2 w-2 shrink-0 rounded-full <%= dot_cls %>"></span>
-                      <%= link_to conv.chat_number, conversation_path(conv), class: "font-medium text-blue-400 hover:text-blue-300 hover:underline" %>
+                      <%= link_to conv.chat_number, conversation_path(conv), class: "#{is_unread ? 'font-semibold text-cyan-300 hover:text-cyan-200' : 'font-medium text-blue-400 hover:text-blue-300'} hover:underline" %>
+                      <% if presence_state == "live" %>
+                        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-emerald-300" title="Customer is currently in the chat room">
+                          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
+                          LIVE
+                        </span>
+                      <% elsif presence_state == "online" %>
+                        <span class="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-amber-300" title="Customer is online in another chat or page">
+                          <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                          Online
+                        </span>
+                      <% else %>
+                        <% offline_title = presence_info[:last_seen_at] ? "Customer is offline · Last seen #{time_ago_in_words(presence_info[:last_seen_at])} ago" : "Customer is offline" %>
+                        <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wide text-zinc-500" title="<%= offline_title %>">
+                          <span class="h-1.5 w-1.5 rounded-full bg-zinc-600"></span>
+                          Offline
+                        </span>
+                      <% end %>
                     </div>
                   </td>
-                  <td class="px-4 py-3 text-xs text-zinc-300"><%= conv.app.name %></td>
+                  <td class="px-4 py-3 text-xs <%= is_unread ? 'text-zinc-200' : 'text-zinc-400' %>"><%= conv.app.name %></td>
                   <td class="px-4 py-3">
-                    <div class="font-medium text-white"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="<%= is_unread ? 'font-semibold text-white' : 'font-medium text-zinc-200' %>"><%= conv.contact.name.presence || conv.contact.external_user_id || conv.contact.email || "Anonymous" %></span>
+                      <% if is_unread %>
+                        <span class="inline-flex items-center rounded-full border border-cyan-400/40 bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-200" aria-label="<%= unread_count %> unread <%= 'message'.pluralize(unread_count) %>">
+                          <%= unread_count %> new
+                        </span>
+                      <% end %>
+                    </div>
+                    <% if last_msg %>
+                      <% has_att = last_msg.attachments.attached? %>
+                      <% preview_text = has_att && last_msg.body == "[Attachment]" ? "Sent an attachment" : last_msg.body.to_s.squish.truncate(64) %>
+                      <div class="mt-0.5 flex items-center gap-1 text-xs <%= is_unread ? 'font-medium text-zinc-200' : 'text-zinc-500' %>">
+                        <% if has_att %>
+                          <%= render "shared/icon", name: "paperclip", class: "h-3 w-3 shrink-0 #{is_unread ? 'text-cyan-300' : 'text-zinc-500'}" %>
+                        <% end %>
+                        <span class="max-w-[260px] truncate"><%= preview_text %></span>
+                      </div>
+                    <% end %>
                     <% if conv.tags.any? %>
                       <div class="mt-0.5 font-mono text-[10px] text-zinc-500"><%= conv.tags.map(&:name).join(" • ") %></div>
                     <% end %>
                   </td>
                   <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.status %></td>
                   <td class="px-4 py-3"><%= render "shared/status_badge", value: conv.priority %></td>
-                  <td class="px-4 py-3 text-xs text-zinc-400"><%= conv.assigned_agent&.name || "Unassigned" %></td>
-                  <td class="px-4 py-3 font-mono text-xs text-zinc-500"><%= time_ago_in_words(conv.last_message_at || conv.updated_at) %> ago</td>
+                  <td class="px-4 py-3 text-xs <%= is_unread ? 'text-zinc-300' : 'text-zinc-400' %>"><%= conv.assigned_agent&.name || "Unassigned" %></td>
+                  <td class="px-4 py-3 font-mono text-xs <%= is_unread ? 'font-semibold text-cyan-300' : 'text-zinc-500' %>"><%= time_ago_in_words(conv.last_message_at || conv.updated_at) %> ago</td>
                 </tr>
               <% end %>
               <% if @conversations.empty? %>

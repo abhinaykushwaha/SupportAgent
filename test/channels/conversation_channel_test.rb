@@ -62,4 +62,56 @@ class ConversationChannelTest < ActionCable::Channel::TestCase
       Ai::BotResponderJob.perform_now(bot_conv.id)
     end
   end
+
+  test "tracks customer 3-state presence across subscribe, multi-tab, another chat, and unsubscribe" do
+    Conversations::PresenceTracker.clear_all!
+    other_conv = Conversation.create!(app: @app1, contact: @contact1, status: "open", priority: "normal", channel: "widget")
+
+    # Agent checks presence when customer is offline
+    stub_connection current_agent: @agent1, current_contact: nil, current_app: nil
+    subscribe conversation_id: @conv1.id
+    assert subscription.confirmed?
+    assert_equal "offline", transmissions.last["state"]
+    assert_equal false, transmissions.last["online"]
+    assert_equal false, transmissions.last["contact_online"]
+    unsubscribe
+
+    # Customer connects to @conv1 -> state is "live" on @conv1, "online" on other_conv
+    stub_connection current_contact: @contact1, current_app: @app1, current_agent: nil
+    subscribe conversation_id: @conv1.id
+    assert subscription.confirmed?
+    assert_equal "live", Conversations::PresenceTracker.state_for(@conv1)[:state]
+    assert_equal "online", Conversations::PresenceTracker.state_for(other_conv)[:state]
+    assert_not_nil Conversations::PresenceTracker.state_for(other_conv)[:last_seen_at]
+
+    # Simulate second tab token keeping presence alive
+    Conversations::PresenceTracker.touch(@conv1, "second-tab")
+    assert_no_broadcasts(@conv1) do
+      unsubscribe
+    end
+    assert_equal "live", Conversations::PresenceTracker.state_for(@conv1)[:state]
+
+    # When last tab leaves -> goes offline with last_seen_at preserved
+    assert Conversations::PresenceTracker.leave(@conv1, "second-tab")
+    state_after = Conversations::PresenceTracker.state_for(@conv1)
+    assert_equal "offline", state_after[:state]
+    assert_equal false, state_after[:online]
+    assert_equal false, state_after[:contact_online]
+    assert_not_nil state_after[:last_seen_at]
+  ensure
+    Conversations::PresenceTracker.clear_all!
+  end
+
+  test "agent mark_read updates contact messages and notifications" do
+    msg = Message.create!(app: @app1, conversation: @conv1, sender_type: "contact", sender_id: @contact1.id, body: "Need help")
+    notif = AgentNotification.create!(app: @app1, agent: @agent1, conversation: @conv1, kind: "new_message", title: "New message")
+
+    stub_connection current_agent: @agent1, current_contact: nil, current_app: nil
+    subscribe conversation_id: @conv1.id
+    assert subscription.confirmed?
+
+    perform :mark_read, last_read_id: msg.id
+    assert_not_nil msg.reload.read_at
+    assert_not_nil notif.reload.read_at
+  end
 end

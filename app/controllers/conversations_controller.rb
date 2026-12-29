@@ -4,8 +4,19 @@ class ConversationsController < ApplicationController
     @apps = policy_scope(App).order(:name)
     base_scope = policy_scope(Conversation)
 
+    unread_exists_sql = <<~SQL.squish
+      EXISTS (
+        SELECT 1 FROM messages
+        WHERE messages.app_id = conversations.app_id
+          AND messages.conversation_id = conversations.id
+          AND messages.sender_type = 'contact'
+          AND messages.read_at IS NULL
+      )
+    SQL
+
     counts_row = base_scope.pick(
       Arel.sql("COUNT(*)"),
+      Arel.sql("COUNT(*) FILTER (WHERE #{unread_exists_sql})"),
       Arel.sql("COUNT(*) FILTER (WHERE assigned_agent_id IS NULL AND status <> 'resolved')"),
       Arel.sql("COUNT(*) FILTER (WHERE assigned_agent_id = #{ActiveRecord::Base.connection.quote(Current.agent.id)} AND status <> 'resolved')"),
       Arel.sql("COUNT(*) FILTER (WHERE priority IN ('high', 'critical') AND status <> 'resolved')"),
@@ -15,16 +26,19 @@ class ConversationsController < ApplicationController
 
     @queue_counts = {
       all: counts_row[0].to_i,
-      unassigned: counts_row[1].to_i,
-      mine: counts_row[2].to_i,
-      urgent: counts_row[3].to_i,
-      bot: counts_row[4].to_i,
-      resolved: counts_row[5].to_i
+      unread: counts_row[1].to_i,
+      unassigned: counts_row[2].to_i,
+      mine: counts_row[3].to_i,
+      urgent: counts_row[4].to_i,
+      bot: counts_row[5].to_i,
+      resolved: counts_row[6].to_i
     }
 
     scope = base_scope.includes(:app, :contact, :assigned_agent, :tags)
 
     case params[:queue]
+    when "unread"
+      scope = scope.where(unread_exists_sql)
     when "unassigned"
       scope = scope.where(assigned_agent_id: nil).where.not(status: "resolved")
     when "mine"
@@ -58,13 +72,44 @@ class ConversationsController < ApplicationController
       per_page: 25,
       per_page_options: [ 10, 25, 50, 100 ]
     )
+
+    conv_ids = @conversations.map(&:id)
+    app_ids = @conversations.map(&:app_id).uniq
+
+    @unread_counts = if conv_ids.any?
+      Message.where(app_id: app_ids, conversation_id: conv_ids, sender_type: "contact", read_at: nil)
+             .group(:conversation_id)
+             .count
+    else
+      {}
+    end
+
+    @last_messages = if conv_ids.any?
+      latest_ids = Message.where(app_id: app_ids, conversation_id: conv_ids)
+                          .group(:conversation_id)
+                          .maximum(:id)
+                          .values
+      Message.where(app_id: app_ids, id: latest_ids)
+             .with_attached_attachments
+             .index_by(&:conversation_id)
+    else
+      {}
+    end
+
+    @presence_states = Conversations::PresenceTracker.states_for(@conversations)
+    @live_conversation_ids = @presence_states.each_with_object(Set.new) { |(id, info), set| set << id if info[:state] == "live" }
   end
 
   def show
     @conversation = Conversation.find_param!(params[:id])
     authorize @conversation
 
-    @messages = @conversation.messages.for_app(@conversation.app_id).with_attached_attachments.order(id: :asc)
+    @messages = @conversation.messages.for_app(@conversation.app_id).with_attached_attachments.order(id: :asc).to_a
+    @unread_message_ids = @messages.select { |m| m.sender_type == "contact" && m.read_at.nil? }.map(&:id)
+    @first_unread_message_id = @unread_message_ids.first
+    @presence = Conversations::PresenceTracker.state_for(@conversation)
+    @customer_present = @presence[:online]
+
     @notes = @conversation.notes.for_app(@conversation.app_id).includes(:agent).order(created_at: :asc)
     @contact_conversation_count = Conversation.for_app(@conversation.app_id).where(contact_id: @conversation.contact_id).count
     @saved_replies = SavedReply.for_app(@conversation.app_id).order(:title)
@@ -108,6 +153,17 @@ class ConversationsController < ApplicationController
 
     @conversation.update!(attrs) if attrs.any?
 
+    if attrs[:status] == "resolved"
+      now = Time.current
+      @conversation.messages.for_app(@conversation.app_id).unread_by_agent.update_all(read_at: now)
+      AgentNotification.where(
+        app_id: @conversation.app_id,
+        agent_id: Current.agent.id,
+        conversation_id: @conversation.id,
+        read_at: nil
+      ).update_all(read_at: now)
+    end
+
     AuditLog.create!(
       app_id: @conversation.app_id,
       actor_type: "Agent",
@@ -123,9 +179,11 @@ class ConversationsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         messages_count = @conversation.messages.for_app(@conversation.app_id).count
+        unread_count = @conversation.messages.for_app(@conversation.app_id).unread_by_agent.count
+        presence = Conversations::PresenceTracker.state_for(@conversation)
         assignable_agents = assignable_agents_for(@conversation)
         render turbo_stream: [
-          turbo_stream.replace("conversation_header", partial: "conversations/header", locals: { conversation: @conversation, messages_count: messages_count }),
+          turbo_stream.replace("conversation_header", partial: "conversations/header", locals: { conversation: @conversation, messages_count: messages_count, presence: presence, unread_count: unread_count }),
           turbo_stream.replace("conversation_controls", partial: "conversations/controls", locals: { conversation: @conversation, assignable_agents: assignable_agents }),
           turbo_stream.replace("toast-region", partial: "shared/turbo_toast", locals: { type: :notice, text: "Conversation updated.", surface: "obsidian" })
         ]

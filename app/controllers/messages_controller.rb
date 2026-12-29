@@ -12,6 +12,17 @@ class MessagesController < ApplicationController
       client_message_id: params[:client_message_id]
     ).call
 
+    if result[:created]
+      now = Time.current
+      @conversation.messages.for_app(@conversation.app_id).unread_by_agent.update_all(read_at: now)
+      AgentNotification.where(
+        app_id: @conversation.app_id,
+        agent_id: Current.agent.id,
+        conversation_id: @conversation.id,
+        read_at: nil
+      ).update_all(read_at: now)
+    end
+
     if result[:created] && %w[web_form email].include?(@conversation.channel)
       ConversationMailer.agent_reply(result[:message]).deliver_later
     end
@@ -21,20 +32,27 @@ class MessagesController < ApplicationController
         contact = @conversation.contact
         contact_name = helpers.contact_display_name(contact)
         messages_count = @conversation.messages.for_app(@conversation.app_id).count
+        presence = Conversations::PresenceTracker.state_for(@conversation)
         streams = []
         if result[:created]
           streams << turbo_stream.remove("messages_empty_state")
+          streams << turbo_stream.remove("unread_messages_divider")
           streams << turbo_stream.append(
             "conversation_messages",
             partial: "conversations/message",
             locals: {
               msg: result[:message],
               contact_name: contact_name,
-              contact_initials: helpers.contact_initials(contact)
+              contact_initials: helpers.contact_initials(contact),
+              unread: false
             }
           )
         end
-        streams << turbo_stream.update("conversation_message_count", html: "#{messages_count} #{'message'.pluralize(messages_count)}")
+        streams << turbo_stream.replace(
+          "conversation_header",
+          partial: "conversations/header",
+          locals: { conversation: @conversation, messages_count: messages_count, presence: presence, unread_count: 0 }
+        )
         streams << turbo_stream.replace(
           "conversation_reply_form",
           partial: "conversations/reply_form",
@@ -51,15 +69,7 @@ class MessagesController < ApplicationController
       format.json do
         render json: {
           deduplicated: !result[:created],
-          message: {
-            id: result[:message].id,
-            conversation_id: result[:message].conversation_id,
-            sender_type: result[:message].sender_type,
-            sender_id: result[:message].sender_id,
-            body: result[:message].body,
-            client_message_id: result[:message].client_message_id,
-            created_at: result[:message].created_at.iso8601
-          }
+          message: result[:message].serialized_payload
         }, status: result[:created] ? :created : :ok
       end
     end

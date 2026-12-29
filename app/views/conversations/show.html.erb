@@ -11,11 +11,16 @@
       data-controller="inbox"
       data-inbox-conversation-id-value="<%= @conversation.id %>"
       data-inbox-last-message-id-value="<%= @messages.last&.id || 0 %>"
+      data-inbox-unread-count-value="<%= @unread_message_ids.size %>"
       data-inbox-contact-name-value="<%= contact_name %>">
 
   <%= render "shared/flash", surface: "obsidian" %>
 
-  <%= render "conversations/header", conversation: @conversation, messages_count: @messages.size %>
+  <%= render "conversations/header",
+             conversation: @conversation,
+             messages_count: @messages.size,
+             presence: @presence,
+             unread_count: @unread_message_ids.size %>
 
   <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
     <!-- Left Column: Timeline, Reply Composer, Private Notes -->
@@ -42,8 +47,28 @@
         </div>
 
         <div id="conversation_messages" class="max-h-[540px] space-y-4 overflow-y-auto p-3.5 sm:p-5" data-inbox-target="messages">
+          <% unread_set = @unread_message_ids.to_set %>
           <% @messages.each do |msg| %>
-            <%= render "conversations/message", msg: msg, contact_name: contact_name, contact_initials: contact_initials_str %>
+            <% if @first_unread_message_id.present? && msg.id == @first_unread_message_id %>
+              <div id="unread_messages_divider" data-inbox-target="unreadDivider" class="flex items-center gap-3 py-1 transition-opacity duration-500" role="separator" aria-label="New unread messages">
+                <span class="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-400/50" aria-hidden="true"></span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
+                  <span class="h-1.5 w-1.5 rounded-full bg-cyan-400" aria-hidden="true"></span>
+                  <span data-divider-count>New messages (<%= @unread_message_ids.size %>)</span>
+                  <button type="button"
+                          data-action="click->inbox#markReadNow"
+                          class="ml-1 cursor-pointer rounded border border-cyan-400/35 bg-cyan-500/20 px-1.5 py-px text-[9px] font-semibold uppercase text-cyan-100 transition hover:bg-cyan-400/30">
+                    Mark read
+                  </button>
+                </span>
+                <span class="h-px flex-1 bg-gradient-to-l from-transparent to-cyan-400/50" aria-hidden="true"></span>
+              </div>
+            <% end %>
+            <%= render "conversations/message",
+                       msg: msg,
+                       contact_name: contact_name,
+                       contact_initials: contact_initials_str,
+                       unread: unread_set.include?(msg.id) %>
           <% end %>
 
           <% if @messages.empty? %>
@@ -192,5 +217,36 @@
         <%= render "conversations/tags_form", conversation: @conversation %>
       </section>
     </aside>
+  </div>
+
+  <!-- Image Attachment Lightbox Modal -->
+  <div data-inbox-target="lightbox"
+       data-action="click->inbox#closeLightboxOnBackdrop"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Image attachment preview"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="relative flex max-h-[90vh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0b0d10] shadow-2xl">
+      <div class="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-2.5">
+        <span data-inbox-target="lightboxLabel" class="font-mono text-xs text-zinc-300">Attachment preview</span>
+        <div class="flex items-center gap-2">
+          <a data-inbox-target="lightboxDownload"
+             href="#"
+             class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/20">
+            <%= render "shared/icon", name: "paperclip", class: "h-3 w-3" %>
+            <span>Download</span>
+          </a>
+          <button type="button"
+                  data-action="click->inbox#closeLightbox"
+                  aria-label="Close preview"
+                  class="cursor-pointer rounded-lg border border-white/15 bg-[#171b23] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-white/30 hover:text-white">
+            Esc
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center justify-center overflow-auto bg-[#07080a] p-3">
+        <img data-inbox-target="lightboxImage" src="" alt="Full attachment preview" class="max-h-[78vh] w-auto max-w-full rounded-lg object-contain">
+      </div>
+    </div>
   </div>
 </main>

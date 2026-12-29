@@ -177,6 +177,79 @@ class AgentInboxTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Conversation updated."
   end
 
+  test "shows LIVE badge only when customer is present and highlights unread conversations" do
+    Conversations::PresenceTracker.clear_all!
+    read_conv = Conversation.create!(
+      app: @support_app,
+      contact: @contact,
+      status: "open",
+      priority: "normal",
+      channel: "widget",
+      subject: "Already read chat",
+      last_message_at: 2.minutes.ago
+    )
+    Message.create!(app: @support_app, conversation: read_conv, sender_type: "contact", sender_id: @contact.id, body: "Thanks!", read_at: Time.current)
+
+    # Inbox list highlights @conv (unread), not read_conv, and hides LIVE when offline
+    get conversations_url
+    assert_response :success
+    assert_includes response.body, "Unread Messages"
+    assert_includes response.body, 'data-conversation-id="' + @conv.id.to_s + '" data-unread="true"'
+    assert_includes response.body, 'data-conversation-id="' + read_conv.id.to_s + '" data-unread="false"'
+    assert_includes response.body, "1 new"
+    assert_not_includes response.body, "Customer is currently in the chat room"
+
+    # Unread queue filters down to unread conversations only
+    get conversations_url, params: { queue: "unread" }
+    assert_response :success
+    assert_includes response.body, @conv.chat_number
+    assert_not_includes response.body, read_conv.chat_number
+
+    # Show page shows Offline when customer is offline and highlights unseen message
+    get conversation_url(@conv)
+    assert_response :success
+    assert_includes response.body, 'id="conversation_presence_badge"'
+    assert_includes response.body, 'data-presence-state="offline"'
+    assert_includes response.body, "Offline"
+    assert_includes response.body, "New messages (1)"
+    assert_includes response.body, "1 unread"
+    assert_includes response.body, "markReadNow"
+    assert_includes response.body, 'data-unread-message="true"'
+
+    # Customer enters @conv -> LIVE on @conv, Online · Away on read_conv (same contact)
+    Conversations::PresenceTracker.touch(@conv, "tab-1")
+    get conversations_url
+    assert_response :success
+    assert_includes response.body, 'data-presence="live"'
+    assert_includes response.body, 'data-presence="online"'
+    assert_includes response.body, "Customer is currently in the chat room"
+    assert_includes response.body, "Customer is online in another chat or page"
+
+    get conversation_url(@conv)
+    assert_response :success
+    assert_includes response.body, 'data-presence-state="live"'
+    assert_includes response.body, "LIVE"
+
+    get conversation_url(read_conv)
+    assert_response :success
+    assert_includes response.body, 'data-presence-state="online"'
+    assert_includes response.body, "Online · Away"
+
+    # Customer disconnects -> Offline with Last seen on both
+    Conversations::PresenceTracker.leave(@conv, "tab-1")
+    get conversation_url(@conv)
+    assert_response :success
+    assert_includes response.body, 'data-presence-state="offline"'
+    assert_includes response.body, "Last seen"
+
+    # Agent replies -> marks contact messages read
+    post conversation_messages_url(@conv), params: { body: "On it right now!" }
+    assert_redirected_to conversation_path(@conv)
+    assert_equal 0, @conv.messages.unread_by_agent.count
+  ensure
+    Conversations::PresenceTracker.clear_all!
+  end
+
   private
 
   def sign_in_agent(agent)
