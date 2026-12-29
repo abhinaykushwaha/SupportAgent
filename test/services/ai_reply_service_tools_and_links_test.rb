@@ -158,6 +158,59 @@ class AiReplyServiceToolsAndLinksTest < ActiveSupport::TestCase
     refute_includes conv.messages.where(sender_type: "bot").last.body, "Help article:"
   end
 
+  test "strips help article links when answer came from live data tool" do
+    mock_http = ->(body:, **_) { { "ok" => true, "data" => { "city" => body[:params]["city"], "count" => 17 } } }
+    data_client = DataTools::ClientService.new(http_client: mock_http, cache: ActiveSupport::Cache::MemoryStore.new)
+    leaky_provider = Class.new(ToolAwareMockProvider) do
+      def chat_completion_with_tools(model:, messages:, tools: [], **_opts)
+        if messages.none? { |m| m[:role] == "tool" }
+          return {
+            content: "",
+            tool_calls: [ { "id" => "tc_1", "type" => "function", "function" => { "name" => "count_properties_by_city", "arguments" => '{"city":"Rewa"}' } } ],
+            raw_message: { "role" => "assistant", "content" => nil, "tool_calls" => [ { "id" => "tc_1", "type" => "function", "function" => { "name" => "count_properties_by_city", "arguments" => '{"city":"Rewa"}' } } ] }
+          }
+        end
+
+        {
+          content: "There are **17 plots** currently available in Rewa. For more details on checking property counts by city, you can visit our help article: /help/vindhya-test/browse-properties.",
+          tool_calls: [],
+          raw_message: { "role" => "assistant", "content" => "ok" }
+        }
+      end
+    end.new
+
+    conv = Conversation.create!(app: @support_app, contact: @guest, status: "bot", priority: "normal", channel: "widget")
+    Message.create!(app: @support_app, conversation: conv, sender_type: "contact", sender_id: @guest.id, body: "How many plots in rewa city?")
+
+    service = Ai::ReplyService.new(provider: leaky_provider, search_service: @search, data_tools_client: data_client)
+    assert_equal :replied, service.call(conv)
+
+    bot_reply = conv.messages.where(sender_type: "bot").last.body
+    assert_equal "There are **17 plots** currently available in Rewa.", bot_reply
+    refute_includes bot_reply, "/help/"
+  end
+
+  test "keeps help article link when answer came from articles without tool call" do
+    article_provider = Class.new(ToolAwareMockProvider) do
+      def chat_completion_with_tools(model:, messages:, tools: [], **_opts)
+        {
+          content: "Browse listings on the Properties page. See /help/vindhya-test/browse-properties",
+          tool_calls: [],
+          raw_message: { "role" => "assistant", "content" => "ok" }
+        }
+      end
+    end.new
+
+    conv = Conversation.create!(app: @support_app, contact: @guest, status: "bot", priority: "normal", channel: "widget")
+    Message.create!(app: @support_app, conversation: conv, sender_type: "contact", sender_id: @guest.id, body: "How do I browse listings?")
+
+    service = Ai::ReplyService.new(provider: article_provider, search_service: @search)
+    assert_equal :replied, service.call(conv)
+
+    bot_reply = conv.messages.where(sender_type: "bot").last.body
+    assert_includes bot_reply, "/help/vindhya-test/browse-properties"
+  end
+
   test "hands off to human if live data tool API fails" do
     failing_http = ->(**_) { raise StandardError, "Connection refused" }
     data_client = DataTools::ClientService.new(http_client: failing_http, cache: ActiveSupport::Cache::MemoryStore.new)

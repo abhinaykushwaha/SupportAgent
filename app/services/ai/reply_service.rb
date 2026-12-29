@@ -158,7 +158,7 @@ module Ai
 
     def build_system_prompt(conversation, include_help_links:)
       link_rule = if include_help_links
-        "4. Only include a Help Article URL from the provided articles when it genuinely helps answer the user's question. Do NOT attach links to simple follow-ups, greetings, or answers completely answered by live tool data."
+        "4. Only include a Help Article URL from the provided articles when your answer actually comes from a Help Article. If your answer comes from live tool data, do NOT mention or link any help article."
       else
         "4. Do NOT include Help Center URLs in your reply."
       end
@@ -205,6 +205,7 @@ module Ai
       articles_context = format_articles_context(conversation, results, include_help_links: include_help_links)
       tool_defs = available_tools.map(&:openai_tool_definition)
       allowed_names = available_tools.map(&:name)
+      used_tools = false
 
       messages = [
         { role: "system", content: build_system_prompt(conversation, include_help_links: include_help_links) },
@@ -222,8 +223,12 @@ module Ai
         )
 
         tool_calls = Array(resp[:tool_calls])
-        return resp[:content] if tool_calls.empty?
+        if tool_calls.empty?
+          content = resp[:content].to_s
+          return used_tools ? strip_help_article_links(content) : content
+        end
 
+        used_tools = true
         messages << (resp[:raw_message] || { role: "assistant", content: resp[:content], tool_calls: tool_calls })
 
         tool_calls.each do |tc|
@@ -260,6 +265,19 @@ module Ai
       raise Ai::Provider::OpenaiCompatible::ProviderError, "Exceeded maximum tool call rounds"
     rescue JSON::ParserError => e
       raise DataTools::ClientService::ToolCallError, "Invalid tool arguments JSON: #{e.message}"
+    end
+
+    def strip_help_article_links(text)
+      source = text.to_s
+      return source unless source.include?("/help/")
+
+      # Remove full sentences that only exist to point to a /help/ article link
+      cleaned = source.gsub(/\s*[^.!?\n]*\/help\/[a-zA-Z0-9\-_\/]+[^.!?\n]*[.!?]?/, " ")
+      cleaned = cleaned.gsub(/[ \t]{2,}/, " ").gsub(/\s+([.,!?])/, '\1').strip
+      return cleaned if cleaned.present?
+
+      # Fallback: strip just the /help/ URL path if the whole answer was one sentence
+      source.gsub(%r{\s*[:\-–—]?\s*/help/[a-zA-Z0-9\-_/]+}, "").strip
     end
 
     def safe_output?(text)
