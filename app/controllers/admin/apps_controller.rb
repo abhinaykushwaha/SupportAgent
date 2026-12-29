@@ -167,7 +167,8 @@ module Admin
     def app_params
       params.require(:app).permit(
         :name, :slug, :plan_id, :signing_public_key, :data_api_base_url,
-        :ai_instructions, :active, :allowed_domains_text, :welcome_text, :primary_color,
+        :ai_instructions, :active, :allowed_domains_text, :welcome_text,
+        *App::DEFAULT_WIDGET_COLORS.keys.map(&:to_sym),
         :font_family, :self_service_data_tools_enabled
       )
     end
@@ -176,21 +177,30 @@ module Admin
       raw = app_params.to_h
       domains_text = raw.delete("allowed_domains_text")
       welcome = raw.delete("welcome_text")
-      color = raw.delete("primary_color")
       font_family = raw.delete("font_family")
       self_service_flag = raw.delete("self_service_data_tools_enabled")
+      submitted_colors = App::DEFAULT_WIDGET_COLORS.keys.each_with_object({}) do |key, acc|
+        acc[key] = raw.delete(key) if raw.key?(key)
+      end
 
       if domains_text
         raw["allowed_domains"] = domains_text.split(/[\n,]+/).map(&:strip).reject(&:blank?).uniq
       end
 
-      if welcome || color || font_family
+      if welcome || font_family || submitted_colors.any?
         existing_branding = @app&.branding || {}
-        raw["branding"] = existing_branding.merge(
+        merged = existing_branding.merge(
           "welcome_text" => welcome.to_s.strip.presence || existing_branding["welcome_text"],
-          "primary_color" => color.nil? ? (existing_branding["primary_color"] || App::DEFAULT_WIDGET_COLOR) : (color.to_s.strip.presence || App::DEFAULT_WIDGET_COLOR),
           "font_family" => font_family.nil? ? (existing_branding["font_family"] || "system") : (font_family.to_s.strip.presence || "system")
-        ).compact
+        )
+        App::DEFAULT_WIDGET_COLORS.each do |color_key, default_hex|
+          if submitted_colors.key?(color_key)
+            merged[color_key] = submitted_colors[color_key].to_s.strip.presence || default_hex
+          else
+            merged[color_key] ||= default_hex
+          end
+        end
+        raw["branding"] = merged.compact
       end
 
       unless self_service_flag.nil?

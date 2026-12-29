@@ -30,14 +30,10 @@
     <%= f.text_area :allowed_domains_text, value: Array(@app.allowed_domains).join("\n"), rows: 2, placeholder: "http://localhost:3001\nhttps://app.example.com", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-xs text-white" %>
   </div>
 
-  <div class="grid gap-4 sm:grid-cols-3">
+  <div class="grid gap-4 sm:grid-cols-2">
     <div>
       <%= f.label :welcome_text, "Widget Welcome Text", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
       <%= f.text_field :welcome_text, value: @app.branding&.dig("welcome_text"), placeholder: "How can we help?", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-sm text-white" %>
-    </div>
-    <div>
-      <%= f.label :primary_color, "Widget Theme Color", class: "block font-mono text-[11px] uppercase tracking-wider text-zinc-400" %>
-      <%= f.text_field :primary_color, value: @app.widget_primary_color, placeholder: "#0f172a", class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 font-mono text-sm text-white" %>
     </div>
     <%= render "shared/ui/select",
                name: "app[font_family]",
@@ -46,6 +42,26 @@
                value: @app.widget_font_family,
                options: App::WIDGET_FONTS.map { |key, spec| [spec[:label], key] },
                surface: "obsidian" %>
+  </div>
+
+  <div class="rounded-xl border border-white/10 bg-[#0b0d10]/70 p-3.5">
+    <div class="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">Widget Color Palette</div>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <% [
+        ["primary_color", "Primary Accent"],
+        ["primary_text_color", "Text on Primary"],
+        ["surface_color", "Surface / Card"],
+        ["background_color", "Canvas Bg"],
+        ["border_color", "Border"],
+        ["text_color", "Primary Ink"],
+        ["muted_text_color", "Muted Ink"]
+      ].each do |key, label| %>
+        <div>
+          <%= f.label key.to_sym, label, class: "block font-mono text-[10px] uppercase tracking-wider text-zinc-400" %>
+          <%= f.text_field key.to_sym, value: @app.widget_color(key), placeholder: App::DEFAULT_WIDGET_COLORS[key], class: "mt-1 block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 font-mono text-xs text-white" %>
+        </div>
+      <% end %>
+    </div>
   </div>
 
   <div>

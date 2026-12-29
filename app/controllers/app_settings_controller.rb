@@ -36,11 +36,19 @@ class AppSettingsController < ApplicationController
     authorize @app, :update?
 
     domains = params[:allowed_domains_text].to_s.split(/[\n,]+/).map(&:strip).reject(&:blank?).uniq
-    branding = (@app.branding || {}).merge(
-      "welcome_text" => params[:welcome_text].to_s.strip.presence || @app.branding&.dig("welcome_text"),
-      "primary_color" => params.key?(:primary_color) ? (params[:primary_color].to_s.strip.presence || App::DEFAULT_WIDGET_COLOR) : (@app.branding&.dig("primary_color") || App::DEFAULT_WIDGET_COLOR),
-      "font_family" => params.key?(:font_family) ? (params[:font_family].to_s.strip.presence || "system") : (@app.branding&.dig("font_family") || "system")
-    ).compact
+    existing_branding = @app.branding || {}
+    branding = existing_branding.merge(
+      "welcome_text" => params[:welcome_text].to_s.strip.presence || existing_branding["welcome_text"],
+      "font_family" => params.key?(:font_family) ? (params[:font_family].to_s.strip.presence || "system") : (existing_branding["font_family"] || "system")
+    )
+    App::DEFAULT_WIDGET_COLORS.each do |color_key, default_hex|
+      if params.key?(color_key)
+        branding[color_key] = params[color_key].to_s.strip.presence || default_hex
+      else
+        branding[color_key] ||= default_hex
+      end
+    end
+    branding = branding.compact
 
     flags = (@app.feature_flags || {}).dup
     if params[:feature_flags].is_a?(ActionController::Parameters) || params[:feature_flags].is_a?(Hash)

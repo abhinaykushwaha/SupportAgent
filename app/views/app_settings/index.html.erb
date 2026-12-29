@@ -48,28 +48,6 @@
                      value: @app.name,
                      required: true,
                      surface: "obsidian" %>
-          <div data-controller="color-picker">
-            <label for="primary_color" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400">Widget Theme Color (Default #0f172a)</label>
-            <div class="mt-1.5 flex items-center gap-2.5">
-              <input type="color"
-                     aria-label="Pick widget theme color"
-                     value="<%= @app.widget_primary_color.length == 4 ? '#0f172a' : @app.widget_primary_color %>"
-                     data-color-picker-target="swatch"
-                     data-action="input->color-picker#syncFromSwatch"
-                     class="h-[42px] w-12 shrink-0 cursor-pointer rounded-xl border border-white/10 bg-[#0b0d10] p-1">
-              <input type="text"
-                     name="primary_color"
-                     id="primary_color"
-                     value="<%= @app.widget_primary_color %>"
-                     placeholder="#0f172a"
-                     data-color-picker-target="hex"
-                     data-action="input->color-picker#syncFromHex"
-                     class="block w-full rounded-xl border border-white/10 bg-[#0b0d10] px-3.5 py-2.5 font-mono text-sm text-white placeholder-zinc-500 transition focus:border-blue-500 focus:outline-none">
-            </div>
-          </div>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
           <%= render "shared/ui/select",
                      name: "font_family",
                      id: "font_family",
@@ -77,9 +55,97 @@
                      value: @app.widget_font_family,
                      options: App::WIDGET_FONTS.map { |key, spec| [spec[:label], key] },
                      surface: "obsidian" %>
-          <div class="flex flex-col justify-center rounded-xl border border-white/10 bg-[#0b0d10] px-4 py-2.5">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Live Theme Defaults</span>
-            <span class="mt-0.5 text-xs text-zinc-400">Leave blank to keep <code class="font-mono text-zinc-200">#0f172a</code> and System Sans.</span>
+        </div>
+
+        <!-- Widget Color System & Live Preview -->
+        <div class="rounded-2xl border border-white/10 bg-[#0b0d10] p-4 sm:p-5" data-controller="widget-theme">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Widget Color Theme</h3>
+              <p class="mt-0.5 text-xs text-zinc-400">Customize every surface, accent, text, and active tab color so the widget blends natively into your app.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <% App::WIDGET_THEME_PRESETS.each do |_key, preset| %>
+                <button type="button"
+                        data-action="click->widget-theme#applyPreset"
+                        data-colors="<%= preset[:colors].to_json %>"
+                        class="cursor-pointer rounded-full border border-white/15 bg-[#171b23] px-2.5 py-1 font-mono text-[10px] font-medium text-zinc-200 transition hover:border-cyan-400/50 hover:text-white">
+                  <%= preset[:label] %>
+                </button>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="grid gap-5 lg:grid-cols-12 lg:items-start">
+            <div class="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+              <% [
+                ["primary_color", "Primary / Accent", "Active tab, send & launcher"],
+                ["primary_text_color", "Text on Primary", "Active tab & button text"],
+                ["surface_color", "Surface / Card", "Header, cards & composer"],
+                ["background_color", "Canvas Background", "Thread & panel backdrop"],
+                ["border_color", "Border / Hairline", "Dividers & card outlines"],
+                ["text_color", "Primary Ink", "Headings & body copy"],
+                ["muted_text_color", "Muted / Inactive Ink", "Subtitles & inactive tabs"]
+              ].each do |key, label, hint| %>
+                <% current_hex = @app.widget_color(key) %>
+                <div class="rounded-xl border border-white/[0.07] bg-[#11141a] p-2.5">
+                  <label for="<%= key %>" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-300"><%= label %></label>
+                  <div class="mt-1.5 flex items-center gap-2">
+                    <input type="color"
+                           aria-label="Pick <%= label %>"
+                           value="<%= current_hex.length == 4 ? App::DEFAULT_WIDGET_COLORS[key] : current_hex %>"
+                           data-swatch-key="<%= key %>"
+                           data-action="input->widget-theme#syncSwatch"
+                           class="h-9 w-10 shrink-0 cursor-pointer rounded-lg border border-white/15 bg-[#0b0d10] p-0.5">
+                    <input type="text"
+                           name="<%= key %>"
+                           id="<%= key %>"
+                           value="<%= current_hex %>"
+                           placeholder="<%= App::DEFAULT_WIDGET_COLORS[key] %>"
+                           data-color-key="<%= key %>"
+                           data-action="input->widget-theme#syncHex"
+                           class="block w-full rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 font-mono text-xs text-white placeholder-zinc-500 transition focus:border-cyan-400 focus:outline-none">
+                  </div>
+                  <p class="mt-1 text-[10px] text-zinc-500"><%= hint %></p>
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Live Mini Preview -->
+            <div class="lg:col-span-5">
+              <div class="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">Live Preview</div>
+              <div data-widget-theme-target="preview"
+                   class="widget-shell overflow-hidden rounded-2xl border widget-border shadow-xl">
+                <div class="widget-surface border-b widget-border p-2.5">
+                  <div class="widget-muted-bg flex items-center gap-1 rounded-full p-1">
+                    <span class="widget-tab-active flex-1 rounded-full px-2 py-1 text-center text-[10px] font-semibold">Messages</span>
+                    <span class="widget-tab-inactive flex-1 rounded-full px-2 py-1 text-center text-[10px] font-medium">Articles</span>
+                    <span class="widget-tab-inactive flex-1 rounded-full px-2 py-1 text-center text-[10px] font-medium">Search</span>
+                  </div>
+                  <div class="mt-2 flex items-center justify-between px-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="widget-accent-bg flex h-5 w-5 items-center justify-center rounded font-mono text-[9px] font-bold"><%= @app.name.first.upcase %></span>
+                      <span class="widget-ink text-[11px] font-semibold"><%= @app.name %> Support</span>
+                    </div>
+                    <span class="widget-accent-bg rounded px-2 py-0.5 text-[9px] font-semibold">+ New</span>
+                  </div>
+                </div>
+                <div class="space-y-2 p-3">
+                  <div class="widget-surface widget-border widget-ink mr-auto max-w-[82%] rounded-xl rounded-bl-sm border px-2.5 py-1.5 text-[11px]">
+                    Hi! How can we help today?
+                  </div>
+                  <div class="widget-accent-bg ml-auto max-w-[78%] rounded-xl rounded-br-sm px-2.5 py-1.5 text-[11px]">
+                    Need help with my plan.
+                  </div>
+                </div>
+                <div class="widget-surface border-t widget-border px-2.5 py-2">
+                  <div class="flex items-center justify-between rounded-lg border widget-border px-2 py-1.5">
+                    <span class="widget-muted text-[10px]">Compose your message...</span>
+                    <span class="widget-accent-bg rounded px-2 py-0.5 text-[9px] font-semibold">Send</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

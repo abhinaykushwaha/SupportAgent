@@ -3,6 +3,69 @@ class App < ApplicationRecord
 
   APPROVAL_STATUSES = %w[pending approved rejected].freeze
   DEFAULT_WIDGET_COLOR = "#0f172a".freeze
+  DEFAULT_WIDGET_COLORS = {
+    "primary_color" => "#0f172a",
+    "primary_text_color" => "#ffffff",
+    "surface_color" => "#ffffff",
+    "background_color" => "#f8fafc",
+    "border_color" => "#e2e8f0",
+    "text_color" => "#0f172a",
+    "muted_text_color" => "#475569"
+  }.freeze
+  WIDGET_THEME_PRESETS = {
+    "slate" => {
+      label: "Crisp Slate",
+      colors: DEFAULT_WIDGET_COLORS
+    },
+    "indigo" => {
+      label: "Indigo Brand",
+      colors: {
+        "primary_color" => "#312e81",
+        "primary_text_color" => "#ffffff",
+        "surface_color" => "#ffffff",
+        "background_color" => "#f5f5fb",
+        "border_color" => "#e0e0f0",
+        "text_color" => "#1e1b4b",
+        "muted_text_color" => "#5b5882"
+      }
+    },
+    "emerald" => {
+      label: "Fresh Emerald",
+      colors: {
+        "primary_color" => "#047857",
+        "primary_text_color" => "#ffffff",
+        "surface_color" => "#ffffff",
+        "background_color" => "#f2faf7",
+        "border_color" => "#d1fae5",
+        "text_color" => "#064e3b",
+        "muted_text_color" => "#4b6b61"
+      }
+    },
+    "obsidian" => {
+      label: "Obsidian Dark",
+      colors: {
+        "primary_color" => "#3b82f6",
+        "primary_text_color" => "#ffffff",
+        "surface_color" => "#11141a",
+        "background_color" => "#0b0d10",
+        "border_color" => "#272c38",
+        "text_color" => "#f3f4f6",
+        "muted_text_color" => "#9ca3af"
+      }
+    },
+    "paper" => {
+      label: "Warm Paper",
+      colors: {
+        "primary_color" => "#111318",
+        "primary_text_color" => "#ffffff",
+        "surface_color" => "#ffffff",
+        "background_color" => "#faf9f6",
+        "border_color" => "#e5e2dc",
+        "text_color" => "#111318",
+        "muted_text_color" => "#525866"
+      }
+    }
+  }.freeze
   HEX_COLOR_FORMAT = /\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/
   WIDGET_FONTS = {
     "system" => { label: "System Default (Inter / Sans)", google_family: nil },
@@ -86,8 +149,20 @@ class App < ApplicationRecord
   end
 
   def widget_primary_color
-    raw = branding&.dig("primary_color").to_s.strip
-    raw.match?(HEX_COLOR_FORMAT) ? raw : DEFAULT_WIDGET_COLOR
+    widget_color(:primary_color)
+  end
+
+  def widget_color(key)
+    k = key.to_s
+    default = DEFAULT_WIDGET_COLORS.fetch(k, DEFAULT_WIDGET_COLOR)
+    raw = branding&.dig(k).to_s.strip
+    raw.match?(HEX_COLOR_FORMAT) ? raw : default
+  end
+
+  def widget_colors
+    DEFAULT_WIDGET_COLORS.keys.each_with_object({}) do |key, map|
+      map[key] = widget_color(key)
+    end
   end
 
   def widget_font_family
@@ -105,9 +180,11 @@ class App < ApplicationRecord
   private
 
   def validate_widget_branding
-    raw_color = branding&.dig("primary_color").to_s.strip
-    if raw_color.present? && !raw_color.match?(HEX_COLOR_FORMAT)
-      errors.add(:base, "Widget theme color must be a valid hex color like #0f172a")
+    DEFAULT_WIDGET_COLORS.each_key do |key|
+      raw_color = branding&.dig(key).to_s.strip
+      if raw_color.present? && !raw_color.match?(HEX_COLOR_FORMAT)
+        errors.add(:base, "Widget #{key.humanize.downcase} must be a valid hex color like #0f172a")
+      end
     end
 
     raw_font = branding&.dig("font_family").to_s.strip

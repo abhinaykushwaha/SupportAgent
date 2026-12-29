@@ -93,7 +93,11 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :widget_sessions, only: :create
-      resources :conversations, only: %i[index create]
+      resources :conversations, only: %i[index create] do
+        member do
+          patch :mark_read
+        end
+      end
       resources :messages, only: %i[index create]
       resources :articles, only: :index
       resources :attachments, only: %i[create show]

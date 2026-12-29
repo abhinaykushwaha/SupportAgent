@@ -36,12 +36,17 @@ class WidgetMessagesApiTest < ActionDispatch::IntegrationTest
 
     c1 = Conversation.create!(app: @support_app, contact: @contact, status: "open", priority: "normal", channel: "widget", subject: "First chat")
     c2 = Conversation.create!(app: @support_app, contact: @contact, status: "resolved", priority: "normal", channel: "widget", subject: "Closed chat", resolved_at: Time.current)
+    Message.create!(app: @support_app, conversation: c1, sender_type: "agent", body: "Agent reply unread")
+    Message.create!(app: @support_app, conversation: c1, sender_type: "contact", body: "Customer own message")
 
     get "/api/v1/conversations", headers: headers, as: :json
     assert_response :success
     ids = response.parsed_body["conversations"].map { |c| c["id"] }
     assert_includes ids, c1.id
     assert_includes ids, c2.id
+    c1_json = response.parsed_body["conversations"].find { |c| c["id"] == c1.id }
+    assert_equal 1, c1_json["unread_count"]
+    assert_equal 1, response.parsed_body["total_unread"]
 
     # Continue open chat c1
     post "/api/v1/messages", params: { conversation_id: c1.id, body: "Still open", client_message_id: "open-1" }, headers: headers, as: :json
@@ -57,6 +62,35 @@ class WidgetMessagesApiTest < ActionDispatch::IntegrationTest
     new_id = response.parsed_body.dig("conversation", "id")
     assert_not_equal c1.id, new_id
     assert_not_equal c2.id, new_id
+  end
+
+  test "mark_read API persists read_at across refreshes and blocks other contacts" do
+    headers = { "Authorization" => "Bearer #{@raw_token}" }
+    conv = Conversation.create!(app: @support_app, contact: @contact, status: "open", priority: "normal", channel: "widget", subject: "Unread chat")
+    agent_msg = Message.create!(app: @support_app, conversation: conv, sender_type: "agent", body: "Agent reply unread")
+    Message.create!(app: @support_app, conversation: conv, sender_type: "contact", body: "Customer own message")
+
+    patch "/api/v1/conversations/#{conv.id}/mark_read", params: { last_read_id: agent_msg.id }, headers: headers, as: :json
+    assert_response :success
+    assert_equal 0, response.parsed_body["unread_count"]
+    assert_equal 0, response.parsed_body["total_unread"]
+    assert_not_nil agent_msg.reload.read_at
+
+    # Refreshing conversations & messages keeps unread cleared
+    get "/api/v1/conversations", headers: headers, as: :json
+    assert_response :success
+    assert_equal 0, response.parsed_body["total_unread"]
+    assert_equal 0, response.parsed_body["conversations"].find { |c| c["id"] == conv.id }["unread_count"]
+
+    get "/api/v1/messages", params: { conversation_id: conv.id }, headers: headers, as: :json
+    assert_response :success
+    assert_not_nil response.parsed_body["messages"].find { |m| m["id"] == agent_msg.id }["read_at"]
+
+    # Another contact cannot mark conv as read
+    other_contact = Contact.create!(app: @support_app, external_user_id: "u-other", locale: "en", verified: true)
+    _, other_token = WidgetSession.issue_for(app: @support_app, contact: other_contact)
+    patch "/api/v1/conversations/#{conv.id}/mark_read", headers: { "Authorization" => "Bearer #{other_token}" }, as: :json
+    assert_response :not_found
   end
 
   test "widget articles API is app_id scoped and excludes drafts, and widget UI renders tabs" do
