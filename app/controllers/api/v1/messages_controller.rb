@@ -9,7 +9,7 @@ module Api
         conversation = find_contact_conversation
         return render json: { conversation_id: nil, conversation_status: nil, messages: [] } if conversation.nil?
 
-        scope = conversation.messages.for_app(Current.app.id).order(id: :asc)
+        scope = conversation.messages.for_app(Current.app.id).with_attached_attachments.order(id: :asc)
         scope = scope.where("id > ?", params[:after_id].to_i) if params[:after_id].present?
 
         render json: {
@@ -77,16 +77,7 @@ module Api
       end
 
       def serialize_message(message)
-        {
-          id: message.id,
-          conversation_id: message.conversation_id,
-          sender_type: message.sender_type,
-          sender_id: message.sender_id,
-          body: message.body,
-          client_message_id: message.client_message_id,
-          read_at: message.read_at&.iso8601,
-          created_at: message.created_at.iso8601
-        }
+        message.serialized_payload
       end
     end
   end

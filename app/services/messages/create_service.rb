@@ -4,11 +4,12 @@ module Messages
 
     class ValidationError < StandardError; end
 
-    def initialize(conversation:, sender:, body:, client_message_id: nil)
+    def initialize(conversation:, sender:, body:, client_message_id: nil, broadcast: true)
       @conversation = conversation
       @sender = sender
       @body = body.to_s.strip
       @client_message_id = client_message_id.presence&.to_s&.truncate(128)
+      @broadcast = broadcast
     end
 
     def call
@@ -43,7 +44,7 @@ module Messages
         @conversation.update!(conv_attrs)
       end
 
-      broadcast_message(message)
+      broadcast_message(message) if @broadcast
       { message: message, created: true }
     rescue ActiveRecord::RecordNotUnique
       existing = Message.find_by!(
@@ -76,15 +77,7 @@ module Messages
         @conversation,
         {
           type: "message",
-          message: {
-            id: message.id,
-            conversation_id: message.conversation_id,
-            sender_type: message.sender_type,
-            sender_id: message.sender_id,
-            body: message.body,
-            client_message_id: message.client_message_id,
-            created_at: message.created_at.iso8601
-          }
+          message: message.serialized_payload
         }
       )
     end

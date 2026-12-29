@@ -38,7 +38,8 @@ module Attachments
         conversation: @conversation,
         sender: @contact,
         body: @body,
-        client_message_id: @client_message_id
+        client_message_id: @client_message_id,
+        broadcast: false
       ).call
 
       message = result[:message]
@@ -46,6 +47,15 @@ module Attachments
         io: @file.tempfile,
         filename: safe_filename,
         content_type: content_type
+      )
+      message.attachments.reload
+
+      ConversationChannel.broadcast_to(
+        @conversation,
+        {
+          type: "message",
+          message: message.serialized_payload
+        }
       )
 
       message

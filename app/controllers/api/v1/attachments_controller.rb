@@ -19,14 +19,30 @@ module Api
         ).call
 
         attachment = message.attachments.last
+        is_image = Message::IMAGE_ATTACHMENT_TYPES.include?(attachment.content_type)
+
+        if conversation.status == "open"
+          Notifications::DispatchService.notify_conversation!(
+            conversation: conversation,
+            kind: "new_message",
+            title: "New attachment on #{conversation.chat_number}",
+            body: message.body == "[Attachment]" ? "Sent an attachment (#{attachment.content_type})" : message.body.truncate(120)
+          )
+        end
+
         render json: {
           message_id: message.id,
+          conversation_id: conversation.id,
+          conversation_status: conversation.status,
+          message: message.serialized_payload,
           attachment: {
             id: attachment.id,
             filename: attachment.filename.to_s,
             content_type: attachment.content_type,
             byte_size: attachment.byte_size,
-            download_url: api_v1_attachment_path(attachment.id)
+            is_image: is_image,
+            download_url: api_v1_attachment_path(attachment.id),
+            preview_url: is_image ? rails_blob_path(attachment, disposition: "inline", only_path: true) : nil
           }
         }, status: :created
       rescue Attachments::UploadService::UploadError, Messages::CreateService::ValidationError => e
@@ -44,7 +60,11 @@ module Api
           return render json: { error: "Forbidden" }, status: :forbidden
         end
 
-        redirect_to rails_blob_url(attachment, disposition: "attachment", expires_in: 5.minutes), allow_other_host: true
+        allow_inline = ActiveModel::Type::Boolean.new.cast(params[:inline]) &&
+                       Message::IMAGE_ATTACHMENT_TYPES.include?(attachment.content_type)
+        disposition = allow_inline ? "inline" : "attachment"
+
+        redirect_to rails_blob_url(attachment, disposition: disposition, expires_in: 5.minutes), allow_other_host: true
       end
 
       private
